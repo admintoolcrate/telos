@@ -16,9 +16,10 @@ Fonts: EB Garamond and Inter, both under the SIL Open Font License (see `third_p
 
 ## The family
 
-Telos is one of four quiet, private Android apps from [ToolCrate](https://toolcrate.cc/other-crates.html),
+Telos is one of five quiet, private Android apps from [ToolCrate](https://toolcrate.cc/other-crates.html),
 with the same look and the same promise: free, no ads, no accounts. The others:
 
-- [Stagira](https://stagira.toolcrate.cc), a quiet habit tracker
-- [Lyceum](https://lyceum.toolcrate.cc), a daily reflection journal
+- [Stagira](https://stagira.toolcrate.cc), a habit tracker
+- [Lyceum](https://lyceum.toolcrate.cc), a daily journal
 - [Kairos](https://kairos.toolcrate.cc), calm tools for urges and panic
+- [Galene](https://galene.toolcrate.cc), a noise machine for focus and sleep
