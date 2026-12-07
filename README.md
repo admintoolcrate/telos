@@ -13,3 +13,12 @@ Website: https://telos.toolcrate.cc (source in `docs/`).
 - Optional backup to your own Google Drive, encrypted on the phone with your passphrase
 
 Fonts: EB Garamond and Inter, both under the SIL Open Font License (see `third_party/`).
+
+## The family
+
+Telos is one of four quiet, private Android apps from [ToolCrate](https://toolcrate.cc/other-crates.html),
+with the same look and the same promise: free, no ads, no accounts. The others:
+
+- [Stagira](https://stagira.toolcrate.cc), a quiet habit tracker
+- [Lyceum](https://lyceum.toolcrate.cc), a daily reflection journal
+- [Kairos](https://kairos.toolcrate.cc), calm tools for urges and panic
