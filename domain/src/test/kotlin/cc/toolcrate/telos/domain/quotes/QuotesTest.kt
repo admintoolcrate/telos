@@ -54,6 +54,8 @@ class QuotesTest {
     @Test
     fun citations() {
         assertEquals("Aristotle, Nicomachean Ethics I.1, 1094a · tr. H. Rackham", Quotes.goals.citation)
-        assertEquals("Plato, Apology (Socrates speaking), 38a · tr. H. N. Fowler", Quotes.review.citation)
+        assertEquals("Socrates, in Plato's Apology, 38a · tr. H. N. Fowler", Quotes.review.citation)
+        assertEquals("…the unexamined life is not worth living…", Quotes.review.display)
+        assertTrue(Quotes.goals.display.endsWith("aim at some good…"))
     }
 }

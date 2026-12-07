@@ -14,8 +14,14 @@ data class Quote(
     val translator: String,
     /** Which source file QuotesTest checks it against. */
     val source: String,
+    /** The sentence starts before the quoted words / goes on after them: shown as an ellipsis. */
+    val cutBefore: Boolean = false,
+    val cutAfter: Boolean = false,
 ) {
     val citation: String get() = "$work, $ref · tr. $translator"
+
+    /** The words as shown: exactly as printed, an ellipsis marking each cut, nothing added. */
+    val display: String get() = (if (cutBefore) "…" else "") + text + (if (cutAfter) "…" else "")
 }
 
 object Quotes {
@@ -26,15 +32,18 @@ object Quotes {
         ref = "1094a",
         translator = "H. Rackham",
         source = "aristotle-nicomachean-ethics-rackham",
+        cutAfter = true,
     )
 
     /** At the top of the quarterly review. */
     val review = Quote(
         text = "the unexamined life is not worth living",
-        work = "Plato, Apology (Socrates speaking)",
+        work = "Socrates, in Plato's Apology",
         ref = "38a",
         translator = "H. N. Fowler",
         source = "plato-apology-fowler",
+        cutBefore = true,
+        cutAfter = true,
     )
 
     val all = listOf(goals, review)

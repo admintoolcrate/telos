@@ -84,7 +84,7 @@ import java.time.ZoneOffset
 fun QuoteBlock(q: cc.toolcrate.telos.domain.quotes.Quote, modifier: Modifier = Modifier) {
     val paper = LocalPaper.current
     Column(modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics(mergeDescendants = true) {}) {
-        Text("“${q.text}.”", fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium, color = paper.ink)
+        Text("“${q.display}”", fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium, color = paper.ink)
         Text(q.citation, style = MaterialTheme.typography.labelSmall, color = paper.muted, modifier = Modifier.padding(top = 2.dp))
     }
 }
