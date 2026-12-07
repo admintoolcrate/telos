@@ -68,7 +68,8 @@ Black on white, white on black. No cream, no sepia, no tinted pages.
 Stagira and Lyceum quote the Greek philosophers; any app may, under these rules.
 
 - **Who:** Aristotle and Plato. Socrates wrote nothing: quote him only as he speaks in Plato's
-  dialogues, and cite the dialogue ("Socrates, in Plato's *Apology*").
+  dialogues, and cite the dialogue ("Socrates, in Plato's *Apology* 38a"). Name another speaker
+  the same way ("Clinias, in Plato's *Laws* 626e").
 - **Which translations:** only public-domain English translations, checked against the Perseus
   Digital Library's TEI text (`PerseusDL/canonical-greekLit`, CC BY-SA 4.0):
 
@@ -76,16 +77,30 @@ Stagira and Lyceum quote the Greek philosophers; any app may, under these rules.
   |---|---|---|
   | Aristotle, *Nicomachean Ethics* | H. Rackham (1926) | `tlg0086.tlg010.perseus-eng2.xml` |
   | Aristotle, *Rhetoric* | J. H. Freese (1926) | `tlg0086.tlg038.perseus-eng2.xml` |
-  | Plato, *Apology*, *Phaedo*, *Phaedrus* | H. N. Fowler (1914) | `tlg0059.tlg002` / `tlg004` / `tlg012`, `perseus-eng2` |
+  | Plato, *Apology*, *Crito*, *Phaedo*, *Phaedrus* | H. N. Fowler (1914) | `tlg0059.tlg002` / `tlg003` / `tlg004` / `tlg012`, `perseus-eng2` |
+  | Plato, *Theaetetus* | H. N. Fowler (1921) | `tlg0059.tlg006.perseus-eng2.xml` |
+  | Plato, *Gorgias* | W. R. M. Lamb (1925) | `tlg0059.tlg023.perseus-eng2.xml` |
+  | Plato, *Laws* | R. G. Bury (1926) | `tlg0059.tlg034.perseus-eng2.xml` |
   | Plato, *Republic*, Books I–V only | P. Shorey (1930) | `tlg0059.tlg030.perseus-eng2.xml` |
 
   Not yet: Rackham's *Politics* and Fyfe's *Poetics* (1932, public domain in the US from 2028),
   Tredennick's *Metaphysics* (1933, from 2029), Shorey's *Republic* VI–X (1935, from 2031).
-- **Word for word.** Every quotation appears exactly in that text, with work, book and chapter
-  where there are any, and the Bekker page (Aristotle, e.g. 1106b) or Stephanus page (Plato,
-  e.g. 38a). An ellipsis marks a cut; nothing else changes. No paraphrase inside quotation marks.
+- **The translator's words.** Every quotation is found in that text at the place it cites: work,
+  book and chapter where there are any, and the Bekker page (Aristotle, e.g. 1106b) or Stephanus
+  section (Plato, e.g. 38a), spoken by the speaker it names. No paraphrase; the only changes are
+  the ones below.
+- **A whole sentence.** Always in inverted commas (“ ”), in the apps, on the sites, in store text
+  and READMEs. Each reads as a whole sentence on its own: it starts with a capital and ends with a
+  full stop (or the source's own question mark). Leave off a leading connective that points back
+  to text the reader can't see ("Similarly", "Hence", "And", "For", "This is why…") and capitalise
+  the first word; end early on a full stop rather than trailing "…". Use "…" only for words left
+  out in the middle.
+- **Attribution** in one quiet line beneath: "Aristotle, Nicomachean Ethics II.1, 1103b,
+  tr. H. Rackham" or "Socrates, in Plato's Apology 38a, tr. H. N. Fowler".
 - **Checked in CI.** Each app's `tools/verify_quotes.py` downloads the source text and fails the
-  build on any quotation that doesn't match. A new work needs its source added there first.
+  build on any quotation that doesn't match, abridged ones included. A new work needs its source
+  added there first. (Lyceum's checker also enforces the whole-sentence rules and allows only
+  those edits.)
 - **Kairos:** no quotations in panic help; its built-in copy rules (CLAUDE.md) apply to any
   quotation it uses.
 

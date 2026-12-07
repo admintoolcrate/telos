@@ -83,7 +83,7 @@ is the user's own passphrase-encrypted backup, and only after they switch it on.
   store screenshots, check each slide's alt text and caption (`data-name`, `data-desc`) still fits,
   and add or drop a slide (and its dot) if the set changes.
 - Follow the family look and voice (docs/family-look.md; no gamification or guilt copy). Quote only built-in copy or
-  verified passages (Lyceum's `quotes/Quotes.kt`, word for word); no claims the app doesn't back up.
+  verified passages (Lyceum's `app/src/main/resources/quotes.json`, under the family quotation rules); no claims the app doesn't back up.
 - `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Lyceum, Telos and
   Kairos; change them in all three. Preview: `cd docs && jekyll build` (or `jekyll serve`), then
   look at the home page in light, dark and at phone width.
