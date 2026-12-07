@@ -1,7 +1,7 @@
 # The ToolCrate family look
 
-Stagira, Lyceum, Telos and Kairos are one family: quiet, private, bookish tools. This page is
-the same in all four repositories; change it in all four together. Stagira is the reference
+Stagira, Lyceum, Telos, Kairos and Galene are one family: quiet, private, bookish tools. This
+page is the same in all five repositories; change it in all five together. Stagira is the reference
 implementation (`ui/Theme.kt`, `ui/ToneTokens.kt`).
 
 ## Colour: Mono
@@ -47,7 +47,7 @@ Black on white, white on black. No cream, no sepia, no tinted pages.
 
 - Launcher icon: the mark in `#FAFAF8` on ink `#111111`, stroke 3 on the 108-unit canvas, one
   simple idea per app (Stagira: tally, Lyceum: open book, Telos: open ring around a point,
-  Kairos: wave in a circle). No accent colour in the mark. Monochrome themed icon provided.
+  Kairos: wave in a circle, Galene: a low moon over a level sea line). No accent colour in the mark. Monochrome themed icon provided.
 - Play icon (512) and feature graphic (1024x500): drawn from the launcher vector by
   `tools/family_graphics.py` (the same script in every repo), on `#0F0F0F`: mark on the left,
   name in EB Garamond `#F2F2F0`, a letter-spaced Inter label in grey `#9A9A97`
@@ -62,6 +62,7 @@ Black on white, white on black. No cream, no sepia, no tinted pages.
 | Lyceum | Lyceum – Daily Journal | THE DAILY JOURNAL | One quiet page a day. |
 | Telos | Telos – Tasks & Goals | THE TASK BOOK | Tasks with a reason. |
 | Kairos | Kairos – Calm Tools | THE CALM KIT | Calm tools for hard moments. |
+| Galene | Galene – Calm Noise | THE NOISE MACHINE | Steady noise for focus and sleep. |
 
 ## Voice
 

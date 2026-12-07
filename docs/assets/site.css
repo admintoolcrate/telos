@@ -2,7 +2,7 @@
    a private panel, FAQ, Ko-fi), in the family's Mono look (docs/family-look.md): black on
    white, true black at night, EB Garamond for display moments, Inter for everything else,
    24px cards, pill buttons, hairlines instead of shadows.
-   This file is the same in Lyceum, Telos and Kairos (docs/assets/site.css); change it in all three. */
+   This file is the same in Lyceum, Telos, Kairos and Galene (docs/assets/site.css); change it in all four. */
 
 @font-face { font-family: "Inter"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "EB Garamond"; src: url("fonts/eb-garamond.woff2") format("woff2"); font-weight: 400; font-display: swap; }

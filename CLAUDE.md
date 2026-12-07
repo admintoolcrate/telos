@@ -41,8 +41,8 @@ is the user's own passphrase-encrypted backup, and only after they switch it on.
 - Never fetch a shared URL's page title or favicon.
 
 ## Tone and look
-- Telos follows the ToolCrate family look shared with Stagira, Lyceum and Kairos:
-  **read `docs/family-look.md`** (the same file in all four repos; change it in all four).
+- Telos follows the ToolCrate family look shared with Stagira, Lyceum, Kairos and Galene:
+  **read `docs/family-look.md`** (the same file in all five repos; change it in all five).
   Mono palette (`ui/theme/Theme.kt`: black on white, true black at night; `accent` is ink),
   EB Garamond only for display moments and `ScreenTitle`, Inter for everything else, 24 dp
   cards, pill buttons. Play icon and feature graphic: `tools/family_graphics.py`.
@@ -84,6 +84,6 @@ is the user's own passphrase-encrypted backup, and only after they switch it on.
   and add or drop a slide (and its dot) if the set changes.
 - Follow the family look and voice (docs/family-look.md; no gamification or guilt copy). Quote only built-in copy or
   verified passages (Lyceum's `quotes/Quotes.kt`, word for word); no claims the app doesn't back up.
-- `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Lyceum, Telos and
-  Kairos; change them in all three. Preview: `cd docs && jekyll build` (or `jekyll serve`), then
+- `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Lyceum, Telos,
+  Kairos and Galene; change them in all four. Preview: `cd docs && jekyll build` (or `jekyll serve`), then
   look at the home page in light, dark and at phone width.
