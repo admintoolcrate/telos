@@ -22,6 +22,9 @@ defaults:
 # Set to the Ko-fi page to show a link in the footer and on /support/.
 kofi: "https://ko-fi.com/toolcratetips"
 # Remembers the light/dark choice made with the toggle.
+# The app's cover colours (docs/family-look.md): the accent is the cloth by day, the foil at night.
+cloth: "#1D2414"
+foil: "#C9D88A"
 theme_key: telos-theme
 # Drafting notes for Play Console and the design notes aren't pages anyone needs to visit.
 exclude:

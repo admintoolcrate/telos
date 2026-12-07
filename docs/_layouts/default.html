@@ -35,6 +35,7 @@
   <link rel="preload" href="{{ '/assets/fonts/inter.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ '/assets/fonts/eb-garamond.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}?v={{ v }}">
+  <style>:root { --cloth: {{ site.cloth }}; --foil: {{ site.foil }}; }</style>
 </head>
 <body class="{{ page.body_class | default: 'page' }}">
   <a class="skip" href="#main">Skip to content</a>
