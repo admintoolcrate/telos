@@ -63,6 +63,32 @@ Black on white, white on black. No cream, no sepia, no tinted pages.
 | Telos | Telos – Tasks & Goals | THE TASK BOOK | Tasks with a reason. |
 | Kairos | Kairos – Calm Tools | THE CALM KIT | Calm tools for hard moments. |
 
+## Quotations
+
+Stagira and Lyceum quote the Greek philosophers; any app may, under these rules.
+
+- **Who:** Aristotle and Plato. Socrates wrote nothing: quote him only as he speaks in Plato's
+  dialogues, and cite the dialogue ("Socrates, in Plato's *Apology*").
+- **Which translations:** only public-domain English translations, checked against the Perseus
+  Digital Library's TEI text (`PerseusDL/canonical-greekLit`, CC BY-SA 4.0):
+
+  | Work | Translator (year) | Perseus file |
+  |---|---|---|
+  | Aristotle, *Nicomachean Ethics* | H. Rackham (1926) | `tlg0086.tlg010.perseus-eng2.xml` |
+  | Aristotle, *Rhetoric* | J. H. Freese (1926) | `tlg0086.tlg038.perseus-eng2.xml` |
+  | Plato, *Apology*, *Phaedo*, *Phaedrus* | H. N. Fowler (1914) | `tlg0059.tlg002` / `tlg004` / `tlg012`, `perseus-eng2` |
+  | Plato, *Republic*, Books I–V only | P. Shorey (1930) | `tlg0059.tlg030.perseus-eng2.xml` |
+
+  Not yet: Rackham's *Politics* and Fyfe's *Poetics* (1932, public domain in the US from 2028),
+  Tredennick's *Metaphysics* (1933, from 2029), Shorey's *Republic* VI–X (1935, from 2031).
+- **Word for word.** Every quotation appears exactly in that text, with work, book and chapter
+  where there are any, and the Bekker page (Aristotle, e.g. 1106b) or Stephanus page (Plato,
+  e.g. 38a). An ellipsis marks a cut; nothing else changes. No paraphrase inside quotation marks.
+- **Checked in CI.** Each app's `tools/verify_quotes.py` downloads the source text and fails the
+  build on any quotation that doesn't match. A new work needs its source added there first.
+- **Kairos:** no quotations in panic help; its built-in copy rules (CLAUDE.md) apply to any
+  quotation it uses.
+
 ## Voice
 
 - Plain, warm, second person, short sentences. No exclamation marks.
