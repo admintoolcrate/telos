@@ -1,6 +1,18 @@
 package cc.toolcrate.telos.ui.screens
 
 import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import kotlin.math.roundToInt
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings as AndroidSettings
@@ -106,8 +118,10 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
         BackTitle("Settings", nav)
 
         GroupHeader("Appearance")
-        ChoiceRow("Theme", s.theme, listOf(ThemeMode.System to "Follow the phone", ThemeMode.Light to "Light", ThemeMode.Dark to "Dark")) { set { copy(theme = it) } }
-        ToggleRow("Reduce motion", "Also follows the phone's “Remove animations”.", s.reduceMotion) { set { copy(reduceMotion = it) } }
+        // Until you choose, Telos follows the phone: show whichever it is drawing.
+        val shownTheme = if (s.theme == ThemeMode.System) { if (LocalPaper.current.isDark) ThemeMode.Dark else ThemeMode.Light } else s.theme
+        ChoiceRow("Theme", shownTheme, listOf(ThemeMode.Light to "Light", ThemeMode.Dark to "Dark")) { t -> vm.setWidgetLook(context) { copy(theme = t) } }
+        WidgetTransparencyRow(s.widgetTransparency) { v -> vm.setWidgetLook(context) { copy(widgetTransparency = v) } }
 
         GroupHeader("Tasks")
         ChoiceRow("Week starts on", s.weekStart, listOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY).map { it to it.getDisplayName(TextStyle.FULL, Locale.getDefault()) }) { set { copy(weekStart = it) } }
@@ -180,6 +194,49 @@ fun LicencesScreen(nav: Nav) {
         texts.forEach { (name, text) ->
             GroupHeader(name)
             Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 20.dp))
+        }
+    }
+}
+
+/**
+ * The family's one widget option (docs/family-look.md): how see-through the widgets' background
+ * is, 0 to 100 percent in steps of 10, with a small preview over a stand-in for the wallpaper.
+ */
+@Composable
+private fun WidgetTransparencyRow(percent: Int, onChange: (Int) -> Unit) {
+    val paper = LocalPaper.current
+    var value by remember(percent) { mutableFloatStateOf(percent.toFloat()) }
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Widget transparency", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text("${value.roundToInt()} %", color = paper.muted)
+        }
+        Slider(
+            value = value,
+            onValueChange = { value = it },
+            onValueChangeFinished = { onChange(value.roundToInt()) },
+            valueRange = 0f..100f,
+            steps = 9,
+            modifier = Modifier.semantics { contentDescription = "Widget transparency" },
+        )
+        val wallpaper = if (paper.isDark) listOf(Color(0xFF3A3F46), Color(0xFF1B1D21)) else listOf(Color(0xFFC9CDD3), Color(0xFF9EA4AD))
+        Box(
+            Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(24.dp))
+                .background(Brush.linearGradient(wallpaper)).padding(14.dp),
+        ) {
+            Row(
+                Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp))
+                    .background(paper.page.copy(alpha = 1f - value / 100f)).padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Today", style = MaterialTheme.typography.titleMedium, color = paper.ink)
+                    Text("Call the plumber", style = MaterialTheme.typography.bodySmall, color = paper.muted)
+                }
+                Box(Modifier.size(32.dp).clip(CircleShape).background(paper.accent), contentAlignment = Alignment.Center) {
+                    Text("+", color = paper.onAccent, style = MaterialTheme.typography.titleMedium)
+                }
+            }
         }
     }
 }

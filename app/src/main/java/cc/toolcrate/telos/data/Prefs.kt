@@ -38,6 +38,8 @@ data class Settings(
     val driveEnabled: Boolean = false,
     val lastBackupAt: Long? = null,
     val lastReviewQuarter: String? = null,
+    /** How see-through the widgets' background is, 0 to 100 percent, in steps of 10. */
+    val widgetTransparency: Int = 0,
 )
 
 @Singleton
@@ -57,6 +59,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         val driveEnabled = booleanPreferencesKey("driveEnabled")
         val lastBackupAt = stringPreferencesKey("lastBackupAt")
         val lastReviewQuarter = stringPreferencesKey("lastReviewQuarter")
+        val widgetTransparency = intPreferencesKey("widgetTransparency")
     }
 
     val settings: Flow<Settings> = context.store.data.map { it.toSettings() }
@@ -67,6 +70,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         context.store.edit { p ->
             val s = change(p.toSettings())
             p[K.theme] = s.theme.name
+            p[K.widgetTransparency] = s.widgetTransparency.coerceIn(0, 100)
             p[K.weekStart] = s.weekStart.value
             p[K.startTab] = s.startTab
             p[K.defaultReminder] = s.defaultReminder ?: -1
@@ -98,5 +102,6 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         driveEnabled = this[K.driveEnabled] ?: false,
         lastBackupAt = this[K.lastBackupAt]?.toLongOrNull(),
         lastReviewQuarter = this[K.lastReviewQuarter],
+        widgetTransparency = (this[K.widgetTransparency] ?: 0).coerceIn(0, 100),
     )
 }

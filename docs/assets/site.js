@@ -1,6 +1,7 @@
-/* The ToolCrate family website: the light/dark toggle, sections that drift in, and the phone on
-   the home page (swipe between the app's screens, or use the dots, the arrows or the arrow keys).
-   This file is the same in Lyceum, Telos and Kairos (docs/assets/site.js); change it in all three. */
+/* The ToolCrate family website: the light/dark toggle, and the phone on the home page (swipe
+   between the app's screens, or use the dots, the arrows or the arrow keys).
+   This file is the same in Stagira, Lyceum, Telos, Kairos and Galene (docs/assets/site.js);
+   change it in all five. */
 (function () {
   var root = document.documentElement, btn = document.getElementById('theme');
   var key = root.getAttribute('data-theme-key') || 'theme';
@@ -10,13 +11,6 @@
     root.setAttribute('data-theme', t);
     try { localStorage.setItem(key, t); } catch (e) {}
   });
-
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
-  }
 
   var slides = document.getElementById('slides');
   if (!slides) return;

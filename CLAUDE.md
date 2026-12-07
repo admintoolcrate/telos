@@ -43,7 +43,8 @@ is the user's own passphrase-encrypted backup, and only after they switch it on.
 ## Tone and look
 - Telos follows the ToolCrate family look shared with Stagira, Lyceum and Kairos:
   **read `docs/family-look.md`** (the same file in all four repos; change it in all four).
-  Mono palette (`ui/theme/Theme.kt`: black on white, true black at night; `accent` is ink),
+  Palette (`ui/theme/Theme.kt`: black on white, true black at night; `accent` is the cover's moss cloth
+  #1D2414 by day and lime foil #C9D88A at night),
   EB Garamond only for display moments and `ScreenTitle`, Inter for everything else, 24 dp
   cards, pill buttons. Play icon and feature graphic: `tools/family_graphics.py`.
 - `ui/RenderTest` draws real screens in light and dark to `app/build/screens/`; look at them

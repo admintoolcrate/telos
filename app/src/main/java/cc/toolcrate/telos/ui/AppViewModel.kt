@@ -101,4 +101,10 @@ class AppViewModel @Inject constructor(
     fun viewModelScopeLaunch(block: suspend () -> Unit) = viewModelScope.launch { block() }
 
     fun setTheme(change: Settings.() -> Settings) = viewModelScope.launch { prefs.update(change) }
+
+    /** Saves a change the widgets show (theme, transparency), then redraws them. */
+    fun setWidgetLook(context: android.content.Context, change: Settings.() -> Settings) = viewModelScope.launch {
+        prefs.update(change)
+        cc.toolcrate.telos.widget.refreshWidgets(context.applicationContext)
+    }
 }

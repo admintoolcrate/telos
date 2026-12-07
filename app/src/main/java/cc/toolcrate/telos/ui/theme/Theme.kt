@@ -28,9 +28,10 @@ import androidx.compose.ui.unit.sp
 import cc.toolcrate.telos.R
 
 /**
- * The palette, as Mono: the ToolCrate family look (docs/family-look.md), shared with Stagira,
- * Lyceum and Kairos. Black on white, true black at night. `accent` is ink; `accentSoft` is the
- * soft tint for selected things. Priority colours are the one exception to "no colour", and
+ * The palette: the ToolCrate family look (docs/family-look.md). Black on white, true black at
+ * night. Telos's own colours are its cover's: moss cloth `#1D2414` and lime foil `#C9D88A`. By day
+ * the accent is the cloth with foil on it; at night, the foil with cloth on it. `accentSoft` is a
+ * foil wash by day and the cloth at night. Text stays ink. Priority colours are the one exception to "no colour", and
  * always come with a text or shape cue. (The class keeps its old name to keep the diff small.)
  */
 @Immutable
@@ -42,6 +43,8 @@ data class Paper(
     val rule: Color,
     val accent: Color,
     val accentSoft: Color,
+    /** Text and icons on the accent: the foil on the cloth, or the cloth on the foil. */
+    val onAccent: Color,
     val p1: Color,
     val p2: Color,
     val p3: Color,
@@ -50,15 +53,15 @@ data class Paper(
 
 val LightPaper = Paper(
     page = Color(0xFFFFFFFF), card = Color(0xFFF7F7F6), ink = Color(0xFF111111),
-    muted = Color(0xFF6E6E6E), rule = Color(0xFFEAEAE8), accent = Color(0xFF111111),
-    accentSoft = Color(0xFFECECEA),
+    muted = Color(0xFF6E6E6E), rule = Color(0xFFEAEAE8), accent = Color(0xFF1D2414),
+    accentSoft = Color(0xFFECF1D6), onAccent = Color(0xFFC9D88A),
     p1 = Color(0xFF9C3D2A), p2 = Color(0xFF9A6B12), p3 = Color(0xFF3F5E7A), isDark = false,
 )
 
 val DarkPaper = Paper(
     page = Color(0xFF000000), card = Color(0xFF0E0E0E), ink = Color(0xFFFFFFFF),
-    muted = Color(0xFF9A9A9A), rule = Color(0xFF1C1C1C), accent = Color(0xFFFFFFFF),
-    accentSoft = Color(0xFF262626),
+    muted = Color(0xFF9A9A9A), rule = Color(0xFF1C1C1C), accent = Color(0xFFC9D88A),
+    accentSoft = Color(0xFF1D2414), onAccent = Color(0xFF1D2414),
     p1 = Color(0xFFE08B72), p2 = Color(0xFFD9B060), p3 = Color(0xFF93B1CE), isDark = true,
 )
 
@@ -113,7 +116,7 @@ val FamilyShapes = Shapes(
 )
 
 private fun Paper.scheme(): ColorScheme = if (isDark) darkColorScheme(
-    primary = accent, onPrimary = page, primaryContainer = accentSoft, onPrimaryContainer = ink,
+    primary = accent, onPrimary = onAccent, primaryContainer = accentSoft, onPrimaryContainer = ink,
     secondary = muted, onSecondary = page, secondaryContainer = accentSoft, onSecondaryContainer = ink,
     background = page, onBackground = ink, surface = page, onSurface = ink,
     surfaceVariant = card, onSurfaceVariant = muted, surfaceContainer = card,
@@ -121,7 +124,7 @@ private fun Paper.scheme(): ColorScheme = if (isDark) darkColorScheme(
     surfaceContainerLowest = page,
     outline = muted, outlineVariant = rule, error = ink, onError = page,
 ) else lightColorScheme(
-    primary = accent, onPrimary = page, primaryContainer = accentSoft, onPrimaryContainer = ink,
+    primary = accent, onPrimary = onAccent, primaryContainer = accentSoft, onPrimaryContainer = ink,
     secondary = muted, onSecondary = page, secondaryContainer = accentSoft, onSecondaryContainer = ink,
     background = page, onBackground = ink, surface = page, onSurface = ink,
     surfaceVariant = card, onSurfaceVariant = muted, surfaceContainer = card,
@@ -135,6 +138,7 @@ val LocalPaper = staticCompositionLocalOf { LightPaper }
 /** True when animations should be skipped: the system's animator scale is 0, or the user asked. */
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
+/** Light or dark. `System` is only the starting value: until you choose, Telos follows the phone. */
 enum class ThemeMode { System, Light, Dark }
 
 @Composable

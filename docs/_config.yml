@@ -34,16 +34,20 @@ family:
   - name: Stagira
     url: "https://stagira.toolcrate.cc"
     mark: stagira
-    line: A quiet habit tracker. Count the days you keep.
+    line: A habit tracker. Count the days you keep.
   - name: Lyceum
     url: "https://lyceum.toolcrate.cc"
     mark: lyceum
-    line: A daily reflection journal. One quiet page a day.
+    line: A daily journal. One quiet page a day.
   - name: Telos
     url: "https://telos.toolcrate.cc"
     mark: telos
-    line: A task manager and goal tracker. Tasks with a reason.
+    line: Tasks and goals. Tasks with a reason.
   - name: Kairos
     url: "https://kairos.toolcrate.cc"
     mark: kairos
-    line: A calm companion for urges and panic. Calm tools for hard moments.
+    line: Calm tools for urges and panic.
+  - name: Galene
+    url: "https://galene.toolcrate.cc"
+    mark: galene
+    line: A noise machine for focus and sleep.
