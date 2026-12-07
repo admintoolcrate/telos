@@ -26,7 +26,7 @@ class GoalsTest {
     private fun task(id: String, goal: String? = null, project: String = "inbox", done: Boolean = false, due: Long? = null, prio: Int = 4,
                      parent: String? = null, pinned: Boolean = false, created: Long = now - 100 * day, rule: String? = null, key: String = id) =
         Task(id = id, title = id, goalId = goal, projectId = project, completedAt = if (done) created + day else null, dueDate = due,
-            priority = prio, parentId = parent, pinnedNext = pinned, recurrence = rule, orderKey = key, createdAt = created, updatedAt = created, deviceId = "d")
+            important = prio == 1, parentId = parent, pinnedNext = pinned, recurrence = rule, orderKey = key, createdAt = created, updatedAt = created, deviceId = "d")
 
     private val projects = listOf(
         Project("inbox", "Inbox", orderKey = "0", isInbox = true, createdAt = 0, updatedAt = 0, deviceId = "d"),
@@ -54,7 +54,7 @@ class GoalsTest {
     }
 
     @Test
-    fun `next step prefers the pinned task, then dated, then priority`() {
+    fun `next step prefers the pinned task, then dated, then Important`() {
         val base = arrayOf(
             task("undated-p1", goal = "g", prio = 1),
             task("later", goal = "g", due = today.plusDays(5).toEpochDay()),
@@ -118,5 +118,20 @@ class GoalsTest {
         assertEquals(Quarter(2025, 4), Quarter(2026, 1).previous())
         assertEquals(Quarter(2026, 4), Quarter.parse("2026-Q4"))
         assertEquals("Q4 2026", Quarter(2026, 4).label)
+    }
+
+    @Test
+    fun `ongoing goals count recent activity, and next steps skip parked tasks`() {
+        val g = goal("g").copy(kind = cc.toolcrate.telos.domain.model.GoalKind.ONGOING)
+        val s = Goals(Index(Snapshot(projects = projects, goals = listOf(g),
+            tasks = listOf(task("practice", goal = "g", rule = "FREQ=DAILY;ANCHOR=2026-01-01"), task("parked", goal = "g").copy(later = true)),
+            completions = listOf(
+                Completion("c1", "practice", completedAt = now - 2 * day, createdAt = 0, updatedAt = 0, deviceId = "d"),
+                Completion("c2", "practice", completedAt = now - 40 * day, createdAt = 0, updatedAt = 0, deviceId = "d"),
+            ))), now, ZoneOffset.UTC).summary(g)
+        assertTrue(s.ongoing)
+        assertEquals(1, s.recentDone)
+        assertEquals(now - 2 * day, s.lastDone)
+        assertEquals("practice", s.nextStep?.id)
     }
 }

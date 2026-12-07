@@ -7,6 +7,7 @@ import cc.toolcrate.telos.domain.model.Snapshot
 import cc.toolcrate.telos.domain.model.Task
 import cc.toolcrate.telos.domain.model.TaskLabel
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -17,7 +18,7 @@ class ViewsTest {
 
     private fun task(id: String, project: String = Project.INBOX_ID, due: Long? = null, minute: Int? = null, p: Int = 4,
                      parent: String? = null, section: String? = null, key: String = id, done: Boolean = false, trashed: Boolean = false) =
-        Task(id = id, title = id, projectId = project, dueDate = due, dueMinute = minute, priority = p, parentId = parent,
+        Task(id = id, title = id, projectId = project, dueDate = due, dueMinute = minute, important = p == 1, parentId = parent,
             sectionId = section, orderKey = key, completedAt = if (done) 1 else null, trashedAt = if (trashed) 1 else null,
             createdAt = 0, updatedAt = 0, deviceId = "d")
 
@@ -28,7 +29,7 @@ class ViewsTest {
     private val projects = listOf(project(Project.INBOX_ID, inbox = true), project("work"), project("old", archived = true), project("sub", parent = "work"))
 
     @Test
-    fun `today separates earlier from today and sorts by time then priority`() {
+    fun `today separates earlier from today and sorts by time then Important`() {
         val idx = Index(Snapshot(projects = projects, tasks = listOf(
             task("late", due = day(-3)),
             task("untimed-p1", due = day(0), p = 1),
@@ -109,5 +110,39 @@ class ViewsTest {
             task("p", trashed = true), task("c", parent = "p", trashed = true), task("other", trashed = true),
         )))
         assertEquals(setOf("p", "other"), idx.trashedTasks().map { it.id }.toSet())
+    }
+
+    @Test
+    fun `focus, start dates, waiting and later shape Today`() {
+        val d = today.toEpochDay()
+        val idx = Index(Snapshot(projects = projects, tasks = listOf(
+            task("focused", due = day(4)).copy(focusOn = d, estimateMinutes = 30),
+            task("due", due = day(0)).copy(estimateMinutes = 60),
+            task("not-yet", due = day(0)).copy(startDate = d + 2),
+            task("waiting-due", due = day(-1)).copy(waitingOn = "Sam", waitingUntil = d),
+            task("waiting-later").copy(waitingOn = "Ana", waitingUntil = d + 5),
+            task("parked", due = day(0)).copy(later = true),
+            task("old-focus", due = day(1)).copy(focusOn = d - 1),
+        )))
+        val v = idx.today(today)
+        assertEquals(listOf("focused"), v.focus.map { it.id })
+        assertEquals(listOf("due"), v.today.map { it.id })
+        assertEquals(listOf("waiting-due"), v.waiting.map { it.id })
+        assertTrue(v.earlier.isEmpty())
+        assertEquals(90, v.plannedMinutes)
+        assertEquals(listOf("parked"), idx.later().map { it.id })
+        assertEquals(listOf("waiting-due", "waiting-later"), idx.waiting().map { it.id })
+        assertTrue(idx.upcoming(today, 7).flatMap { it.second }.none { it.id in setOf("parked", "waiting-due") })
+        assertTrue(idx.inbox().none { it.id == "parked" })
+    }
+
+    @Test
+    fun `tasks serving an active goal count as important`() {
+        val goal = cc.toolcrate.telos.domain.model.Goal("g", "Goal", orderKey = "a", createdAt = 0, updatedAt = 0, deviceId = "d")
+        val idx = Index(Snapshot(projects = projects, goals = listOf(goal), tasks = listOf(task("a").copy(goalId = "g"), task("b"))))
+        assertTrue(idx.isImportant(idx.tasksById.getValue("a")))
+        assertFalse(idx.isImportant(idx.tasksById.getValue("b")))
+        val paused = Index(idx.snapshot.copy(goals = listOf(goal.copy(status = cc.toolcrate.telos.domain.model.GoalStatus.PAUSED))))
+        assertFalse(paused.isImportant(paused.tasksById.getValue("a")))
     }
 }

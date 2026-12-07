@@ -107,11 +107,13 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
 
         GroupHeader("Appearance")
         ChoiceRow("Theme", s.theme, listOf(ThemeMode.System to "Follow the phone", ThemeMode.Light to "Light", ThemeMode.Dark to "Dark")) { set { copy(theme = it) } }
+        ToggleRow("Quotations", "A few short passages on Goals and the quarterly review.", s.quotes) { set { copy(quotes = it) } }
         ToggleRow("Reduce motion", "Also follows the phone's “Remove animations”.", s.reduceMotion) { set { copy(reduceMotion = it) } }
 
         GroupHeader("Tasks")
         ChoiceRow("Week starts on", s.weekStart, listOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY).map { it to it.getDisplayName(TextStyle.FULL, Locale.getDefault()) }) { set { copy(weekStart = it) } }
         ChoiceRow("Open on", s.startTab, listOf("today" to "Today", "upcoming" to "Upcoming", "inbox" to "Inbox", "goals" to "Goals")) { set { copy(startTab = it) } }
+        ChoiceRow("Tasks in Focus", s.focusSize, (1..5).map { it to it.toString() }) { set { copy(focusSize = it) } }
         ChoiceRow("Default reminder", s.defaultReminder, listOf<Pair<Int?, String>>(null to "None") + listOf(0, 10, 30, 60).map { it to describeBefore(it) }) { set { copy(defaultReminder = it) } }
 
         GroupHeader("Notifications")

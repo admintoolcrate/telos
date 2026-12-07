@@ -44,18 +44,19 @@ object SharedText {
 }
 
 /** What a widget row shows. Private tasks always show their cover title outside the app. */
-data class WidgetRow(val id: String, val title: String, val meta: String?, val priority: Int, val earlier: Boolean)
+data class WidgetRow(val id: String, val title: String, val meta: String?, val important: Boolean, val earlier: Boolean, val focus: Boolean = false)
 
 object WidgetRows {
     fun today(index: Index, today: LocalDate, limit: Int = 30, timeText: (Int) -> String = { "%02d:%02d".format(it / 60, it % 60) }): List<WidgetRow> {
         val v = index.today(today)
-        fun row(i: TaskItem, earlier: Boolean) = WidgetRow(
+        fun row(i: TaskItem, earlier: Boolean, focus: Boolean = false) = WidgetRow(
             id = i.id,
             title = i.task.coverTitle?.takeIf { it.isNotBlank() } ?: i.task.title,
             meta = i.task.dueMinute?.let(timeText),
-            priority = i.task.priority,
+            important = i.important,
             earlier = earlier,
+            focus = focus,
         )
-        return (v.earlier.map { row(it, true) } + v.today.map { row(it, false) }).take(limit)
+        return (v.focus.map { row(it, false, true) } + v.today.map { row(it, false) } + v.earlier.map { row(it, true) }).take(limit)
     }
 }

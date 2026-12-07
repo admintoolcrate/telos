@@ -7,6 +7,7 @@ import cc.toolcrate.telos.domain.recurrence.RepeatMode
 import cc.toolcrate.telos.domain.recurrence.WeekdayOrdinal
 import cc.toolcrate.telos.domain.recurrence.describe
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Nested
@@ -37,15 +38,15 @@ class QuickAddParserTest {
 
     @Test
     fun `the example from the brief`() {
-        val p = parse("Call dentist tomorrow 3pm #Health @phone p2")
+        val p = parse("Call dentist tomorrow 3pm #Health @phone !")
         assertEquals("Call dentist", p.title)
         assertEquals(d("2026-11-20"), p.dueDate)
         assertEquals(t("15:00"), p.dueTime)
         assertEquals(Ref.Existing("p-health", "Health"), p.project)
         assertEquals(listOf(Ref.Existing("phone", "phone")), p.labels)
-        assertEquals(2, p.priority)
+        assertTrue(p.important)
         assertEquals(
-            listOf(TokenKind.DATE, TokenKind.TIME, TokenKind.PROJECT, TokenKind.LABEL, TokenKind.PRIORITY),
+            listOf(TokenKind.DATE, TokenKind.TIME, TokenKind.PROJECT, TokenKind.LABEL, TokenKind.IMPORTANT),
             p.spans.map { it.kind },
         )
         assertEquals("tomorrow", p.spans.first().text)
@@ -72,7 +73,7 @@ class QuickAddParserTest {
         @Test
         fun `unknown project becomes a new one, quoted for spaces`() {
             assertEquals(Ref.New("Garden"), parse("Plant bulbs #Garden").project)
-            val q = parse("Plant bulbs #\"Back garden\" p3")
+            val q = parse("Plant bulbs #\"Back garden\" !")
             assertEquals(Ref.New("Back garden"), q.project)
             assertEquals("Plant bulbs", q.title)
         }
@@ -114,13 +115,42 @@ class QuickAddParserTest {
     }
 
     @Nested
-    inner class Priority {
+    inner class MarksAndEstimates {
         @Test
-        fun `p1 to p4 as words only`() {
-            assertEquals(1, parse("Taxes P1").priority)
-            assertNull(parse("Update app1 config").priority)
-            assertNull(parse("Read p5").priority)
-            assertEquals("Update app1 config", parse("Update app1 config").title)
+        fun `a lone bang is Important, a lone star is Focus`() {
+            val p = parse("Taxes ! * tomorrow")
+            assertTrue(p.important)
+            assertTrue(p.focus)
+            assertEquals("Taxes", p.title)
+        }
+
+        @Test
+        fun `bangs and stars inside words or reminders are not marks`() {
+            val p = parse("Celebrate! a*b !30m")
+            assertFalse(p.important)
+            assertFalse(p.focus)
+            assertEquals(listOf(ReminderSpec.Before(30)), p.reminders)
+            assertEquals("Celebrate! a*b", p.title)
+        }
+
+        @Test
+        fun `p1 to p4 are plain text now`() {
+            val p = parse("Taxes p1")
+            assertFalse(p.important)
+            assertEquals("Taxes p1", p.title)
+        }
+
+        @ParameterizedTest(name = "{0} → {1} minutes")
+        @CsvSource("~30m, 30", "~45min, 45", "~2h, 120", "~1h30m, 90", "~1.5h, 90", "'~1,5h', 90", "~90 mins, 90")
+        fun estimates(token: String, minutes: Int) {
+            val p = parse("Write report $token")
+            assertEquals(minutes, p.estimateMinutes)
+            assertEquals("Write report", p.title)
+        }
+
+        @Test
+        fun `a tilde alone is text`() {
+            assertNull(parse("Approx ~ value").estimateMinutes)
         }
     }
 
@@ -520,9 +550,9 @@ class QuickAddParserTest {
 
     @Test
     fun `spans point at the right characters`() {
-        val text = "Buy flowers fri 6pm #Home Renovation @errands p1"
+        val text = "Buy flowers fri 6pm #Home Renovation @errands ! ~20m"
         val p = parse(text)
         for (s in p.spans) assertEquals(s.text, text.substring(s.start, s.end))
-        assertEquals(5, p.spans.size)
+        assertEquals(6, p.spans.size)
     }
 }

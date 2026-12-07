@@ -100,5 +100,21 @@ class AppViewModel @Inject constructor(
     /** Runs [block] in the view model's scope, so it finishes even as a screen leaves. */
     fun viewModelScopeLaunch(block: suspend () -> Unit) = viewModelScope.launch { block() }
 
+    fun toggleFocus(task: cc.toolcrate.telos.domain.model.Task) = viewModelScope.launch {
+        val day = time.today().toEpochDay()
+        val adding = task.focusOn != day
+        val undo = repo.setFocus(listOf(task.id), if (adding) day else null)
+        notify(if (adding) "Added to Focus" else "Removed from Focus", undo)
+    }
+
+    fun toggleImportant(task: cc.toolcrate.telos.domain.model.Task) = viewModelScope.launch {
+        repo.setImportant(listOf(task.id), !task.important)
+    }
+
+    fun toggleLater(task: cc.toolcrate.telos.domain.model.Task) = viewModelScope.launch {
+        val undo = repo.setLater(listOf(task.id), !task.later)
+        notify(if (task.later) "Back from Later" else "Moved to Later", undo)
+    }
+
     fun setTheme(change: Settings.() -> Settings) = viewModelScope.launch { prefs.update(change) }
 }

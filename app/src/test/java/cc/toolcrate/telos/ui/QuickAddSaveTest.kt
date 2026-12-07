@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
@@ -31,13 +32,15 @@ class QuickAddSaveTest {
     fun `the brief's example creates the project and label it names`() = runTest {
         repo.ensureInbox()
         vm.start()
-        vm.setText("Call dentist tomorrow 3pm #Health @phone p2 !30m")
+        vm.setText("Call dentist tomorrow 3pm #Health @phone ! * ~20m !30m")
         val task = vm.save()!!
         val snap = repo.snapshot.first()
         assertEquals("Call dentist", task.title)
         assertEquals(LocalDate.parse("2026-11-20").toEpochDay(), task.dueDate)
         assertEquals(15 * 60, task.dueMinute)
-        assertEquals(2, task.priority)
+        assertTrue(task.important)
+        assertEquals(LocalDate.parse("2026-11-19").toEpochDay(), task.focusOn)
+        assertEquals(20, task.estimateMinutes)
         assertEquals("Health", snap.projects.first { it.id == task.projectId }.name)
         assertEquals(listOf("phone"), snap.labels.map { it.name })
         assertEquals(ReminderKind.BEFORE, snap.reminders.single().kind)

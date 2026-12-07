@@ -60,8 +60,12 @@ fun BrowseScreen(state: AppState, vm: AppViewModel, nav: Nav) {
     var adding by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     ListBody {
-        item("title") { PageTitle("Browse") }
+        item("title") { PageTitle("Notebook") }
+        item("inbox") { LinkRow("Inbox", count = idx.inbox().size) { nav.go("inbox") } }
         item("search") { LinkRow("Search") { nav.go("search") } }
+        item("waiting") { LinkRow("Waiting", count = idx.waiting().size) { nav.go("waiting") } }
+        item("later") { LinkRow("Later", count = idx.later().size) { nav.go("later") } }
+        item("weekly") { LinkRow("Weekly review", sub = "Five minutes to tidy up") { nav.go("weekly") } }
         item("h-projects") {
             GroupHeader("Projects") { TextButton(onClick = { adding = "project" }) { Text("New") } }
         }
@@ -72,7 +76,7 @@ fun BrowseScreen(state: AppState, vm: AppViewModel, nav: Nav) {
         idx.labels.values.sortedBy { it.orderKey }.forEach { l ->
             item("l-${l.id}") { LinkRow("@" + l.name, count = idx.withLabel(l.id).size) { nav.openLabel(l.id) } }
         }
-        item("h-filters") { GroupHeader("Filters") { TextButton(onClick = { nav.go("filter/new") }) { Text("New") } } }
+        item("h-filters") { GroupHeader("Saved views") { TextButton(onClick = { nav.go("filter/new") }) { Text("New") } } }
         state.index.snapshot.filters.filter { it.deletedAt == null }.forEach { f ->
             item("f-${f.id}") { LinkRow(f.name, sub = f.query) { nav.openFilter(f.id) } }
         }

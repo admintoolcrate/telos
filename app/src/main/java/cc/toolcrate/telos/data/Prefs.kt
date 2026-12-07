@@ -38,6 +38,12 @@ data class Settings(
     val driveEnabled: Boolean = false,
     val lastBackupAt: Long? = null,
     val lastReviewQuarter: String? = null,
+    /** How many tasks Plan lets you pick for Focus. */
+    val focusSize: Int = 3,
+    /** Show the few quotations on Goals and the quarterly review. */
+    val quotes: Boolean = true,
+    /** Epoch day of the last weekly review. */
+    val lastWeeklyReview: Long? = null,
 )
 
 @Singleton
@@ -57,6 +63,9 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         val driveEnabled = booleanPreferencesKey("driveEnabled")
         val lastBackupAt = stringPreferencesKey("lastBackupAt")
         val lastReviewQuarter = stringPreferencesKey("lastReviewQuarter")
+        val focusSize = intPreferencesKey("focusSize")
+        val quotes = booleanPreferencesKey("quotes")
+        val lastWeeklyReview = stringPreferencesKey("lastWeeklyReview")
     }
 
     val settings: Flow<Settings> = context.store.data.map { it.toSettings() }
@@ -80,6 +89,9 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
             p[K.driveEnabled] = s.driveEnabled
             if (s.lastBackupAt != null) p[K.lastBackupAt] = s.lastBackupAt.toString() else p.remove(K.lastBackupAt)
             if (s.lastReviewQuarter != null) p[K.lastReviewQuarter] = s.lastReviewQuarter else p.remove(K.lastReviewQuarter)
+            p[K.focusSize] = s.focusSize.coerceIn(1, 9)
+            p[K.quotes] = s.quotes
+            if (s.lastWeeklyReview != null) p[K.lastWeeklyReview] = s.lastWeeklyReview.toString() else p.remove(K.lastWeeklyReview)
         }
     }
 
@@ -98,5 +110,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         driveEnabled = this[K.driveEnabled] ?: false,
         lastBackupAt = this[K.lastBackupAt]?.toLongOrNull(),
         lastReviewQuarter = this[K.lastReviewQuarter],
+        focusSize = this[K.focusSize] ?: 3,
+        quotes = this[K.quotes] ?: true,
+        lastWeeklyReview = this[K.lastWeeklyReview]?.toLongOrNull(),
     )
 }

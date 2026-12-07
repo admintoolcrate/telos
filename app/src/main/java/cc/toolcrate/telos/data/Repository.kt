@@ -71,7 +71,8 @@ class Repository @Inject constructor(
         val task = Task(
             id = s.newId(), title = draft.title.trim(), notes = draft.notes, projectId = draft.projectId,
             sectionId = draft.sectionId, parentId = draft.parentId, goalId = draft.goalId,
-            priority = draft.priority, dueDate = draft.dueDate, dueMinute = draft.dueMinute,
+            priority = draft.priority, important = draft.important, focusOn = draft.focusOn, estimateMinutes = draft.estimateMinutes,
+            dueDate = draft.dueDate, dueMinute = draft.dueMinute,
             recurrence = draft.recurrence, orderKey = OrderKeys.between(siblings.maxOfOrNull { it.orderKey }, null),
             createdAt = now, updatedAt = now, deviceId = s.deviceId,
         )
@@ -372,6 +373,41 @@ class Repository @Inject constructor(
             it.copy(sectionId = null, updatedAt = now, deviceId = device.deviceId)
         })
     }
+
+    // --- Focus, Important, Later, Waiting, start dates --------------------------------------
+
+    /** Applies [change] to each task and saves it; returns the old versions for undo. */
+    suspend fun updateEach(ids: Collection<String>, change: (Task) -> Task): Undo = db.withTransaction {
+        val now = stamp.now()
+        val before = ids.mapNotNull { tasks.get(it) }
+        tasks.upsertAll(before.map { change(it).copy(updatedAt = now, deviceId = device.deviceId) })
+        Undo(tasks = before)
+    }
+
+    /** Puts tasks in Focus for [day] (epoch day), or takes them out with null. */
+    suspend fun setFocus(ids: Collection<String>, day: Long?) = updateEach(ids) { it.copy(focusOn = day) }
+
+    /** Sets today's Focus to exactly [ids]: chosen ones in, any others for today out. */
+    suspend fun planFocus(ids: Set<String>, day: Long): Undo = db.withTransaction {
+        val current = tasks.all().filter { it.focusOn == day }.map { it.id }.toSet()
+        val undoOut = updateEach(current - ids) { it.copy(focusOn = null) }
+        val undoIn = updateEach(ids - current) { it.copy(focusOn = day) }
+        Undo(tasks = undoOut.tasks + undoIn.tasks)
+    }
+
+    suspend fun setImportant(ids: Collection<String>, important: Boolean) = updateEach(ids) { it.copy(important = important) }
+
+    /** Parks tasks in Later (out of every list) or brings them back. Leaving Focus as they go. */
+    suspend fun setLater(ids: Collection<String>, later: Boolean) =
+        updateEach(ids) { it.copy(later = later, focusOn = if (later) null else it.focusOn) }
+
+    /** Marks a task Waiting on [who], to check back on [until] (epoch day); null [who] clears it. */
+    suspend fun setWaiting(id: String, who: String?, until: Long?) =
+        updateEach(listOf(id)) { it.copy(waitingOn = who?.trim()?.ifBlank { null }, waitingUntil = if (who.isNullOrBlank()) null else until) }
+
+    suspend fun setStart(id: String, day: Long?) = updateEach(listOf(id)) { it.copy(startDate = day) }
+
+    suspend fun setEstimate(id: String, minutes: Int?) = updateEach(listOf(id)) { it.copy(estimateMinutes = minutes) }
 
     // --- Saved filters ---------------------------------------------------------------------
 

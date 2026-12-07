@@ -25,7 +25,7 @@ class FilterQueryTest {
 
     private fun t(id: String, due: Long? = null, minute: Int? = null, prio: Int = 4, project: String = "inbox", section: String? = null,
                   parent: String? = null, rule: String? = null, created: LocalDate = today, notes: String = "") =
-        Task(id = id, title = id, notes = notes, projectId = project, sectionId = section, parentId = parent, priority = prio,
+        Task(id = id, title = id, notes = notes, projectId = project, sectionId = section, parentId = parent, important = prio == 1,
             dueDate = due, dueMinute = minute, recurrence = rule, orderKey = id,
             createdAt = created.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(), updatedAt = 0, deviceId = "d")
 
@@ -59,7 +59,7 @@ class FilterQueryTest {
 
     @Test
     fun `the brief's examples`() {
-        assertEquals(setOf("call-today-p1"), run("today & p1 & @phone"))
+        assertEquals(setOf("call-today-p1"), run("today & important & @phone"))
         assertEquals(setOf("late", "call-today-p1", "email-today", "repeat", "soon"), run("overdue | due before: +3d"))
     }
 
@@ -72,8 +72,8 @@ class FilterQueryTest {
             "overdue; late",
             "no date; undated,sub",
             "no time; email-today,late,soon,later,repeat",
-            "p2; late",
-            "no priority; email-today,soon,later,undated,sub,repeat",
+            "important; call-today-p1,soon,later",
+            "goal; soon,later",
             "@phone; call-today-p1,late",
             "@home*; soon",
             "no labels; email-today,later,undated,sub,repeat",
@@ -92,8 +92,8 @@ class FilterQueryTest {
             "due: 2026-11-29; later",
             "created before: -30d; sub",
             "!no date & !today; late,soon,later,repeat",
-            "(p1 | p2) & @phone; call-today-p1,late",
-            "today | tomorrow & p1; call-today-p1,email-today",
+            "(important | overdue) & @phone; call-today-p1,late",
+            "today | tomorrow & important; call-today-p1,email-today",
             "all; call-today-p1,email-today,late,soon,later,undated,sub,repeat",
         ],
     )
@@ -117,7 +117,7 @@ class FilterQueryTest {
 
     @Test
     fun `case and spacing don't matter`() {
-        assertEquals(run("today & p1"), run("  TODAY&P1 "))
+        assertEquals(run("today & important"), run("  TODAY&IMPORTANT "))
     }
 
     @ParameterizedTest(name = "{0} → {1} at {2}")
@@ -125,17 +125,33 @@ class FilterQueryTest {
         delimiter = ';',
         value = [
             "today &; Something is missing at the end; 7",
-            "(today | p1; Missing ')'; 11",
-            "today)|p1; Unmatched ')'; 5",
+            "(today | focus; Missing ')'; 14",
+            "today)|focus; Unmatched ')'; 5",
             "today & bananas; Not understood: “bananas”; 8",
             "due before: someday; Not a date: “someday”; 12",
             "@; Which label?; 0",
-            "' '; Type a query, for example: today & p1; 0",
+            "' '; Type a query, for example: today & important; 0",
         ],
     )
     fun errors(query: String, message: String, position: Int) {
         val e = FilterQuery.parse(query.trim('\''), today).exceptionOrNull()!!.filterError()!!
         assertEquals(message, e.message)
         assertEquals(position, e.position)
+    }
+
+    @Test
+    fun `focus, waiting and later`() {
+        val base = snapshot.tasks
+        val s2 = snapshot.copy(tasks = base + listOf(
+            t("chosen").copy(focusOn = today.toEpochDay()),
+            t("on-sam").copy(waitingOn = "Sam", waitingUntil = day(3)),
+            t("someday").copy(later = true),
+        ))
+        val c = EvalContext(Index(s2), today, ZoneOffset.UTC)
+        fun q(text: String) = FilterQuery.run(FilterQuery.parse(text, today).getOrThrow(), c).map { it.id }.toSet()
+        assertEquals(setOf("chosen"), q("focus"))
+        assertEquals(setOf("on-sam"), q("waiting"))
+        assertEquals(setOf("someday"), q("later"))
+        assertTrue("someday" !in q("all") && "someday" !in q("no date"))
     }
 }

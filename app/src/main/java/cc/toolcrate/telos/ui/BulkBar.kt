@@ -101,22 +101,26 @@ fun BulkBar(state: AppState, vm: AppViewModel, selected: Set<String>, onDone: ()
                         if (idx.labels.isEmpty()) DropdownMenuItem(text = { Text("No labels yet") }, onClick = { menu = null }, enabled = false)
                     }
                 }
-                Column {
-                    TextButton(onClick = { menu = "prio" }) { Text("Priority") }
-                    DropdownMenu(expanded = menu == "prio", onDismissRequest = { menu = null }) {
-                        (1..4).forEach { p ->
-                            DropdownMenuItem(text = { Text(Format.priorityName(p)) }, onClick = {
-                                menu = null
-                                scope.launch {
-                                    val before = ids.mapNotNull { vm.repo.task(it) }
-                                    before.forEach { vm.repo.updateTask(it.copy(priority = p)) }
-                                    vm.notify("Priority set", Undo(tasks = before))
-                                    onDone()
-                                }
-                            })
-                        }
+                TextButton(onClick = {
+                    scope.launch {
+                        vm.notify("Added to Focus", vm.repo.setFocus(ids, state.today.toEpochDay()))
+                        onDone()
                     }
-                }
+                }) { Text("Focus") }
+                TextButton(onClick = {
+                    scope.launch {
+                        // Marks all as Important, or clears it if every one already was.
+                        val allOn = ids.all { idx.tasksById[it]?.important == true }
+                        vm.notify(if (allOn) "Not important" else "Marked Important", vm.repo.setImportant(ids, !allOn))
+                        onDone()
+                    }
+                }) { Text("Important") }
+                TextButton(onClick = {
+                    scope.launch {
+                        vm.notify("Moved to Later", vm.repo.setLater(ids, true))
+                        onDone()
+                    }
+                }) { Text("Later") }
                 TextButton(onClick = { vm.trash(ids); onDone() }) { Text("Delete") }
                 TextButton(onClick = onDone) { Text("Cancel") }
             }

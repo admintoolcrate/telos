@@ -45,7 +45,18 @@ is the user's own passphrase-encrypted backup, and only after they switch it on.
   accent. EB Garamond for headings (`titleLarge` and up), Inter for everything else.
 - No gamification, streaks, karma or guilt copy. Overdue items sit under a neutral "Earlier"
   heading, in normal ink: never red, never "You missed…".
-- Priority colours always come with a text or shape cue.
+- No priority levels. A task is **Important** (marked by hand, or serving an active goal): shown
+  as the sepia point, a dash otherwise. `Task.priority` is a legacy v1 column, never shown.
+- Words are short: **Focus**, **Plan**, **Important**, **Later**, **Waiting**, **Finish** /
+  **Ongoing** goals, tabs **Today · Ahead · Goals · Notebook**, **Saved views**. Keep new labels
+  to one or two words.
+- Quick add: `!` Important, `*` Focus, `~30m` estimate, `^Goal`, `#project`, `@label`.
+
+## Quotations
+- Only from `domain/quotes/Quotes.kt`, word for word from a public-domain translation, cited by
+  Bekker or Stephanus number. `QuotesTest` checks each against the source in
+  `domain/src/test/resources/sources/`; add the source file with any new quotation.
+- Credit Socrates through the author who reports him. Shown only while Settings → Quotations is on.
 
 ## Compose
 - Never write to state during composition (it loops forever). Derive with `remember(key)`, or

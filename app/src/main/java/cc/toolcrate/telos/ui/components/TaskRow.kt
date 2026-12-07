@@ -1,6 +1,5 @@
 package cc.toolcrate.telos.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,25 +7,26 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,7 +39,6 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,38 +56,25 @@ class RowActions(
     val complete: () -> Unit,
     val toggleCollapse: (() -> Unit)? = null,
     val longPress: (() -> Unit)? = null,
+    val toggleImportant: (() -> Unit)? = null,
+    val toggleFocus: (() -> Unit)? = null,
+    val toggleLater: (() -> Unit)? = null,
     val extra: List<Pair<String, () -> Unit>> = emptyList(),
 )
 
+/**
+ * The row's mark: a short ink dash, or the sepia point for important work (marked by hand, or
+ * serving an active goal). Shape as well as colour, so it reads without colour too.
+ */
 @Composable
-fun priorityColor(p: Int): Color {
+fun TaskMark(important: Boolean, done: Boolean, modifier: Modifier = Modifier) {
     val paper = LocalPaper.current
-    return when (p) {
-        1 -> paper.p1
-        2 -> paper.p2
-        3 -> paper.p3
-        else -> paper.muted
-    }
-}
-
-/** The completion circle. Priority shows as colour *and* ring weight (and as text in the meta line). */
-@Composable
-fun CompleteCircle(priority: Int, done: Boolean, modifier: Modifier = Modifier) {
-    val color = priorityColor(priority)
-    val weight = when (priority) {
-        1 -> 2.5.dp
-        2 -> 2.dp
-        3 -> 1.6.dp
-        else -> 1.2.dp
-    }
-    Box(
-        modifier
-            .size(22.dp)
-            .border(BorderStroke(weight, color), CircleShape)
-            .background(if (done) color else Color.Transparent, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (done) Icon(Icons.Default.Check, contentDescription = null, tint = LocalPaper.current.page, modifier = Modifier.size(14.dp))
+    Box(modifier.size(24.dp), contentAlignment = Alignment.Center) {
+        when {
+            done -> Icon(Icons.Default.Check, contentDescription = null, tint = paper.muted, modifier = Modifier.size(16.dp))
+            important -> Box(Modifier.size(9.dp).background(paper.accent, CircleShape))
+            else -> Box(Modifier.width(12.dp).heightIn(min = 2.dp).background(paper.ink, RoundedCornerShape(1.dp)))
+        }
     }
 }
 
@@ -102,37 +88,51 @@ fun TaskRow(
     showProject: Boolean = true,
     selectionMode: Boolean = false,
     selected: Boolean = false,
-    /** Shown in place of the title (private titles in shared surfaces). */
+    /** Shown in place of the title (private titles). */
     displayTitle: String = item.task.title,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val paper = LocalPaper.current
     val t = item.task
+    val day = today.toEpochDay()
     val done = t.completedAt != null
     val due = Format.due(t.dueDate, t.dueMinute, today)
     val rule = t.recurrence?.let(RecurrenceCodec::decode)
+    val goalName = item.goal?.title
+    val starts = t.startDate?.takeIf { it > day }?.let { "From " + Format.day(LocalDate.ofEpochDay(it), today) }
+    val waiting = t.waitingOn?.let { who -> "Waiting on $who" + (t.waitingUntil?.let { " · " + Format.day(LocalDate.ofEpochDay(it), today) } ?: "") }
     val meta = buildList {
-        if (t.priority in 1..3) add("P${t.priority}")
-        due?.let { add(it) }
-        rule?.let { add("↻") }
-        if (item.hasReminder) add("⏰")
-        if (item.subtasksTotal > 0) add("${item.subtasksTotal - item.subtasksOpen}/${item.subtasksTotal}")
-        item.project?.takeIf { showProject && !it.isInbox }?.let { add("#" + it.name) }
-        item.labels.forEach { add("@" + it.name) }
+        goalName?.let { add(it to true) }
+        waiting?.let { add(it to false) }
+        due?.let { add(it to false) }
+        starts?.let { add(it to false) }
+        rule?.let { add("↻" to false) }
+        t.estimateMinutes?.let { add(Format.estimate(it) to false) }
+        if (item.subtasksTotal > 0) add("${item.subtasksTotal - item.subtasksOpen}/${item.subtasksTotal}" to false)
+        item.project?.takeIf { showProject && !it.isInbox }?.let { add("#" + it.name to false) }
+        item.labels.forEach { add("@" + it.name to false) }
     }
     val spoken = buildString {
         append(displayTitle)
-        if (done) append(", completed")
-        if (t.priority in 1..3) append(", ${Format.priorityName(t.priority)}")
+        if (done) append(", done")
+        if (item.important) append(", important")
+        if (t.focusOn == day) append(", in Focus")
+        goalName?.let { append(", for $it") }
+        waiting?.let { append(", $it") }
         due?.let { append(", due $it") }
+        starts?.let { append(", ${it.lowercase()}") }
         rule?.let { append(", repeats ${it.describe()}") }
+        t.estimateMinutes?.let { append(", about ${Format.estimateSpoken(it)}") }
         if (item.hasReminder) append(", has a reminder")
         if (item.subtasksTotal > 0) append(", ${item.subtasksOpen} of ${item.subtasksTotal} subtasks open")
         item.project?.takeIf { showProject && !it.isInbox }?.let { append(", in ${it.name}") }
         if (item.labels.isNotEmpty()) append(", labels ${item.labels.joinToString { it.name }}")
     }
     val customActions = buildList {
-        add(CustomAccessibilityAction(if (done) "Reopen" else "Complete") { actions.complete(); true })
+        add(CustomAccessibilityAction(if (done) "Reopen" else "Done") { actions.complete(); true })
+        actions.toggleFocus?.let { add(CustomAccessibilityAction(if (t.focusOn == day) "Remove from Focus" else "Add to Focus") { it(); true }) }
+        actions.toggleImportant?.let { add(CustomAccessibilityAction(if (t.important) "Not important" else "Important") { it(); true }) }
+        actions.toggleLater?.let { add(CustomAccessibilityAction(if (t.later) "Back from Later" else "Move to Later") { it(); true }) }
         actions.toggleCollapse?.let { add(CustomAccessibilityAction(if (t.collapsed) "Show subtasks" else "Hide subtasks") { it(); true }) }
         actions.longPress?.let { add(CustomAccessibilityAction("Select") { it(); true }) }
         actions.extra.forEach { (label, f) -> add(CustomAccessibilityAction(label) { f(); true }) }
@@ -144,7 +144,6 @@ fun TaskRow(
                 .fillMaxWidth()
                 .background(if (selected) paper.accentSoft else Color.Transparent)
                 .combinedClickable(onClick = actions.open, onLongClick = actions.longPress)
-                .semantics(mergeDescendants = true) {}
                 .clearAndSetSemantics {
                     contentDescription = spoken
                     role = Role.Button
@@ -155,8 +154,8 @@ fun TaskRow(
                     onClick(label = if (selectionMode) "Toggle selection" else "Open") { actions.open(); true }
                     this.customActions = customActions
                 }
-                .heightIn(min = 48.dp)
-                .padding(start = (8 + 20 * item.depth).dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                .heightIn(min = 52.dp)
+                .padding(start = (4 + 20 * item.depth).dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.Top,
         ) {
             if (actions.toggleCollapse != null && item.subtasksOpen > 0) {
@@ -167,27 +166,26 @@ fun TaskRow(
                     )
                 }
             } else {
-                Spacer(Modifier.width(36.dp))
+                Spacer(Modifier.width(12.dp))
             }
+            // Tapping the mark finishes the task, like crossing out a line in a notebook.
             Box(
-                Modifier
-                    .size(40.dp)
-                    .combinedClickable(onClick = actions.complete),
+                Modifier.size(40.dp).combinedClickable(onClick = actions.complete),
                 contentAlignment = Alignment.Center,
             ) {
                 if (selectionMode) {
                     Box(
-                        Modifier.size(22.dp).border(1.5.dp, paper.accent, MaterialTheme.shapes.extraSmall)
-                            .background(if (selected) paper.accent else Color.Transparent, MaterialTheme.shapes.extraSmall),
+                        Modifier.size(20.dp).border(1.5.dp, paper.ink, RoundedCornerShape(5.dp))
+                            .background(if (selected) paper.ink else Color.Transparent, RoundedCornerShape(5.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (selected) Icon(Icons.Default.Check, null, tint = paper.page, modifier = Modifier.size(16.dp))
+                        if (selected) Icon(Icons.Default.Check, null, tint = paper.page, modifier = Modifier.size(14.dp))
                     }
                 } else {
-                    CompleteCircle(t.priority, done)
+                    TaskMark(item.important, done)
                 }
             }
-            Column(Modifier.weight(1f).padding(start = 6.dp, top = 8.dp)) {
+            Column(Modifier.weight(1f).padding(start = 4.dp, top = 8.dp)) {
                 Text(
                     displayTitle,
                     style = MaterialTheme.typography.bodyLarge,
@@ -204,23 +202,14 @@ fun TaskRow(
                 }
                 if (meta.isNotEmpty()) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 2.dp)) {
-                        meta.forEach { m ->
-                            Text(
-                                m,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = when {
-                                    m == "P1" -> paper.p1
-                                    m == "P2" -> paper.p2
-                                    m == "P3" -> paper.p3
-                                    else -> paper.muted
-                                },
-                            )
+                        meta.forEach { (m, isGoal) ->
+                            Text(m, style = MaterialTheme.typography.labelMedium, color = if (isGoal) paper.accent else paper.muted)
                         }
                     }
                 }
             }
             trailing?.invoke()
         }
-        HorizontalDivider(color = paper.rule, thickness = 0.5.dp, modifier = Modifier.padding(start = (84 + 20 * item.depth).dp))
+        HorizontalDivider(color = paper.rule, thickness = 0.5.dp, modifier = Modifier.padding(start = (56 + 20 * item.depth).dp))
     }
 }

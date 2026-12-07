@@ -90,7 +90,7 @@ class DataTransfer @Inject constructor(
             val task = repo.addTask(
                 TaskDraft(
                     title = t.title, notes = t.notes, projectId = project.id, sectionId = t.section?.let { sections[it]?.id },
-                    parentId = parentId, priority = t.priority, dueDate = t.dueDate?.toEpochDay(), dueMinute = t.dueTime?.let(WallTime::minuteOf),
+                    parentId = parentId, priority = t.priority, important = t.important, dueDate = t.dueDate?.toEpochDay(), dueMinute = t.dueTime?.let(WallTime::minuteOf),
                     recurrence = t.recurrence?.let(RecurrenceCodec::encode), labels = t.labels,
                 )
             )

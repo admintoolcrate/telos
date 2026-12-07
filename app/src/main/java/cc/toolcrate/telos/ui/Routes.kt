@@ -16,6 +16,10 @@ import cc.toolcrate.telos.ui.screens.TrashScreen
 /** Every screen reached from Browse, a filter, a goal or a link. */
 internal fun featureRoutes(): Map<String, @Composable (RouteContext) -> Unit> = linkedMapOf(
     "filter/{id}" to { c -> FilterScreen(c.arg ?: "new", c.state, c.vm, c.nav, c.selection) },
+    "plan" to { c -> cc.toolcrate.telos.ui.screens.PlanScreen(c.state, c.vm, c.nav) },
+    "later" to { c -> cc.toolcrate.telos.ui.screens.LaterScreen(c.state, c.vm, c.nav, c.selection) },
+    "waiting" to { c -> cc.toolcrate.telos.ui.screens.WaitingScreen(c.state, c.vm, c.nav, c.selection) },
+    "weekly" to { c -> cc.toolcrate.telos.ui.screens.WeeklyReviewScreen(c.state, c.vm, c.nav, c.selection) },
     "search" to { c -> SearchScreen(c.state, c.vm, c.nav, c.selection) },
     "completed" to { c -> CompletedScreen(c.state, c.vm, c.nav) },
     "archive" to { c -> ArchiveScreen(c.state, c.vm, c.nav) },

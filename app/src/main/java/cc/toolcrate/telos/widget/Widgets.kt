@@ -77,12 +77,6 @@ private val muted = ColorProvider(day = LightPaper.muted, night = DarkPaper.mute
 private val page = ColorProvider(day = LightPaper.page, night = DarkPaper.page)
 private val accent = ColorProvider(day = LightPaper.accent, night = DarkPaper.accent)
 
-private fun priorityInk(p: Int) = when (p) {
-    1 -> ColorProvider(day = LightPaper.p1, night = DarkPaper.p1)
-    2 -> ColorProvider(day = LightPaper.p2, night = DarkPaper.p2)
-    3 -> ColorProvider(day = LightPaper.p3, night = DarkPaper.p3)
-    else -> muted
-}
 
 /** Today's tasks (earlier ones first), with a tick to complete each. Private tasks show their cover title. */
 class TodayWidget : GlanceAppWidget() {
@@ -125,7 +119,8 @@ private fun TodayContent(context: Context, rows: List<WidgetRow>, dateText: Stri
                                 .semantics { contentDescription = "Complete ${row.title}" },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text("○", style = TextStyle(color = priorityInk(row.priority), fontSize = 20.sp))
+                            // The sepia point for important work, a dash for the rest; tap to finish.
+                            Text(if (row.important) "●" else "–", style = TextStyle(color = if (row.important) accent else ink, fontSize = if (row.important) 14.sp else 20.sp))
                         }
                         Spacer(GlanceModifier.width(4.dp))
                         Column(
@@ -134,7 +129,7 @@ private fun TodayContent(context: Context, rows: List<WidgetRow>, dateText: Stri
                             ),
                         ) {
                             Text(row.title, style = TextStyle(color = ink, fontSize = 15.sp), maxLines = 2)
-                            val meta = listOfNotNull(if (row.earlier) "Earlier" else null, row.meta, if (row.priority < 4) "P${row.priority}" else null)
+                            val meta = listOfNotNull(if (row.focus) "Focus" else null, if (row.earlier) "Earlier" else null, row.meta)
                             if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = TextStyle(color = muted, fontSize = 12.sp))
                         }
                     }

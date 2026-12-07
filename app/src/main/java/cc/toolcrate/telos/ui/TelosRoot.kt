@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.MailOutline
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -65,10 +64,9 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 
 private val tabs = listOf(
     Tab("today", "Today", Icons.Default.CheckCircle),
-    Tab("upcoming", "Upcoming", Icons.Default.DateRange),
-    Tab("inbox", "Inbox", Icons.Default.MailOutline),
+    Tab("upcoming", "Ahead", Icons.Default.DateRange),
     Tab("goals", "Goals", Icons.Default.Star),
-    Tab("browse", "Browse", Icons.Default.Menu),
+    Tab("browse", "Notebook", Icons.Default.Menu),
 )
 
 /**
@@ -145,7 +143,7 @@ fun TelosRoot(
             }
         },
         floatingActionButton = {
-            if (selected.isEmpty() && route != null && !route.startsWith("task/") && route !in setOf("settings", "data", "privacy", "search")) {
+            if (selected.isEmpty() && route != null && !route.startsWith("task/") && route !in setOf("settings", "data", "privacy", "search", "plan", "weekly")) {
                 FloatingActionButton(
                     onClick = {
                         val arg = entry?.arguments?.getString("id")

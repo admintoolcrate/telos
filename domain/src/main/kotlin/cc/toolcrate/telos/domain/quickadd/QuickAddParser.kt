@@ -19,11 +19,11 @@ import java.time.temporal.TemporalAdjusters
 
 /**
  * Natural-language quick add, entirely on the device:
- * `Call dentist tomorrow 3pm #Health @phone p2` → title "Call dentist", tomorrow at 15:00,
- * project Health, label phone, priority 2.
+ * `Call dentist tomorrow 3pm #Health @phone !` → title "Call dentist", tomorrow at 15:00,
+ * project Health, label phone, marked Important.
  *
  * Works in passes; each pass claims the characters it recognises, and later passes skip claimed
- * text. Order: quoted text (protected), #project, /section, ^goal, @labels, p1–p4, !reminders,
+ * text. Order: quoted text (protected), #project, /section, ^goal, @labels, ! (Important), * (Focus), ~estimate, !reminders,
  * recurrence, date, time. Whatever is left is the title.
  */
 object QuickAddParser {
@@ -49,7 +49,10 @@ object QuickAddParser {
             while (true) add(s.named('@', TokenKind.LABEL, ctx.labels.map { it to it }) ?: break)
         }.distinctBy { it.name.lowercase() }.map { if (it is Ref.Existing) Ref.Existing(it.name, it.name) else it }
 
-        val priority = s.claim(Regex("${B}p([1-4])$E", opts), TokenKind.PRIORITY) { it.groupValues[1].toInt() }
+        // "!" on its own: Important. "*" on its own: Focus today. "~30m": a time estimate.
+        val important = s.claim(Regex("""(?<!\S)!{1,3}(?!\S)"""), TokenKind.IMPORTANT) { true } ?: false
+        val focus = s.claim(Regex("""(?<!\S)\*(?!\S)"""), TokenKind.FOCUS) { true } ?: false
+        val estimate = s.claim(estimateRegex, TokenKind.ESTIMATE) { m -> estimateMinutes(m) }
         val reminders = buildList {
             while (true) add(s.claim(reminderRegex, TokenKind.REMINDER) { m -> minutes(m.groupValues[1], m.groupValues[2]) } ?: break)
             while (true) add(s.claim(remindPhrase, TokenKind.REMINDER) { m -> minutes(m.groupValues[1], m.groupValues[2]) } ?: break)
@@ -87,11 +90,25 @@ object QuickAddParser {
             project = project,
             section = section,
             labels = labels,
-            priority = priority,
+            important = important,
+            focus = focus,
+            estimateMinutes = estimate,
             goal = goal,
             reminders = reminders,
             spans = s.spans.sortedBy { it.start },
         )
+    }
+
+    // --- Estimates ---------------------------------------------------------------------------
+
+    private val estimateRegex = Regex("""(?<!\S)~(?:(\d{1,2}(?:[.,]\d)?)\s?h(?:rs?|ours?)?)?(?:(\d{1,3})\s?m(?:in(?:s|utes?)?)?)?(?![\p{L}\p{N}])""", opts)
+
+    /** "~30m" → 30, "~2h" → 120, "~1h30m" → 90, "~1.5h" → 90; null for a bare "~". */
+    private fun estimateMinutes(m: MatchResult): Int? {
+        val h = m.groupValues[1].replace(',', '.').toDoubleOrNull()
+        val min = m.groupValues[2].toIntOrNull()
+        if (h == null && min == null) return null
+        return ((h ?: 0.0) * 60).toInt() + (min ?: 0)
     }
 
     // --- Reminders ---------------------------------------------------------------------------

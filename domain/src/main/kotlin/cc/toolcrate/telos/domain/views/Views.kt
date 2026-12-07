@@ -2,6 +2,7 @@ package cc.toolcrate.telos.domain.views
 
 import cc.toolcrate.telos.domain.model.Completion
 import cc.toolcrate.telos.domain.model.Goal
+import cc.toolcrate.telos.domain.model.GoalStatus
 import cc.toolcrate.telos.domain.model.Label
 import cc.toolcrate.telos.domain.model.Project
 import cc.toolcrate.telos.domain.model.Section
@@ -22,6 +23,8 @@ data class TaskItem(
     /** Open subtasks / all subtasks, for the "2/5" hint on collapsed or flat rows. */
     val subtasksOpen: Int = 0,
     val subtasksTotal: Int = 0,
+    /** Marked Important, or serving an active goal. */
+    val important: Boolean = false,
 ) {
     val id: String get() = task.id
 
@@ -32,7 +35,20 @@ data class TaskItem(
 
 data class ProjectGroup(val section: Section?, val items: List<TaskItem>)
 
-data class TodayView(val earlier: List<TaskItem>, val today: List<TaskItem>)
+/**
+ * Today, top to bottom: Focus (chosen for today), what's due today, waiting items due a check,
+ * and anything from earlier. [plannedMinutes] adds up the estimates of Focus and today.
+ */
+data class TodayView(
+    val focus: List<TaskItem>,
+    val today: List<TaskItem>,
+    val waiting: List<TaskItem>,
+    val earlier: List<TaskItem>,
+    val plannedMinutes: Int,
+)
+
+/** How often a repeating task has been done, and when last. */
+data class RepeatHistory(val count: Int, val last: Long?)
 
 data class CompletedEntry(val completion: Completion, val task: Task?, val project: Project?)
 
@@ -62,8 +78,9 @@ class Index(val snapshot: Snapshot) {
         val kids = if (withChildren) openChildren[t.id].orEmpty().sortedBy { it.orderKey }.map { item(it, depth + 1, true) } else emptyList()
         return TaskItem(
             task = t, labels = labelsByTask[t.id].orEmpty(), project = projects[t.projectId],
-            section = t.sectionId?.let(sections::get), goal = t.goalId?.let(goals::get), children = kids, depth = depth,
+            section = t.sectionId?.let(sections::get), goal = goalOf(t)?.let(goals::get), children = kids, depth = depth,
             hasReminder = t.id in reminderTasks, subtasksOpen = all.count { it.completedAt == null }, subtasksTotal = all.size,
+            important = isImportant(t),
         )
     }
 
@@ -73,28 +90,70 @@ class Index(val snapshot: Snapshot) {
         return tasks.filter { it.parentId == null || it.parentId !in ids }.sortedBy { it.orderKey }.map { item(it, 0, true) }
     }
 
-    fun inbox(): List<TaskItem> = trees(openTasks.filter { it.projectId == Project.INBOX_ID })
+    /** Marked Important by hand, or serving a goal that's active. */
+    fun isImportant(t: Task): Boolean =
+        t.important || goalOf(t)?.let { goals[it] }?.let { it.status == GoalStatus.ACTIVE && it.trashedAt == null && it.archivedAt == null } == true
+
+    /** Out of the day-to-day lists: parked in Later, or waiting with no check-back due. */
+    fun parked(t: Task, today: Long): Boolean =
+        t.later || (t.waitingOn != null && (t.waitingUntil == null || t.waitingUntil > today))
+
+    /** Can be acted on [today]: not parked and not starting later. */
+    fun available(t: Task, today: Long): Boolean = !parked(t, today) && (t.startDate == null || t.startDate <= today)
+
+    fun inbox(): List<TaskItem> = trees(openTasks.filter { it.projectId == Project.INBOX_ID && !it.later })
 
     fun today(today: LocalDate): TodayView {
         val day = today.toEpochDay()
-        val due = openTasks.filter { it.dueDate != null && it.dueDate <= day }
+        val focus = openTasks.filter { it.focusOn == day }
+        val focusIds = focus.map { it.id }.toSet()
+        val rest = openTasks.filter { it.id !in focusIds }
+        val waiting = rest.filter { it.waitingOn != null && it.waitingUntil != null && it.waitingUntil <= day && !it.later }
+        val due = rest.filter { it.dueDate != null && it.dueDate <= day && available(it, day) && it.waitingOn == null }
+        val todays = due.filter { it.dueDate == day }
         return TodayView(
+            focus = focus.sortedWith(dayOrder).map { item(it) },
+            today = todays.sortedWith(dayOrder).map { item(it) },
+            waiting = waiting.sortedBy { it.waitingUntil }.map { item(it) },
             earlier = due.filter { it.dueDate!! < day }.sortedWith(dayOrder).map { item(it) },
-            today = due.filter { it.dueDate == day }.sortedWith(dayOrder).map { item(it) },
+            plannedMinutes = (focus + todays).sumOf { it.estimateMinutes ?: 0 },
         )
     }
 
-    /** Open tasks due on each day from [from] for [days] days (empty days included). */
+    /** Open tasks due on each day from [from] for [days] days (empty days included). Parked tasks are left out. */
     fun upcoming(from: LocalDate, days: Int): List<Pair<LocalDate, List<TaskItem>>> {
-        val byDay = openTasks.filter { it.dueDate != null }.groupBy { it.dueDate!! }
+        val byDay = openTasks.filter { it.dueDate != null && !it.later && it.waitingOn == null }.groupBy { it.dueDate!! }
         return (0 until days).map { i ->
             val date = from.plusDays(i.toLong())
             date to byDay[date.toEpochDay()].orEmpty().sortedWith(dayOrder).map { item(it) }
         }
     }
 
+    /** Everything in Later, newest first. */
+    fun later(): List<TaskItem> = openTasks.filter { it.later }.sortedByDescending { it.updatedAt }.map { item(it) }
+
+    /** Everything waiting on someone, soonest check-back first. */
+    fun waiting(): List<TaskItem> = openTasks.filter { it.waitingOn != null && !it.later }
+        .sortedWith(compareBy({ it.waitingUntil ?: Long.MAX_VALUE }, { it.orderKey })).map { item(it) }
+
+    fun repeatHistory(taskId: String): RepeatHistory {
+        val done = snapshot.completions.filter { it.taskId == taskId && it.deletedAt == null }
+        return RepeatHistory(done.size, done.maxOfOrNull { it.completedAt })
+    }
+
+    /** Within a day: timed tasks first by time, then Important, then the user's order. */
+    val dayOrder: Comparator<Task> = compareBy<Task>(
+        { it.dueDate ?: Long.MAX_VALUE },
+        { it.dueMinute ?: Int.MAX_VALUE },
+        { if (isImportant(it)) 0 else 1 },
+        { it.orderKey },
+    )
+
+    /** Dated tasks first (soonest), then undated; Important before the rest. */
+    val dueOrder: Comparator<Task> get() = dayOrder
+
     fun project(projectId: String): List<ProjectGroup> {
-        val tasks = openTasks.filter { it.projectId == projectId }
+        val tasks = openTasks.filter { it.projectId == projectId && !it.later }
         val sectionList = snapshot.sections.filter { it.projectId == projectId && it.deletedAt == null && it.archivedAt == null }
             .sortedBy { it.orderKey }
         val sectionIds = sectionList.map { it.id }.toSet()
@@ -167,15 +226,5 @@ class Index(val snapshot: Snapshot) {
             return maxOf(0, TRASH_DAYS - (nowMillis - trashed) / 86_400_000L)
         }
 
-        /** Within a day: timed tasks first by time, then by priority, then the user's order. */
-        val dayOrder: Comparator<Task> = compareBy<Task>(
-            { it.dueDate ?: Long.MAX_VALUE },
-            { it.dueMinute ?: Int.MAX_VALUE },
-            { it.priority },
-            { it.orderKey },
-        )
-
-        /** Dated tasks first (soonest), then undated, each by priority then order. */
-        val dueOrder: Comparator<Task> = dayOrder
     }
 }

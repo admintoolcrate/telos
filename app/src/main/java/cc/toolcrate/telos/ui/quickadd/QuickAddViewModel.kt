@@ -50,7 +50,8 @@ data class QuickAddState(
     val date: Pick<LocalDate> = Pick.None,
     val time: Pick<LocalTime> = Pick.None,
     val projectId: Pick<String> = Pick.None,
-    val priority: Pick<Int> = Pick.None,
+    val important: Pick<Boolean> = Pick.None,
+    val focus: Pick<Boolean> = Pick.None,
     /** Where the task goes when nothing else says: the screen it was added from. */
     val defaultProjectId: String = Project.INBOX_ID,
     val defaultSectionId: String? = null,
@@ -66,7 +67,9 @@ data class Preview(
     val time: LocalTime?,
     val projectName: String?,
     val projectId: String?,
-    val priority: Int,
+    val important: Boolean,
+    val focus: Boolean,
+    val estimateMinutes: Int?,
 )
 
 @HiltViewModel
@@ -94,7 +97,8 @@ class QuickAddViewModel @Inject constructor(
     fun pickDate(d: LocalDate?) = _state.update { it.copy(date = d?.let { v -> Pick.Value(v) } ?: Pick.Cleared) }
     fun pickTime(t: LocalTime?) = _state.update { it.copy(time = t?.let { v -> Pick.Value(v) } ?: Pick.Cleared) }
     fun pickProject(id: String) = _state.update { it.copy(projectId = Pick.Value(id)) }
-    fun pickPriority(p: Int) = _state.update { it.copy(priority = Pick.Value(p)) }
+    fun setImportant(on: Boolean) = _state.update { it.copy(important = Pick.Value(on)) }
+    fun setFocus(on: Boolean) = _state.update { it.copy(focus = Pick.Value(on)) }
 
     fun context(s: QuickAddState = _state.value, snap: Snapshot = snapshot.value): ParseContext {
         val live = snap.projects.filter { it.deletedAt == null && it.trashedAt == null && it.archivedAt == null }
@@ -131,8 +135,9 @@ class QuickAddViewModel @Inject constructor(
                 null -> s.defaultProjectId to projects[s.defaultProjectId]?.name
             }
         }
-        val priority = (s.priority as? Pick.Value)?.value ?: parsed.priority ?: 4
-        return Preview(parsed, date, t, pname, pid, priority)
+        val important = (s.important as? Pick.Value)?.value ?: parsed.important
+        val focus = (s.focus as? Pick.Value)?.value ?: parsed.focus
+        return Preview(parsed, date, t, pname, pid, important, focus, parsed.estimateMinutes)
     }
 
     /** Creates the task, and any new project, section, labels or goal it names. Null if the title is empty. */
@@ -158,7 +163,8 @@ class QuickAddViewModel @Inject constructor(
         val task = repo.addTask(
             TaskDraft(
                 title = title, notes = s.notes, projectId = projectId, sectionId = sectionId, parentId = s.parentId, goalId = goalId,
-                priority = p.priority, dueDate = p.date?.toEpochDay(), dueMinute = p.time?.let(WallTime::minuteOf),
+                important = p.important, focusOn = if (p.focus) java.time.LocalDate.now(time.clock()).toEpochDay() else null,
+                estimateMinutes = p.estimateMinutes, dueDate = p.date?.toEpochDay(), dueMinute = p.time?.let(WallTime::minuteOf),
                 recurrence = p.parsed.recurrence?.let { r -> RecurrenceCodec.encode(if (p.date != null) r.copy(anchor = p.date) else r) },
                 labels = p.parsed.labels.map { it.name }, reminders = reminders,
             )

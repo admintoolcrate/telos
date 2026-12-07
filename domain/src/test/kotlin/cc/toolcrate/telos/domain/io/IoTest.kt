@@ -107,6 +107,7 @@ class IoTest {
         assertEquals("Buy stamps", stamps.title)
         assertEquals(listOf("errands"), stamps.labels)
         assertEquals(1, stamps.priority)
+        assertTrue(stamps.important)
         assertEquals(LocalDate.parse("2026-11-20"), stamps.dueDate)
         assertEquals("Errands", stamps.section)
         assertEquals("Check prices", stamps.children.single().title)
@@ -140,7 +141,7 @@ class IoTest {
             - Milk
             - [x] Eggs
             # Home
-            * Fix the shelf tomorrow 6pm @diy p2
+            * Fix the shelf tomorrow 6pm @diy !
                 - Buy screws
               - Find drill
             Call mum every sunday
@@ -153,7 +154,7 @@ class IoTest {
         assertEquals(LocalDate.parse("2026-11-20"), shelf.dueDate)
         assertEquals(LocalTime.of(18, 0), shelf.dueTime)
         assertEquals(listOf("diy"), shelf.labels)
-        assertEquals(2, shelf.priority)
+        assertTrue(shelf.important)
         assertEquals(listOf("Buy screws", "Find drill"), shelf.children.map { it.title })
         assertEquals(Freq.WEEKLY, plan.tasks[3].recurrence?.freq)
         assertEquals("Home", plan.tasks[3].section)
