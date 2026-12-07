@@ -1,5 +1,9 @@
 package cc.toolcrate.telos.ui.goals
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -118,10 +122,17 @@ fun ProgressRing(done: Int, total: Int, size: Dp = 36.dp) {
 @Composable
 private fun Why(text: String, maxLines: Int = Int.MAX_VALUE) {
     if (text.isBlank()) return
-    Text(
-        text, fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium,
-        color = LocalPaper.current.muted, maxLines = maxLines,
-    )
+    // A goal's reason is a passage: Telos's accent line runs down its left side.
+    androidx.compose.foundation.layout.Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+        androidx.compose.foundation.layout.Box(
+            Modifier.width(2.dp).fillMaxHeight().background(LocalPaper.current.accent),
+        )
+        androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp))
+        Text(
+            text, fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium,
+            color = LocalPaper.current.muted, maxLines = maxLines,
+        )
+    }
 }
 
 @Composable

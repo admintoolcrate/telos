@@ -33,7 +33,6 @@ class MainActivity : FragmentActivity() {
             val state by vm.state.collectAsState()
             TelosTheme(
                 mode = state?.settings?.theme ?: cc.toolcrate.telos.ui.theme.ThemeMode.System,
-                reduceMotionOverride = state?.settings?.reduceMotion ?: false,
             ) {
                 val locked by vm.lock.locked.collectAsState()
                 val lockOn = state?.settings?.appLock == true

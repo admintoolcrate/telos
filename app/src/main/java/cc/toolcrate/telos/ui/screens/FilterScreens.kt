@@ -51,10 +51,13 @@ import java.time.ZoneId
 
 @Composable
 fun BackTitle(title: String, nav: Nav, actions: @Composable () -> Unit = {}) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        IconButton(onClick = nav.back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
-        Text(title, style = ScreenTitle, modifier = Modifier.weight(1f).semantics { heading() })
-        actions()
+    androidx.compose.foundation.layout.Column {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp)) {
+            IconButton(onClick = nav.back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+            Text(title, style = ScreenTitle, modifier = Modifier.weight(1f).semantics { heading() })
+            actions()
+        }
+        cc.toolcrate.telos.ui.components.AccentRule(Modifier.fillMaxWidth())
     }
 }
 

@@ -4,6 +4,21 @@ Telos is a private, offline-first task manager and goal tracker for Android. No 
 servers, no ads, no analytics. Data lives on the device; the only thing that can ever leave it
 is the user's own passphrase-encrypted backup, and only after they switch it on.
 
+## Design language (ToolCrate family)
+- One design language covers this app **and its website**: `docs/family-look.md`, the same file in
+  Stagira, Lyceum, Telos, Kairos and Galene. Read it before any UI, widget, store graphic or website
+  change, and change it in all five repos together.
+- In short: black on white, or white on true black; Telos's own colours are its cover's, moss cloth
+  `#1D2414` and lime foil `#C9D88A`, and nothing else. By day the accent is the cloth with foil on it, at night
+  the foil with cloth on it; text stays ink. Accent lines under titles, above section names and
+  beside passages. EB Garamond for display moments, Inter for the rest. No spaced capitals,
+  gradients, glows, red or exclamation marks.
+- Settings and widgets are the same in every app: Theme `Light · Dark` (follows the phone until
+  chosen), a widget transparency slider (0–100 %), no accent picker or motion switch, the shared
+  section order (Appearance, the app's own, Reminders, Privacy, Your data, About).
+- Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are identical in all five;
+  the app's colours come only from `cloth` and `foil` in `docs/_config.yml`.
+
 ## Commands
 - `./gradlew assembleDebug test` must pass before every commit. (`test` runs the `:domain`
   JUnit 5 suites and the `:app` Robolectric suites; release unit tests are disabled.)
@@ -41,9 +56,10 @@ is the user's own passphrase-encrypted backup, and only after they switch it on.
 - Never fetch a shared URL's page title or favicon.
 
 ## Tone and look
-- Telos follows the ToolCrate family look shared with Stagira, Lyceum and Kairos:
-  **read `docs/family-look.md`** (the same file in all four repos; change it in all four).
-  Mono palette (`ui/theme/Theme.kt`: black on white, true black at night; `accent` is ink),
+- Telos follows the ToolCrate family look shared with Stagira, Lyceum, Kairos and Galene:
+  **read `docs/family-look.md`** (the same file in all five repos; change it in all five).
+  Palette (`ui/theme/Theme.kt`: black on white, true black at night; `accent` is the cover's moss cloth
+  #1D2414 by day and lime foil #C9D88A at night),
   EB Garamond only for display moments and `ScreenTitle`, Inter for everything else, 24 dp
   cards, pill buttons. Play icon and feature graphic: `tools/family_graphics.py`.
 - `ui/RenderTest` draws real screens in light and dark to `app/build/screens/`; look at them
@@ -80,3 +96,21 @@ is the user's own passphrase-encrypted backup, and only after they switch it on.
 ## Commits
 - One commit per milestone or coherent change, imperative subject ("Add recurrence engine"),
   body explains why. Branch: `claude/laughing-davinci-f7bafy`.
+
+## Website (telos.toolcrate.cc)
+- `docs/` is the public website, served by GitHub Pages from `main` (`docs/CNAME`). It is Jekyll:
+  `index.html` (home), `support.html`, `404.html`, the privacy policy and delete-your-data pages,
+  all in `_layouts/default.html`; names, links and the family list live in `docs/_config.yml`.
+- **Keep it true to the app.** When a change adds, removes or renames something a person would
+  notice (a feature, a screen, a setting, what's stored or sent, supported Android versions,
+  Play availability), update the home page's features, steps, FAQ or private panel in the same
+  change, along with the README, store listing and privacy policy where they say the same thing.
+  Internal refactors and fixes need no site change.
+- The phone on the home page shows `docs/play-store/screenshots/` directly; when you redraw the
+  store screenshots, check each slide's alt text and caption (`data-name`, `data-desc`) still fits,
+  and add or drop a slide (and its dot) if the set changes.
+- Follow the family look and voice (docs/family-look.md; no gamification or guilt copy). Quote only built-in copy or
+  verified passages (Lyceum's `quotes/Quotes.kt`, word for word); no claims the app doesn't back up.
+- `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Stagira, Lyceum, Telos,
+  Kairos and Galene; change them in all five. Preview: `cd docs && jekyll build` (or `jekyll serve`), then
+  look at the home page in light, dark and at phone width.

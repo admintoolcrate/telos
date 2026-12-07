@@ -44,6 +44,8 @@ data class Settings(
     val quotes: Boolean = true,
     /** Epoch day of the last weekly review. */
     val lastWeeklyReview: Long? = null,
+    /** How see-through the widgets' background is, 0 to 100 percent, in steps of 10. */
+    val widgetTransparency: Int = 0,
 )
 
 @Singleton
@@ -66,6 +68,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         val focusSize = intPreferencesKey("focusSize")
         val quotes = booleanPreferencesKey("quotes")
         val lastWeeklyReview = stringPreferencesKey("lastWeeklyReview")
+        val widgetTransparency = intPreferencesKey("widgetTransparency")
     }
 
     val settings: Flow<Settings> = context.store.data.map { it.toSettings() }
@@ -76,6 +79,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         context.store.edit { p ->
             val s = change(p.toSettings())
             p[K.theme] = s.theme.name
+            p[K.widgetTransparency] = s.widgetTransparency.coerceIn(0, 100)
             p[K.weekStart] = s.weekStart.value
             p[K.startTab] = s.startTab
             p[K.defaultReminder] = s.defaultReminder ?: -1
@@ -113,5 +117,6 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         focusSize = this[K.focusSize] ?: 3,
         quotes = this[K.quotes] ?: true,
         lastWeeklyReview = this[K.lastWeeklyReview]?.toLongOrNull(),
+        widgetTransparency = (this[K.widgetTransparency] ?: 0).coerceIn(0, 100),
     )
 }
