@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {%- comment -%} The same layout in Lyceum, Telos and Kairos; what differs lives in _config.yml. {%- endcomment -%}
+  {%- comment -%} The same layout in Stagira, Lyceum, Telos, Kairos and Galene; what differs lives in _config.yml. {%- endcomment -%}
   {%- assign full_title = site.title | append: " — " | append: site.tagline -%}
   {%- if page.title and page.title != site.title %}{% assign full_title = page.title | append: " · " | append: site.title %}{% endif %}
   {%- assign desc = page.description | default: site.description %}
@@ -30,11 +30,12 @@
   <link rel="apple-touch-icon" href="{{ '/play-store/graphics/icon-512.png' | relative_url }}">
   <script>
     /* Light or dark, as chosen with the toggle, else as the system says. Set before paint. */
-    (function(){var r=document.documentElement,t;try{t=localStorage.getItem(r.getAttribute('data-theme-key'));}catch(e){}if(t)r.setAttribute('data-theme',t);if('IntersectionObserver' in window)r.classList.add('js');})();
+    (function(){var r=document.documentElement,t;try{t=localStorage.getItem(r.getAttribute('data-theme-key'));}catch(e){}if(t)r.setAttribute('data-theme',t);})();
   </script>
   <link rel="preload" href="{{ '/assets/fonts/inter.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ '/assets/fonts/eb-garamond.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}?v={{ v }}">
+  <style>:root { --cloth: {{ site.cloth }}; --foil: {{ site.foil }}; }</style>
 </head>
 <body class="{{ page.body_class | default: 'page' }}">
   <a class="skip" href="#main">Skip to content</a>
@@ -45,9 +46,9 @@
         <span>{{ site.title }}</span>
       </a>
       <nav class="nav" aria-label="Main">
-        <a href="{{ '/#features' | relative_url }}">Features</a>
+        <a href="{{ '/#features' | relative_url }}">What it does</a>
         <a href="{{ '/#private' | relative_url }}">Privacy</a>
-        <a href="{{ '/#faq' | relative_url }}">FAQ</a>
+        <a href="{{ '/#faq' | relative_url }}">Questions</a>
         <a href="{{ '/support/' | relative_url }}"{% if page.url == '/support/' %} aria-current="page"{% endif %}>Support us</a>
       </nav>
       <button class="theme" id="theme" type="button" aria-label="Switch between light and dark" title="Light or dark">
@@ -62,23 +63,22 @@
     <div class="foot-inner">
       <div class="foot-brand">
         <a class="mark" href="{{ '/' | relative_url }}"><img src="{{ '/assets/mark.svg' | relative_url }}" alt="" width="24" height="24"><span>{{ site.title }}</span></a>
-        <p>{{ site.footer_blurb }}</p>
-        {% if site.kofi %}<a class="kofi" href="{{ site.kofi }}" target="_blank" rel="noopener">☕ Support {{ site.title }}</a>{% endif %}
       </div>
       <nav class="foot-links" aria-label="Footer">
         <div>
-          <p class="foot-head">App</p>
-          <a href="{{ '/#features' | relative_url }}">Features</a>
-          <a href="{{ '/#faq' | relative_url }}">FAQ</a>
+          <p class="foot-head">{{ site.title }}</p>
+          <a href="{{ '/#features' | relative_url }}">What it does</a>
+          <a href="{{ '/#faq' | relative_url }}">Questions</a>
           <a href="{{ site.repo }}">Source code</a>
           <a href="{{ site.repo }}/issues/new">Report a problem</a>
         </div>
         <div>
-          <p class="foot-head">About</p>
+          <p class="foot-head">Your data</p>
           <a href="{{ '/privacy/' | relative_url }}">Privacy policy</a>
-          <a href="{{ '/delete-data/' | relative_url }}">Delete your data</a>
-          <a href="{{ '/support/' | relative_url }}">Support us</a>
+          {%- assign delete_page = site.pages | where: "url", "/delete-data/" | first %}{% if delete_page %}
+          <a href="{{ '/delete-data/' | relative_url }}">Delete your data</a>{% endif %}
           <a href="mailto:admin.toolcrate@gmail.com">Contact</a>
+          {% if site.kofi %}<a href="{{ '/support/' | relative_url }}">Support us</a>{% endif %}
         </div>
         <div>
           <p class="foot-head">The family</p>
@@ -87,8 +87,8 @@
           <a href="https://toolcrate.cc">toolcrate.cc</a>
         </div>
       </nav>
+      <p class="foot-small">{{ site.footer_blurb }} © {{ site.time | date: '%Y' }} {{ site.title }}, a <a href="https://toolcrate.cc/other-crates.html">toolcrate</a> project. Set in Inter and EB Garamond (SIL Open Font License).{% if site.credits %} {{ site.credits }}{% endif %}</p>
     </div>
-    <p class="foot-small">© {{ site.time | date: '%Y' }} {{ site.title }}, a <a href="https://toolcrate.cc/other-crates.html">toolcrate</a> project. Set in Inter and EB Garamond (SIL Open Font License).{% if site.credits %} {{ site.credits }}{% endif %}</p>
   </footer>
   <script src="{{ '/assets/site.js' | relative_url }}?v={{ v }}" defer></script>
 </body>

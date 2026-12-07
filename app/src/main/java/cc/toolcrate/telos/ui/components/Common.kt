@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,26 +22,44 @@ import cc.toolcrate.telos.ui.theme.LocalPaper
 /** A screen's title, in Garamond, marked as a heading. */
 @Composable
 fun PageTitle(text: String, modifier: Modifier = Modifier, subtitle: String? = null) {
-    Column(modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp)) {
-        Text(text, style = ScreenTitle, color = LocalPaper.current.ink, modifier = Modifier.semantics { heading() })
-        subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = LocalPaper.current.muted) }
+    Column(modifier) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 10.dp)) {
+            Text(text, style = ScreenTitle, color = LocalPaper.current.ink, modifier = Modifier.semantics { heading() })
+            subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = LocalPaper.current.muted) }
+        }
+        AccentRule(Modifier.fillMaxWidth())
     }
 }
+
+/**
+ * An accent line (docs/family-look.md, "Accent lines"): under a screen's title, above a group's
+ * name, beside a passage. Dividers between items stay hairlines.
+ */
+@Composable
+fun AccentRule(modifier: Modifier = Modifier, strong: Boolean = false) =
+    androidx.compose.material3.HorizontalDivider(
+        modifier,
+        thickness = if (strong) 1.5.dp else 0.75.dp,
+        color = LocalPaper.current.accent.copy(alpha = if (strong) 1f else 0.6f),
+    )
 
 /** A group heading inside a list ("Earlier", "Today", a section name). */
 @Composable
 fun GroupHeader(text: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
-    androidx.compose.foundation.layout.Row(
-        modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 18.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize * 0.8f),
-            color = LocalPaper.current.ink,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        trailing?.invoke()
+    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 18.dp, bottom = 4.dp)) {
+        AccentRule(Modifier.width(20.dp), strong = true)
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text,
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = MaterialTheme.typography.titleLarge.fontSize * 0.8f),
+                color = LocalPaper.current.ink,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            trailing?.invoke()
+        }
     }
 }
 
