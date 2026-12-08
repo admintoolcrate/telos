@@ -39,7 +39,7 @@
 </head>
 <body class="{{ page.body_class | default: 'page' }}">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="bar">
+  <header class="bar cloth">
     <div class="bar-inner">
       <a class="mark" href="{{ '/' | relative_url }}" aria-label="{{ site.title }}, home">
         <img src="{{ '/assets/mark.svg' | relative_url }}" alt="" width="30" height="30">
@@ -59,7 +59,7 @@
   <main id="main">
 {{ content }}
   </main>
-  <footer class="foot">
+  <footer class="foot cloth">
     <div class="foot-inner">
       <div class="foot-brand">
         <a class="mark" href="{{ '/' | relative_url }}"><img src="{{ '/assets/mark.svg' | relative_url }}" alt="" width="24" height="24"><span>{{ site.title }}</span></a>

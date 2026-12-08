@@ -121,6 +121,7 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
         // Until you choose, Telos follows the phone: show whichever it is drawing.
         val shownTheme = if (s.theme == ThemeMode.System) { if (LocalPaper.current.isDark) ThemeMode.Dark else ThemeMode.Light } else s.theme
         ChoiceRow("Theme", shownTheme, listOf(ThemeMode.Light to "Light", ThemeMode.Dark to "Dark")) { t -> vm.setWidgetLook(context) { copy(theme = t) } }
+        ToggleRow("Cover on opening", "Open on Telos's cover for a moment. Tap it to go straight in.", s.coverAtStart) { set { copy(coverAtStart = it) } }
         WidgetTransparencyRow(s.widgetTransparency) { v -> vm.setWidgetLook(context) { copy(widgetTransparency = v) } }
 
         GroupHeader("Tasks")

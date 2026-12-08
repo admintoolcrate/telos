@@ -59,8 +59,9 @@ val LightPaper = Paper(
 )
 
 val DarkPaper = Paper(
-    page = Color(0xFF000000), card = Color(0xFF0E0E0E), ink = Color(0xFFFFFFFF),
-    muted = Color(0xFF9A9A9A), rule = Color(0xFF1C1C1C), accent = Color(0xFFC9D88A),
+    // Softer at night: a warm off-white, and the foil mixed a fifth toward the cloth.
+    page = Color(0xFF000000), card = Color(0xFF0E0E0D), ink = Color(0xFFEBE8E3),
+    muted = Color(0xFF8F8C87), rule = Color(0xFF1D1C1A), accent = Color(0xFFA7B472),
     accentSoft = Color(0xFF1D2414), onAccent = Color(0xFF1D2414),
     p1 = Color(0xFFE08B72), p2 = Color(0xFFD9B060), p3 = Color(0xFF93B1CE), isDark = true,
 )
