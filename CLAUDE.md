@@ -4,6 +4,8 @@ Telos is a private, offline-first task manager and goal tracker for Android. No 
 servers, no ads, no analytics. Data lives on the device; the only thing that can ever leave it
 is the user's own passphrase-encrypted backup, and only after they switch it on.
 
+**Where things stand and what's next: `STATUS.md`.** Update it when you finish a piece of work.
+
 ## Design language (ToolCrate family)
 - One design language covers this app **and its website**: `docs/family-look.md`, the same file in
   Stagira, Lyceum, Telos, Kairos and Galene. Read it before any UI, widget, store graphic or website
