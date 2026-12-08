@@ -29,6 +29,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) readIntent(intent)
+        val launched = cc.toolcrate.telos.ui.components.isLauncherStart(intent, savedInstanceState)
         setContent {
             val state by vm.state.collectAsState()
             TelosTheme(
@@ -41,11 +42,16 @@ class MainActivity : FragmentActivity() {
                     else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 }
                 androidx.compose.material3.Surface(color = cc.toolcrate.telos.ui.theme.LocalPaper.current.page) {
+                  cc.toolcrate.telos.ui.components.CoverGate(
+                    cc.toolcrate.telos.ui.components.TelosCover, launched, state?.settings?.coverAtStart,
+                    cc.toolcrate.telos.ui.theme.LocalPaper.current.page,
+                  ) {
                     when {
                         state == null -> {}
                         lockOn && locked -> LockScreen(vm.lock, this@MainActivity)
                         else -> TelosRoot(vm, startRoute = startRoute, openTaskId = openTask)
                     }
+                  }
                 }
             }
         }

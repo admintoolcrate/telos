@@ -12,27 +12,28 @@ the accent, taken from the app's cloth on the store graphics and the websites (b
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | page | `#FFFFFF` | `#000000` | background, surface |
-| card | `#F7F7F6` | `#0E0E0E` | cards, sheets |
+| card | `#F7F7F6` | `#0E0E0D` | cards, sheets |
 | raised | `#F0F0EE` | `#171717` | pressed, selected containers |
 | high | `#F3F3F2` | `#121212` | surfaceContainerHigh |
-| ink | `#111111` | `#FFFFFF` | text, marks |
-| muted | `#6E6E6E` | `#9A9A9A` | secondary text |
-| line | `#CFCFCC` | `#3A3A3A` | outlines |
-| hairline | `#EAEAE8` | `#1C1C1C` | dividers |
+| ink | `#111111` | `#EBE8E3` | text, marks |
+| muted | `#6E6E6E` | `#8F8C87` | secondary text |
+| line | `#CFCFCC` | `#363532` | outlines |
+| hairline | `#EAEAE8` | `#1D1C1A` | dividers |
 | accent | per app | per app | the main button, the floating button, a chosen chip or tab, switches that are on, progress, links, a milestone |
 | tint | accent at 12 % on page | accent at 18 % on page | soft fill for a chosen or kept thing |
 
 The accent is each app's own pair from its cover, a cloth and a foil, and nothing else. By day it
-is the cloth, with the foil for text on it; at night it is the foil, with the cloth for text on it.
+is the cloth, with the foil for text on it; at night it is the foil, softened (mixed a fifth toward
+the cloth), with the cloth for text on it.
 The soft tint is a foil wash by day (the foil at 35 % on white) and the cloth itself at night.
 
-| App | Cloth | Foil | Tint by day |
-|---|---|---|---|
-| Stagira | `#2C1418` wine | `#DDB46C` gold | `#F3E5CC` |
-| Lyceum | `#141B30` navy | `#C9D3EA` silver | `#ECF0F8` |
-| Telos | `#1D2414` moss | `#C9D88A` lime | `#ECF1D6` |
-| Kairos | `#0F2628` teal | `#8FD3D3` aqua | `#D8F0F0` |
-| Galene | `#181B21` night | `#E6D3A3` moonlight | `#F6F0DF` |
+| App | Cloth | Foil | Tint by day | Accent at night |
+|---|---|---|---|---|
+| Stagira | `#2C1418` wine | `#DDB46C` gold | `#F3E5CC` | `#B9945B` |
+| Lyceum | `#141B30` navy | `#C9D3EA` silver | `#ECF0F8` | `#A5AEC5` |
+| Telos | `#1D2414` moss | `#C9D88A` lime | `#ECF1D6` | `#A7B472` |
+| Kairos | `#0F2628` teal | `#8FD3D3` aqua | `#D8F0F0` | `#75B0B1` |
+| Galene | `#181B21` night | `#E6D3A3` moonlight | `#F6F0DF` | `#BDAE89` |
 
 - Text stays ink. The accent is for things you can press or have chosen, and for a rare
   highlight; never for whole backgrounds, headings or body text. Text on the accent is page.
@@ -41,7 +42,27 @@ The soft tint is a foil wash by day (the foil at 35 % on white) and the cloth it
 - **No alarm red.** Errors and warnings are said in words, in ink. Stagira's wine is a deep
   red-brown cloth used only as its accent. (Telos's priority colours are the one other exception, and
   always come with a text or shape cue.)
-- Dark mode is true black.
+- Dark mode is true black, and softer than day: a warm off-white ink and the softened foil, so
+  nothing glares.
+
+## The cover
+
+The one place an app is drawn in full colour: its cloth, with a fine diagonal weave (the only
+texture), the mark stamped in foil and the name in a pale ink (the foil at 18 % on off-white).
+It is the same by day and by night. It is laid edge to edge as a band, never boxed in a card or
+put behind the phone, and only in these places:
+
+- **Apps:** a slim band (64 dp) at the top of the first page (Stagira's goals, Lyceum's Today,
+  Telos's Today, Kairos's and Galene's home), behind the status bar where the screen allows,
+  with the name beside the mark and the page's own actions on the right. `CoverBand` in
+  `Cover.kt`, the same file in every app apart from its package and the app's `CoverSpec`.
+- **Opening:** if "Cover on opening" is on (Appearance), the full cover fills the screen for
+  1.4 s when the app is started from the launcher: the label, the mark, the name, a short foil
+  rule, the line and "ToolCrate". A tap lifts it; it never shows for a widget, shortcut,
+  notification or rotation. On by default, except in Kairos, where nothing may stand between a
+  person and help (and never in its panic screens).
+- **Websites:** the slim bar at the top, one full-width band with the page's passage, and the
+  footer. The phone sits on the page, framed in the cloth.
 
 ## Accent lines
 
@@ -126,6 +147,7 @@ Galene's Sound) goes after Appearance.
 
 1. **Appearance**
    - Theme: `Light · Dark`. Until you choose, the app follows the phone. Dark is true black.
+   - Cover on opening: a switch, on by default (off in Kairos). See "The cover".
    - Widget transparency: a slider from 0 % to 100 %, in steps of 10 %, with a small preview
      (apps with widgets). The widget's background is the theme's page colour at that opacity;
      text stays ink.
@@ -169,10 +191,12 @@ a switch or the current value on the right, hairlines between groups, section na
 ## Websites
 
 The five sites share `docs/assets/site.css`, `site.js` and `_layouts/default.html`; change them in
-all five. A home page is: the header, an opening (a line naming the app, the tagline as the
-heading, two or three sentences, one button, one line of facts), the app's own screens in a
-plain phone frame, then sections with the heading on the left: How it works, a passage or line
-from the app, What it does, Privacy, Questions, The family. No closing banner.
+all five. A home page is: the header on a slim bar of the cloth, an opening (a line naming the
+app, in italic Garamond in the accent, the tagline as the heading, two or three sentences, one
+button, one line of facts), the app's own screens in a phone framed in the cloth, then sections
+with the heading on the left: How it works, a passage or line from the app (a full-width band on
+the cloth, set in the middle), What it does, Privacy, Questions, The family, and the footer on the
+cloth. No closing banner. Each site's colours come only from `cloth` and `foil` in `_config.yml`.
 
 ## Quotations
 

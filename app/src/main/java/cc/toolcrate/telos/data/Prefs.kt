@@ -46,6 +46,8 @@ data class Settings(
     val lastWeeklyReview: Long? = null,
     /** How see-through the widgets' background is, 0 to 100 percent, in steps of 10. */
     val widgetTransparency: Int = 0,
+    /** Open on Telos's cover for a moment when started from the launcher. */
+    val coverAtStart: Boolean = true,
 )
 
 @Singleton
@@ -69,6 +71,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         val quotes = booleanPreferencesKey("quotes")
         val lastWeeklyReview = stringPreferencesKey("lastWeeklyReview")
         val widgetTransparency = intPreferencesKey("widgetTransparency")
+        val coverAtStart = booleanPreferencesKey("coverAtStart")
     }
 
     val settings: Flow<Settings> = context.store.data.map { it.toSettings() }
@@ -80,6 +83,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
             val s = change(p.toSettings())
             p[K.theme] = s.theme.name
             p[K.widgetTransparency] = s.widgetTransparency.coerceIn(0, 100)
+            p[K.coverAtStart] = s.coverAtStart
             p[K.weekStart] = s.weekStart.value
             p[K.startTab] = s.startTab
             p[K.defaultReminder] = s.defaultReminder ?: -1
@@ -118,5 +122,6 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         quotes = this[K.quotes] ?: true,
         lastWeeklyReview = this[K.lastWeeklyReview]?.toLongOrNull(),
         widgetTransparency = (this[K.widgetTransparency] ?: 0).coerceIn(0, 100),
+        coverAtStart = this[K.coverAtStart] ?: true,
     )
 }

@@ -95,4 +95,5 @@ class RenderTest {
     @Test fun goals() = draw("goals", false) { GoalsScreen(state, testAppViewModel(), nav) }
     @Test fun settingsLight() { val vm = testAppViewModel(); draw("settings", false) { SettingsScreen(state, vm, nav, vm.lock) } }
     @Test fun settingsDark() { val vm = testAppViewModel(); draw("settings", true) { SettingsScreen(state, vm, nav, vm.lock) } }
+    @Test fun cover() = draw("cover", false) { cc.toolcrate.telos.ui.components.CoverPage(cc.toolcrate.telos.ui.components.TelosCover) }
 }
