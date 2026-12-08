@@ -52,6 +52,8 @@ import java.util.Locale
 fun TodayScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: SelectionHandle) {
     val view = state.index.today(state.today)
     ListBody {
+        // Today opens under Telos's cover, a slim band of its cloth (docs/family-look.md, "The cover").
+        item("cover") { cc.toolcrate.telos.ui.components.CoverBand(cc.toolcrate.telos.ui.components.TelosCover, underStatusBar = false) }
         item("title") { PageTitle("Today", subtitle = Format.longDay(state.today)) }
         if (view.earlier.isNotEmpty()) {
             // Overdue work, shown plainly: no red, no count, no reproach.

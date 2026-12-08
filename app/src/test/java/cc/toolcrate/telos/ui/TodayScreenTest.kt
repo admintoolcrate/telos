@@ -33,6 +33,8 @@ import org.junit.runner.RunWith
 import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
+// A phone-sized screen: the cover sits above the list, as on a real phone.
+@org.robolectric.annotation.Config(qualifiers = "w411dp-h891dp")
 class TodayScreenTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()

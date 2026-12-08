@@ -2,7 +2,7 @@
    on true black, with the app's own cover colours as the accent. Each site sets --cloth and --foil
    from its _config.yml (cloth, foil); by day the accent is the cloth with foil on it, at night the
    foil with cloth on it.
-   Set like a printed leaflet rather than a landing page: a plain header, the app's own screens,
+   Set like a printed leaflet rather than a landing page: a slim bar in the app's cloth, the app's own screens,
    then sections with the heading in a left column and the text beside it, divided by hairlines.
    Nothing floats, fades in, lifts on hover or pulses. No icons standing in for words.
    This file is the same in Stagira, Lyceum, Telos, Kairos and Galene (docs/assets/site.css);
@@ -27,20 +27,26 @@
   --accent: var(--cloth, #111111);
   --on-accent: var(--foil, #ffffff);
   --tint: color-mix(in srgb, var(--foil, #eeeeee) 35%, #ffffff);
+  /* The foil as it is stamped, and the white of the cover's lettering: both a little softer at night. */
+  --stamp: var(--foil, #ffffff);
+  --paper-white: #ffffff;
   color-scheme: light;
 }
-/* Dark: from the system unless the toggle chose light; or when the toggle chose dark. */
+/* Dark: from the system unless the toggle chose light; or when the toggle chose dark. Softer than
+   day: warm off-white text and the foil a little dimmed, so nothing glares on the black. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #000000; --card: #0e0e0e; --ink: #ffffff; --ink-soft: #d2d2d0;
-    --muted: #9a9a9a; --line: #3a3a3a; --rule: #1f1f1f; color-scheme: dark;
-    --accent: var(--foil, #ffffff); --on-accent: var(--cloth, #000000); --tint: var(--cloth, #262626);
+    --page: #000000; --card: #0e0e0d; --ink: #ebe8e3; --ink-soft: #c6c3bd;
+    --muted: #8f8c87; --line: #363532; --rule: #1d1c1a; color-scheme: dark;
+    --stamp: color-mix(in srgb, var(--foil, #ffffff) 80%, var(--cloth, #000000)); --paper-white: #e8e5df;
+    --accent: var(--stamp); --on-accent: var(--cloth, #000000); --tint: var(--cloth, #262626);
   }
 }
 :root[data-theme="dark"] {
-  --page: #000000; --card: #0e0e0e; --ink: #ffffff; --ink-soft: #d2d2d0;
-  --muted: #9a9a9a; --line: #3a3a3a; --rule: #1f1f1f; color-scheme: dark;
-  --accent: var(--foil, #ffffff); --on-accent: var(--cloth, #000000); --tint: var(--cloth, #262626);
+    --page: #000000; --card: #0e0e0d; --ink: #ebe8e3; --ink-soft: #c6c3bd;
+  --muted: #8f8c87; --line: #363532; --rule: #1d1c1a; color-scheme: dark;
+  --stamp: color-mix(in srgb, var(--foil, #ffffff) 80%, var(--cloth, #000000)); --paper-white: #e8e5df;
+  --accent: var(--stamp); --on-accent: var(--cloth, #000000); --tint: var(--cloth, #262626);
 }
 
 * { box-sizing: border-box; }
@@ -62,17 +68,17 @@ main, .bar-inner, .foot-inner { width: min(var(--w), 100% - 48px); margin-inline
 .skip { position: absolute; left: -9999px; top: 8px; z-index: 20; padding: 8px 14px; background: var(--ink); color: var(--page); }
 .skip:focus { left: 12px; }
 
-/* Header: the name, a few words of navigation, the light/dark switch. Scrolls away with the page. */
-/* Accent lines (docs/family-look.md): under the header, above each section's name, beside a passage. */
-.bar { border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); }
-.bar-inner { display: flex; align-items: center; gap: 28px; height: 68px; }
+/* Header: the name, a few words of navigation, the light/dark switch, on a slim bar of the app's
+   cloth. Scrolls away with the page. */
+.bar-inner { display: flex; align-items: center; gap: 28px; height: 64px; }
 .mark { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 400 24px/1 var(--serif); }
 .mark img { border-radius: 7px; }
+.bar .mark { color: var(--cover-ink); }
 .nav { display: flex; gap: 24px; margin-left: auto; font-size: 15px; }
-.nav a { text-decoration: none; color: var(--muted); }
-.nav a:hover, .nav a[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); }
-.theme { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
-.theme:hover { color: var(--ink); }
+.nav a { text-decoration: none; color: var(--cover-muted); }
+.nav a:hover, .nav a[aria-current] { color: var(--cover-ink); text-decoration: underline; text-decoration-color: var(--cover-line); }
+.theme { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--cover-muted); cursor: pointer; }
+.theme:hover { color: var(--cover-ink); }
 @media (max-width: 640px) {
   .bar-inner { gap: 16px; }
   .nav { gap: 16px; }
@@ -87,21 +93,34 @@ code { font: 500 .9em/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; pad
 .btn-line:hover { border-color: var(--ink); }
 .btn[aria-disabled] { cursor: default; }
 
-/* Opening: what it is, in a sentence or two, beside the app itself */
+/* The app's cloth (docs/family-look.md, "The cover"): a fine weave, lettering in a pale ink and the
+   foil. It lies across the page in three places only: the bar at the top, the band with the passage,
+   and the footer. */
+body { overflow-x: clip; }
+.cloth {
+  --cover-ink: color-mix(in srgb, var(--stamp) 18%, var(--paper-white));
+  --cover-muted: color-mix(in srgb, var(--stamp) 62%, var(--cloth, #111));
+  --cover-line: color-mix(in srgb, var(--stamp) 38%, transparent);
+  background-color: var(--cloth, #111);
+  background-image: repeating-linear-gradient(45deg, #ffffff06 0 1px, transparent 1px 4px),
+                    repeating-linear-gradient(-45deg, #00000018 0 1px, transparent 1px 4px);
+  color: var(--cover-ink);
+}
+.cloth :focus-visible { outline-color: var(--stamp); }
 .hero { display: grid; grid-template-columns: 1fr 300px; gap: 72px; align-items: start; padding: 72px 0 8px; }
 .hero > * { min-width: 0; }
-.kicker { margin: 0; font-size: 15px; color: var(--muted); }
-.hero h1 { margin: 14px 0 0; font: 400 clamp(46px, 6.4vw, 76px)/1.02 var(--serif); letter-spacing: -.015em; max-width: 11em; }
+.kicker { margin: 0; font: italic 400 19px/1.3 var(--serif); color: var(--accent); }
+.hero h1 { margin: 14px 0 0; font: 400 clamp(44px, 5.4vw, 72px)/1.02 var(--serif); letter-spacing: -.015em; max-width: 11em; }
 .hero h1::after { content: ""; display: block; width: 28px; height: 1.5px; margin-top: 26px; background: var(--accent); }
 .lede { margin: 28px 0 0; font-size: 19px; line-height: 1.65; color: var(--ink-soft); max-width: 31em; }
 .get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 36px 0 0; }
 .facts { margin: 20px 0 0; font-size: 15px; color: var(--muted); max-width: 34em; }
 .note-line { margin: 20px 0 0; max-width: 34em; font-size: 15px; color: var(--ink-soft); }
 
-/* The phone, showing the app's own screens (the Play screenshots, 1080 x 1920). Flat and still. */
+/* The phone, showing the app's own screens (the Play screenshots, 1080 x 1920), bound in the app's
+   cloth. Flat and still. */
 .demo { width: 100%; display: flex; flex-direction: column; align-items: center; }
-/* The phone is bound in the app's cloth, as on its cover. */
-.phone { width: 100%; padding: 8px; border-radius: 40px; background: var(--cloth, #111); border: 1px solid var(--line); }
+.phone { width: 100%; padding: 8px; border-radius: 40px; background: var(--cloth, #111); }
 .screen { position: relative; border-radius: 32px; background: #fff; overflow: hidden; }
 .slides { display: flex; user-select: none; -webkit-user-select: none; cursor: grab; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; outline: none; }
 .slides::-webkit-scrollbar { display: none; }
@@ -111,15 +130,15 @@ code { font: 500 .9em/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; pad
 .slide.dark { --slide-bg: #000; }
 .status, .home-ind { display: none; }
 .controls { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
-.arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--cover-line, var(--rule)); border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .arrow:hover { border-color: var(--line); }
 .arrow:disabled { opacity: .35; cursor: default; }
 .arrow svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .dots { display: flex; gap: 6px; }
-.dot-btn { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%; background: var(--line); cursor: pointer; }
+.dot-btn { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%; background: var(--cover-line, var(--line)); cursor: pointer; }
 .dot-btn[aria-current="true"] { background: var(--accent); }
-.caption { min-height: 3em; margin: 12px 0 0; text-align: center; font-size: 14px; line-height: 1.45; color: var(--muted); max-width: 30ch; }
-.caption em { display: block; color: var(--ink); font-size: 18px; font-style: normal; }
+.caption { min-height: 3em; margin: 12px 0 0; text-align: center; font-size: 14px; line-height: 1.45; color: var(--cover-muted, var(--muted)); max-width: 30ch; }
+.caption em { display: block; color: var(--cover-ink, var(--ink)); font-size: 18px; font-style: normal; }
 
 /* A section: its heading on the left, its text on the right, a hairline above. */
 .part { display: grid; grid-template-columns: var(--side) 1fr; gap: 40px; margin-top: 104px; padding-top: 28px; border-top: 1px solid var(--rule); }
@@ -142,6 +161,16 @@ code { font: 500 .9em/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; pad
 .passage figcaption { margin-top: 16px; font-size: 14px; color: var(--muted); }
 .passage-small { margin-top: 32px; }
 .passage-small blockquote { font-size: 21px; }
+
+/* A band: a section laid across the whole width, on the cloth, set in the middle.
+   One on the home page (its passage), and the footer. */
+.part.band { display: block; width: 100vw; margin-left: calc(50% - 50vw); padding: 96px 24px 100px; border-top: 0; text-align: center; }
+.band h2 { font: italic 400 19px/1.3 var(--serif); color: var(--stamp); }
+.band h2::before { margin: 0 auto 16px; background: var(--stamp); }
+.band .passage { margin-top: 28px; }
+.band .passage blockquote { margin: 0 auto; max-width: 22em; padding: 0; border: 0; font-size: clamp(26px, 3.4vw, 38px); }
+.band .passage figcaption { padding: 0; margin-top: 22px; color: var(--cover-muted); }
+.part.band + .part { border-top: 0; }
 
 /* A list of things it does (or keeps private): a name and a line or two, two columns */
 .list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin: 0; padding: 0; }
@@ -189,15 +218,17 @@ code { font: 500 .9em/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; pad
 .donate-embed iframe { display: block; width: 100%; border: 0; padding: 4px; background: #f9f9f9; }
 .notfound { min-height: 46vh; display: flex; flex-direction: column; justify-content: center; }
 
-/* Footer: a colophon */
-.foot { margin-top: 120px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); }
-.foot-inner { display: grid; grid-template-columns: var(--side) 1fr; gap: 40px; padding: 36px 0 48px; }
-.foot-brand .mark { color: var(--ink); font-size: 20px; }
+/* Footer: a colophon, on the cloth */
+.foot { margin-top: 120px; font-size: 14px; color: var(--cover-muted); }
+.part.band + .foot, .band:last-child { margin-top: 0; }
+.foot-inner { display: grid; grid-template-columns: var(--side) 1fr; gap: 40px; padding: 56px 0 56px; }
+.foot-brand .mark { color: var(--cover-ink); font-size: 20px; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 32px 56px; }
 .foot-links a { display: block; padding: 2px 0; text-decoration: none; }
-.foot-links a:hover { color: var(--ink); text-decoration: underline; }
-.foot-head { margin: 0 0 6px; font-weight: 600; color: var(--ink); }
+.foot-links a:hover { color: var(--cover-ink); text-decoration: underline; }
+.foot-head { margin: 0 0 6px; font: italic 400 17px/1.3 var(--serif); color: var(--stamp); }
 .foot-small { grid-column: 2; margin: 0; font-size: 13px; max-width: 46em; }
+.foot a { text-decoration-color: var(--cover-line); }
 
 /* Narrower screens */
 @media (max-width: 900px) {
