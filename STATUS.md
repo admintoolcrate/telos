@@ -26,7 +26,7 @@ file says where things stand. Update it when you finish a piece of work.
 - Today (cover band, Focus with Plan and planned time, Also today, Check back, Earlier), Ahead
   (week strip, day/week), Goals, Notebook (Inbox, Search, Waiting, Later, Weekly review,
   projects, labels, saved views, Completed, Archive, Trash, data, privacy, settings).
-- Tasks: projects and subprojects, sections, list and board views, drag to reorder, unlimited
+- Tasks: projects and subprojects, sections, list and board views, drag to reorder (and across board columns), unlimited
   subtasks, labels, notes, due date and time, recurrence (every X / after completion), reminders
   (at a time or before; snooze; survive reboot, DST and time-zone changes), **Important** (by
   hand or via an active goal), **Focus** (per day), **start dates**, **Waiting** with a
@@ -84,8 +84,6 @@ file says where things stand. Update it when you finish a piece of work.
    backup to a file works and Drive backup shows an error.
 ## Known limits and ideas (not bugs)
 
-- **Board view:** cards move between sections with a menu (and TalkBack actions), not by
-  dragging across columns.
 - **The database** isn't encrypted at rest beyond Android's own storage encryption. The "What
   leaves this device" page says so.
 - **Capture while locked** lists only the Inbox as a destination, so project names stay hidden.

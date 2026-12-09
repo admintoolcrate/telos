@@ -2,6 +2,27 @@ package cc.toolcrate.telos.ui.screens
 
 import cc.toolcrate.telos.ui.theme.ScreenTitle
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.IntOffset
+import cc.toolcrate.telos.domain.views.Drop
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -275,6 +296,12 @@ private fun ProjectList(
     }
 }
 
+/**
+ * Sections side by side. Cards move by dragging their handle (to another place in the column or
+ * to another column), and by the card's menu and TalkBack actions: Move up, Move down, Move to.
+ * While dragging, a copy of the card follows the finger, a line marks where it will land, and
+ * the board scrolls when the finger nears an edge.
+ */
 @Composable
 private fun Board(
     project: Project,
@@ -285,65 +312,252 @@ private fun Board(
 ) {
     val paper = LocalPaper.current
     val scope = rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
     val sections = groups.mapNotNull { it.section }
-    LazyRow(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(groups, key = { it.section?.id ?: "none" }) { g ->
-            Column(Modifier.width(290.dp).fillMaxHeight()) {
-                GroupHeader(g.section?.name ?: "No section") {
-                    Text(g.items.size.toString(), color = paper.muted, style = MaterialTheme.typography.labelMedium)
+    val rowState = rememberLazyListState()
+    fun colKey(section: Section?) = section?.id ?: "none"
+
+    // Drag state, in root coordinates.
+    var dragId by remember { mutableStateOf<String?>(null) }
+    var pointer by remember { mutableStateOf(Offset.Zero) }
+    var grab by remember { mutableStateOf(Offset.Zero) }
+    var ghostWidth by remember { mutableIntStateOf(0) }
+    var boardBounds by remember { mutableStateOf(Rect.Zero) }
+    val columnBounds = remember { mutableStateMapOf<String, Rect>() }
+    val cardBounds = remember { mutableStateMapOf<String, Rect>() }
+    val columnLists = remember { mutableMapOf<String, androidx.compose.foundation.lazy.LazyListState>() }
+
+    // Gesture callbacks outlive a composition; they read the latest data through this.
+    val latest by rememberUpdatedState(groups)
+    val dragged = dragId?.let { id -> groups.firstNotNullOfOrNull { g -> g.items.firstOrNull { it.id == id } } }
+    fun orderIn(key: String) = latest.firstOrNull { colKey(it.section) == key }?.items.orEmpty().filter { it.id != dragId }
+
+    /** The column under the finger and the place in it, read fresh from the drag state. */
+    fun target(): Pair<String, Int>? {
+        if (dragId == null) return null
+        // The column under the finger, or the nearest one when it's beside them (past the last column).
+        val key = columnBounds.entries.minByOrNull { (_, r) ->
+            when {
+                pointer.x < r.left -> r.left - pointer.x
+                pointer.x > r.right -> pointer.x - r.right
+                else -> 0f
+            }
+        }?.key ?: return null
+        val order = orderIn(key)
+        return key to Drop.index(order.map { it.id }, order.mapNotNull { i -> cardBounds[i.id]?.let { i.id to it.center.y } }.toMap(), pointer.y)
+    }
+    val drop = target()
+    val targetCol = drop?.first
+    val targetIndex = drop?.second
+
+    fun moveTo(itemId: String, section: Section?, index: Int) {
+        val keys = latest.firstOrNull { it.section?.id == section?.id }?.items.orEmpty().filter { it.id != itemId }.map { it.task.orderKey }
+        val (before, after) = Drop.neighbours(keys, index)
+        scope.launch { vm.repo.move(itemId, project.id, section?.id, null, before, after) }
+    }
+
+    fun endDrag(commit: Boolean) {
+        val id = dragId
+        val (key, index) = target() ?: (null to null)
+        dragId = null
+        if (!commit || id == null || key == null || index == null) return
+        val section = latest.mapNotNull { it.section }.firstOrNull { it.id == key }
+        val from = latest.firstOrNull { g -> g.items.any { it.id == id } } ?: return
+        val fromIndex = from.items.indexOfFirst { it.id == id }
+        // Dropped where it was: nothing to write.
+        if (colKey(from.section) == key && fromIndex == index) return
+        moveTo(id, section, index)
+    }
+
+    // Near an edge, scroll the board sideways and the column under the finger up or down.
+    LaunchedEffect(dragId) {
+        val edge = with(density) { 56.dp.toPx() }
+        val step = with(density) { 12.dp.toPx() }
+        while (dragId != null) {
+            when {
+                pointer.x < boardBounds.left + edge -> rowState.scrollBy(-step)
+                pointer.x > boardBounds.right - edge -> rowState.scrollBy(step)
+            }
+            val key = target()?.first
+            val col = key?.let { columnBounds[it] }
+            val list = key?.let { columnLists[it] }
+            if (col != null && list != null) when {
+                pointer.y < col.top + edge -> list.scrollBy(-step)
+                pointer.y > col.bottom - edge -> list.scrollBy(step)
+            }
+            kotlinx.coroutines.delay(16)
+        }
+    }
+
+    Box(Modifier.fillMaxSize().onGloballyPositioned { boardBounds = it.boundsInRoot() }) {
+        LazyRow(
+            Modifier.fillMaxSize(), state = rowState,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(groups, key = { colKey(it.section) }) { g ->
+                val key = colKey(g.section)
+                val listState = rememberLazyListState()
+                DisposableEffect(key) {
+                    columnLists[key] = listState
+                    onDispose { columnLists.remove(key); columnBounds.remove(key) }
                 }
-                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(g.items, key = { it.id }) { item ->
-                        var cardMenu by remember { mutableStateOf(false) }
-                        val targets = (listOf<Section?>(null) + sections).filter { it?.id != g.section?.id }
-                        Card(colors = CardDefaults.cardColors(containerColor = paper.card)) {
-                            Box {
-                                TaskRow(
-                                    item = item, today = state.today, showProject = false,
-                                    displayTitle = vm.titleFor(item.task, state),
-                                    actions = RowActions(
-                                        open = { nav.openTask(item.id) },
-                                        complete = { vm.complete(item.id) },
-                                        longPress = { cardMenu = true },
-                                        extra = targets.map { t ->
-                                            "Move to ${t?.name ?: "No section"}" to {
-                                                scope.launch { vm.repo.move(item.id, project.id, t?.id, null, lastKey(groups, t), null) }
-                                                Unit
-                                            }
-                                        },
-                                    ),
-                                )
-                                DropdownMenu(expanded = cardMenu, onDismissRequest = { cardMenu = false }) {
-                                    targets.forEach { t ->
-                                        DropdownMenuItem(text = { Text("Move to ${t?.name ?: "No section"}") }, onClick = {
-                                            cardMenu = false
-                                            scope.launch { vm.repo.move(item.id, project.id, t?.id, null, lastKey(groups, t), null) }
-                                        })
-                                    }
-                                }
-                            }
-                        }
+                val isTarget = dragId != null && targetCol == key
+                // Keep the dragged card's column alive while the board scrolls it out of view.
+                PinWhile(g.items.any { it.id == dragId })
+                Column(
+                    Modifier.width(290.dp).fillMaxHeight()
+                        .onGloballyPositioned { columnBounds[key] = it.boundsInRoot() }
+                        .background(if (isTarget) paper.accentSoft else Color.Transparent, RoundedCornerShape(24.dp)),
+                ) {
+                    GroupHeader(g.section?.name ?: "No section") {
+                        Text(g.items.size.toString(), color = paper.muted, style = MaterialTheme.typography.labelMedium)
                     }
-                    item("add") {
-                        TextButton(onClick = { nav.quickAdd(QuickAddTarget(projectId = project.id, sectionId = g.section?.id)) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Add task")
+                    val others = g.items.filter { it.id != dragId }
+                    LazyColumn(Modifier.weight(1f), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(g.items, key = { it.id }) { item ->
+                            PinWhile(item.id == dragId)
+                            val position = others.indexOfFirst { it.id == item.id }
+                            if (isTarget && position >= 0 && position == targetIndex) DropLine()
+                            BoardCard(
+                                item = item, state = state, vm = vm, nav = nav,
+                                faded = item.id == dragId,
+                                modifier = Modifier.onGloballyPositioned { cardBounds[item.id] = it.boundsInRoot() },
+                                actions = buildList {
+                                    val i = g.items.indexOfFirst { it.id == item.id }
+                                    if (i > 0) add("Move up" to { moveTo(item.id, g.section, i - 1) })
+                                    if (i < g.items.size - 1) add("Move down" to { moveTo(item.id, g.section, i + 1) })
+                                    (listOf<Section?>(null) + sections).filter { it?.id != g.section?.id }.forEach { t ->
+                                        add("Move to ${t?.name ?: "No section"}" to { moveTo(item.id, t, Int.MAX_VALUE) })
+                                    }
+                                },
+                                onDragStart = { cardTopLeft, cardWidth, at ->
+                                    dragId = item.id; pointer = at; grab = at - cardTopLeft; ghostWidth = cardWidth
+                                },
+                                onDrag = { pointer = it },
+                                onDragEnd = { endDrag(commit = true) },
+                                onDragCancel = { endDrag(commit = false) },
+                            )
+                            DisposableEffect(item.id) { onDispose { cardBounds.remove(item.id) } }
+                        }
+                        item("add") {
+                            if (isTarget && targetIndex == others.size) DropLine()
+                            TextButton(onClick = { nav.quickAdd(QuickAddTarget(projectId = project.id, sectionId = g.section?.id)) }, modifier = Modifier.fillMaxWidth()) {
+                                Text("Add task")
+                            }
                         }
                     }
                 }
             }
+            item("new-section") {
+                var naming by remember { mutableStateOf(false) }
+                TextButton(onClick = { naming = true }, modifier = Modifier.padding(top = 18.dp)) { Text("Add section") }
+                if (naming) NameDialog("New section", onDismiss = { naming = false }) { name ->
+                    scope.launch { vm.repo.addSection(project.id, name) }; naming = false
+                }
+            }
         }
-        item("new-section") {
-            var naming by remember { mutableStateOf(false) }
-            TextButton(onClick = { naming = true }, modifier = Modifier.padding(top = 18.dp)) { Text("Add section") }
-            if (naming) NameDialog("New section", onDismiss = { naming = false }) { name ->
-                scope.launch { vm.repo.addSection(project.id, name) }; naming = false
+
+        // The card under the finger.
+        if (dragged != null) {
+            val topLeft = pointer - grab - boardBounds.topLeft
+            Card(
+                colors = CardDefaults.cardColors(containerColor = paper.card),
+                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+                modifier = Modifier
+                    .offset { IntOffset(topLeft.x.roundToInt(), topLeft.y.roundToInt()) }
+                    .width(with(density) { ghostWidth.toDp() })
+                    .clearAndSetSemantics { },
+            ) {
+                TaskRow(item = dragged, today = state.today, showProject = false, displayTitle = vm.titleFor(dragged.task, state), actions = RowActions(open = {}, complete = {}))
             }
         }
     }
 }
 
-private fun lastKey(groups: List<cc.toolcrate.telos.domain.views.ProjectGroup>, section: Section?): String? =
-    groups.firstOrNull { it.section?.id == section?.id }?.items?.lastOrNull()?.task?.orderKey
+/** Keeps a lazy list item composed (so a drag in it isn't cancelled) while [pinned]. */
+@Composable
+private fun PinWhile(pinned: Boolean) {
+    val container = androidx.compose.ui.layout.LocalPinnableContainer.current
+    DisposableEffect(pinned, container) {
+        val handle = if (pinned) container?.pin() else null
+        onDispose { handle?.release() }
+    }
+}
+
+/** Where a dragged card will land. */
+@Composable
+private fun DropLine() {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(2.dp).background(LocalPaper.current.accent))
+}
+
+@Composable
+private fun BoardCard(
+    item: TaskItem,
+    state: AppState,
+    vm: AppViewModel,
+    nav: Nav,
+    faded: Boolean,
+    modifier: Modifier,
+    actions: List<Pair<String, () -> Unit>>,
+    onDragStart: (cardTopLeft: Offset, cardWidth: Int, at: Offset) -> Unit,
+    /** The finger's position, in root coordinates. */
+    onDrag: (Offset) -> Unit,
+    onDragEnd: () -> Unit,
+    onDragCancel: () -> Unit,
+) {
+    val paper = LocalPaper.current
+    var menu by remember { mutableStateOf(false) }
+    var cardBox by remember { mutableStateOf(Rect.Zero) }
+    // The drag gesture is set up once per card; these keep its callbacks current.
+    val start by rememberUpdatedState(onDragStart)
+    val move by rememberUpdatedState(onDrag)
+    val end by rememberUpdatedState(onDragEnd)
+    val cancel by rememberUpdatedState(onDragCancel)
+    var handleOrigin by remember { mutableStateOf(Offset.Zero) }
+    Card(
+        colors = CardDefaults.cardColors(containerColor = paper.card),
+        modifier = modifier.onGloballyPositioned { cardBox = it.boundsInRoot() }.graphicsLayer { alpha = if (faded) 0.3f else 1f },
+    ) {
+        Box {
+            TaskRow(
+                item = item, today = state.today, showProject = false,
+                displayTitle = vm.titleFor(item.task, state),
+                actions = RowActions(
+                    open = { nav.openTask(item.id) },
+                    complete = { vm.complete(item.id) },
+                    longPress = { menu = true },
+                    extra = actions,
+                ),
+                trailing = {
+                    // Drag handle: drag to move the card, within its column or to another.
+                    Box(
+                        Modifier
+                            .size(40.dp)
+                            .testTag("drag-${item.id}")
+                            .onGloballyPositioned { handleOrigin = it.boundsInRoot().topLeft }
+                            .pointerInput(item.id) {
+                                detectDragGestures(
+                                    onDragStart = { at -> start(cardBox.topLeft, cardBox.width.roundToInt(), handleOrigin + at) },
+                                    // Where the finger is on screen: the handle itself may scroll under it.
+                                    onDrag = { change, _ -> change.consume(); move(handleOrigin + change.position) },
+                                    onDragEnd = { end() },
+                                    onDragCancel = { cancel() },
+                                )
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Default.Menu, contentDescription = null, tint = paper.rule)
+                    }
+                },
+            )
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                actions.forEach { (label, run) ->
+                    DropdownMenuItem(text = { Text(label) }, onClick = { menu = false; run() })
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun SectionDialog(section: Section, onDismiss: () -> Unit, onRename: (String) -> Unit, onDelete: () -> Unit) {
