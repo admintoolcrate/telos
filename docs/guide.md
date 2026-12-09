@@ -87,7 +87,9 @@ repeating task moves to its next date, and its history is kept.
 **Long-press** a task to select it, then select more and act on them all at once: Complete,
 Reschedule, Move, Label, Focus, Important, Later or Delete.
 
-Deleted tasks go to **Trash** for 30 days, where you can restore them.
+Deleted tasks, projects and goals go to **Trash** for 30 days, where you can restore them or
+delete them for good sooner. A task restored from a project that's still in the trash comes back
+to the Inbox.
 
 ## Focus and Plan
 
