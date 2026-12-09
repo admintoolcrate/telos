@@ -97,7 +97,7 @@ is the user's own passphrase-encrypted backup, and only after they switch it on.
 
 ## Commits
 - One commit per milestone or coherent change, imperative subject ("Add recurrence engine"),
-  body explains why. Branch: `claude/laughing-davinci-f7bafy`.
+  body explains why. Branch: the one the session names (STATUS.md says which is current).
 
 ## Website (telos.toolcrate.cc)
 - `docs/` is the public website, served by GitHub Pages from `main` (`docs/CNAME`). It is Jekyll:

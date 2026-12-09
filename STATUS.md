@@ -1,22 +1,25 @@
 # Telos: status and next steps
 
-Handoff notes for the next session (8 December 2026). Read `CLAUDE.md` first for the rules; this
+Handoff notes for the next session (9 December 2026). Read `CLAUDE.md` first for the rules; this
 file says where things stand. Update it when you finish a piece of work.
 
 ## Where the code is
 
-- Repo `admintoolcrate/telos`, working branch **`claude/laughing-davinci-f7bafy`**, pushed and
-  up to date. It is ahead of `main` (the earlier work went in as PR #1); the Focus redesign and
-  the design-language merges are **not on `main` yet** and need a new pull request.
+- Repo `admintoolcrate/telos`. Everything up to the Focus redesign is on `main` (PR #6). This
+  session's work is on **`claude/ecstatic-pasteur-f6wzwa`**, three commits ahead of `main`
+  (quotations, Settings order, store screenshots); it needs a pull request.
 - Shared design work happens in other sessions on **`claude/intelligent-bohr-hgyu1x`** (the
   "Visual Style" session). Merge that branch before any UI, widget, store-graphic or website
-  work; it has been merged up to `beae6eb`.
+  work; it has been merged up to `beae6eb`, and `docs/family-look.md` matches it exactly.
 - App id `cc.toolcrate.telos`, version 0.1.0, min SDK 26, target 36, Room schema **v2**.
-- `./gradlew assembleDebug test` passes: 267 `:domain` tests, 62 `:app` (Robolectric) tests.
-  `python3 tools/verify_quotes.py` passes. `./gradlew bundleRelease` built with R8 earlier;
-  release signing reads `keystore.properties` or CI secrets (`docs/play-store/RELEASE.md`).
-- Build environment: the Android SDK is installed outside the repo (`local.properties`, ignored).
-  Gradle uses Google's Maven Central mirror because Central rate-limits shared hosts.
+- `./gradlew assembleDebug test` passes: 268 `:domain` tests, 66 `:app` (Robolectric) tests.
+  `python3 tools/verify_quotes.py` passes (it checks Quotes.kt and the website's quotations).
+  `./gradlew bundleRelease` built with R8 earlier; release signing reads `keystore.properties` or
+  CI secrets (`docs/play-store/RELEASE.md`).
+- Build environment: the Android SDK is installed outside the repo (`local.properties`, ignored:
+  `sdk.dir=/root/android-sdk`). In a fresh cloud container, `dl.google.com` must be reachable: the
+  **toolcrate Android** environment allows it, the Default one doesn't. Install with
+  `sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"`.
 
 ## What's built
 
@@ -42,43 +45,42 @@ file says where things stand. Update it when you finish a piece of work.
   appDataFolder with merge. Only `backup/NetworkGate.kt` may touch the network.
 - Website in `docs/` (telos.toolcrate.cc), Play listing, privacy policy, data-safety answers.
 
+## Done on 9 December
+
+- **Quotations** follow the whole-sentence rule. Goals: Ethics I.1, 1094a, ending on a full stop.
+  Quarterly review: Ethics I.7, 1098a ("To be happy takes a complete lifetime; for one swallow
+  does not make spring, nor does one fine day."), replacing the Apology fragment. The website's
+  band now carries the Goals line; the support page quotes whole sentences (III.5, 1114a).
+  `QuotesTest` and `verify_quotes.py` allow only the family's edits.
+- **Settings** in the family order: Appearance, Tasks, Reminders, Privacy, Your data, About.
+- **Priority colours** `p1`–`p3` removed from `Theme.kt`.
+- **Store screenshots** redrawn in the Focus design by `ui/StoreScreenshots` (writes to
+  `app/build/store-screenshots/`; copy to `docs/play-store/screenshots/`), alt text updated.
+
 ## Open items, in rough order
 
-1. **Quotations break the new shared rule** (`docs/family-look.md` → Quotations, merged in
-   `beae6eb`): every quotation must read as a whole sentence in inverted commas, starting with a
-   capital and ending with a full stop, with no trailing "…".
-   - The Goals passage (Aristotle, *Nicomachean Ethics* I.1, 1094a) can simply end on a full
-     stop.
-   - The review passage (Apology 38a, "the unexamined life is not worth living") is the middle
-     of a sentence. Choose another verified whole sentence, or drop it.
-   - Then update `Quotes.kt`, `QuotesTest` and `tools/verify_quotes.py`. Lyceum's checker also
-     enforces the whole-sentence rules and is a model to follow.
-2. **Settings section order** must be Appearance, the app's own, Reminders, Privacy, Your data,
-   About. Telos has "Notifications" (rename it to Reminders) and keeps the data links under
-   Privacy (move them to a Your data section).
-3. **Leftover priority colours.** `p1`/`p2`/`p3` in `ui/theme/Theme.kt` are unused: remove them.
-   `docs/family-look.md` still names "Telos's priority colours" as an exception. That file is
-   shared by all five apps, so the change has to be made in all five (or asked of the Visual Style
-   session).
-4. **Store screenshots** still show the old priority design. The Visual Style session planned to
-   redraw them. Afterwards, update the alt text in `docs/index.html` (it still says "with
-   priorities").
-5. **Try it on a phone.** Nothing has run on a device yet. Install a release build and check:
+1. **`docs/family-look.md`** still says "Telos's priority colours are the one other exception" (under
+   colour). Telos has none now. The file is shared by all five apps, so make the change in all five
+   or ask the Visual Style session; this repo's session can't reach the others.
+2. **Pull request** from `claude/ecstatic-pasteur-f6wzwa` into `main`.
+3. **Try it on a phone.** Nothing has run on a device yet. Install a release build and check:
    - reminders fire, Complete and Snooze work from the notification, and they survive a reboot
    - the lock screen hides the content
    - both widgets, the tile, the shortcut and sharing a link
    - app lock and FLAG_SECURE
    - TalkBack and 200 % text
    - Plan, Waiting, Later and the weekly review on a real screen
-6. **Play internal testing** (`docs/play-store/RELEASE.md`):
+4. **Play internal testing** (`docs/play-store/RELEASE.md`):
    - create an upload key and the CI secrets
    - create the app in Play Console
    - fill in the store listing, data safety and content rating
    - upload the bundle to Internal testing
-7. **Google Drive backup** needs an OAuth client in Google Cloud: Android type, package name,
+5. **Google Drive backup** needs an OAuth client in Google Cloud: Android type, package name,
    and the SHA-1 of the app-signing and upload keys, with the `drive.appdata` scope. Until then,
    backup to a file works and Drive backup shows an error.
-8. Open a **pull request** from `claude/laughing-davinci-f7bafy` into `main`.
+6. Smaller: Privacy's "Lock after" offers 30 minutes, which the family list doesn't have;
+   `WeeklyReviewScreen` still reads `System.currentTimeMillis()` (the Goals screen now uses the
+   app's today).
 
 ## Known limits and ideas (not bugs)
 
