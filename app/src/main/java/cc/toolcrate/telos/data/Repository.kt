@@ -73,6 +73,8 @@ class Repository @Inject constructor(
             sectionId = draft.sectionId, parentId = draft.parentId, goalId = draft.goalId,
             priority = draft.priority, important = draft.important, focusOn = draft.focusOn, estimateMinutes = draft.estimateMinutes,
             dueDate = draft.dueDate, dueMinute = draft.dueMinute,
+            startDate = draft.startDate, waitingOn = draft.waitingOn?.trim()?.takeIf { it.isNotEmpty() },
+            waitingUntil = draft.waitingUntil.takeIf { draft.waitingOn != null },
             recurrence = draft.recurrence, orderKey = OrderKeys.between(siblings.maxOfOrNull { it.orderKey }, null),
             createdAt = now, updatedAt = now, deviceId = s.deviceId,
         )

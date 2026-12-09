@@ -22,8 +22,8 @@ import java.time.ZoneId
 /** Five minutes, one screen: Inbox, Earlier, goals without a next step, and tasks gone quiet. */
 @Composable
 fun WeeklyReviewScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: SelectionHandle) {
-    val now = System.currentTimeMillis()
-    val r = WeeklyReview.of(state.index, Goals(state.index, now, ZoneId.systemDefault()), state.today, now)
+    val now = vm.now()
+    val r = WeeklyReview.of(state.index, Goals(state.index, now, vm.zone()), state.today, now)
     val paper = LocalPaper.current
     val scope = rememberCoroutineScope()
     ListBody {

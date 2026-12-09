@@ -5,15 +5,18 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import cc.toolcrate.telos.data.Prefs
 import cc.toolcrate.telos.data.ScheduledAlarm
 import cc.toolcrate.telos.data.TelosDatabase
 import cc.toolcrate.telos.data.TimeSource
+import cc.toolcrate.telos.domain.reminders.PlanNudge
 import cc.toolcrate.telos.domain.reminders.PlannedAlarm
 import cc.toolcrate.telos.domain.reminders.ReminderPlanner
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -27,9 +30,11 @@ class ReminderScheduler @Inject constructor(
     private val db: TelosDatabase,
     private val time: TimeSource,
     private val notifier: Notifier,
+    private val prefs: Prefs,
 ) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val lock = Mutex()
+    private val planLock = Mutex()
 
     /** Whether exact alarms are allowed; without them reminders may arrive a few minutes late. */
     fun exactAllowed(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
@@ -51,6 +56,31 @@ class ReminderScheduler @Inject constructor(
         db.alarms().upsertAll(added.map { ScheduledAlarm(it.reminderId, requestCode(it.reminderId), it.fireAt.toEpochMilli()) })
 
         dueNow.forEach { deliver(it) }
+    }.also { reconcilePlan() }
+
+    /**
+     * The morning Plan note: shows it if it's due (PlanNudge decides), and sets one alarm for the
+     * next check. [settingsChanged]: called because the note was switched on or its time moved;
+     * then a time already past today doesn't ring at once, it starts tomorrow.
+     */
+    suspend fun reconcilePlan(settingsChanged: Boolean = false) = planLock.withLock {
+        val s = prefs.current()
+        val pi = planPending()
+        if (!s.morningPlan) {
+            alarms.cancel(pi)
+            return@withLock
+        }
+        val now = Instant.ofEpochMilli(time.now())
+        val zone = time.zone()
+        val today = LocalDate.ofInstant(now, zone).toEpochDay()
+        val focusChosen = db.tasks().all().any { it.focusOn == today && it.deletedAt == null && it.trashedAt == null }
+        val d = PlanNudge.decide(now, zone, s.morningPlanMinute, s.lastPlanNudge?.let(LocalDate::ofEpochDay), focusChosen)
+        if (d.showNow && !settingsChanged) notifier.showPlan()
+        // Shown, or switched on after today's time: today counts as done either way.
+        if (d.showNow || settingsChanged && LocalDate.ofInstant(d.nextCheck, zone).toEpochDay() > today) {
+            prefs.update { copy(lastPlanNudge = today) }
+        }
+        set(d.nextCheck.toEpochMilli(), pi)
     }
 
     /** Called when an alarm rings. Re-checks the plan, so a moved or completed task never rings stale. */
@@ -69,9 +99,10 @@ class ReminderScheduler @Inject constructor(
         db.reminders().upsert(r.copy(lastFiredFor = p.nominal.toEpochMilli(), snoozedUntil = null))
     }
 
-    private fun set(p: PlannedAlarm) {
-        val pi = pending(p.reminderId, requestCode(p.reminderId), PendingIntent.FLAG_UPDATE_CURRENT)
-        val at = p.fireAt.toEpochMilli()
+    private fun set(p: PlannedAlarm) =
+        set(p.fireAt.toEpochMilli(), pending(p.reminderId, requestCode(p.reminderId), PendingIntent.FLAG_UPDATE_CURRENT))
+
+    private fun set(at: Long, pi: PendingIntent) {
         if (exactAllowed()) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
         } else {
@@ -86,7 +117,15 @@ class ReminderScheduler @Inject constructor(
             flags or PendingIntent.FLAG_IMMUTABLE,
         )
 
+    private fun planPending(): PendingIntent = PendingIntent.getBroadcast(
+        context, PLAN_REQUEST,
+        Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_PLAN),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
     companion object {
+        /** Fixed: there is only ever one morning note alarm. */
+        const val PLAN_REQUEST = 0x504C414E
         fun requestCode(reminderId: String): Int = reminderId.hashCode()
     }
 }

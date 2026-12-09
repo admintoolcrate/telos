@@ -48,7 +48,7 @@ class ReminderSchedulerTest {
         db = inMemoryDb()
         repo = testRepository(db, time)
         repo.ensureInbox()
-        scheduler = ReminderScheduler(app, db, time, Notifier(app, Prefs(app)))
+        scheduler = ReminderScheduler(app, db, time, Notifier(app, Prefs(app), time), Prefs(app))
         // Only this test's alarms.
         alarms.scheduledAlarms.toList().forEach { alarms.scheduledAlarms.remove(it) }
     }
@@ -160,5 +160,76 @@ class ReminderSchedulerTest {
             assertTrue(action, receivers.any { it.activityInfo.name.endsWith("SystemEventsReceiver") })
         }
         assertNotNull(pm)
+    }
+
+    // --- The morning Plan note ------------------------------------------------------------
+
+    private val prefs = Prefs(app)
+
+    private fun planAlarms() = alarms.scheduledAlarms.filter {
+        shadowOf(it.operation).savedIntent.action == ReminderReceiver.ACTION_PLAN
+    }
+
+    private fun planNotes() = notifications.allNotifications.filter { it.channelId == Notifier.PLAN_CHANNEL }
+
+    @Test
+    fun `the morning note is off until chosen`() = runTest {
+        prefs.update { copy(morningPlan = false, lastPlanNudge = null) }
+        scheduler.reconcile()
+        assertTrue(planAlarms().isEmpty())
+    }
+
+    @Test
+    fun `the morning note rings at its time, once, and opens Plan`() = runTest {
+        // 05:00 in New York; the note is set for 08:00 local, 13:00 UTC.
+        prefs.update { copy(morningPlan = true, morningPlanMinute = 8 * 60, lastPlanNudge = null) }
+        scheduler.reconcile()
+        assertEquals(Instant.parse("2026-11-19T13:00:00Z").toEpochMilli(), planAlarms().single().triggerAtTime)
+
+        time.instant = Instant.parse("2026-11-19T13:00:00Z")
+        scheduler.reconcilePlan()
+        val note = planNotes().single()
+        assertEquals("Plan today", note.extras.getString(Notification.EXTRA_TITLE))
+        assertEquals("plan", shadowOf(note.contentIntent).savedIntent.getStringExtra(cc.toolcrate.telos.MainActivity.EXTRA_ROUTE))
+        assertEquals(day("2026-11-19"), prefs.current().lastPlanNudge)
+        assertEquals(Instant.parse("2026-11-20T13:00:00Z").toEpochMilli(), planAlarms().single().triggerAtTime)
+
+        // Any later reconcile the same day stays quiet.
+        app.getSystemService(NotificationManager::class.java).cancelAll()
+        time.advanceMinutes(30)
+        scheduler.reconcile()
+        assertTrue(planNotes().isEmpty())
+    }
+
+    @Test
+    fun `no note when today's Focus is already chosen`() = runTest {
+        prefs.update { copy(morningPlan = true, morningPlanMinute = 8 * 60, lastPlanNudge = null) }
+        repo.addTask(TaskDraft("Draft chapter three", focusOn = day("2026-11-19")))
+        time.instant = Instant.parse("2026-11-19T13:05:00Z")
+        scheduler.reconcilePlan()
+        assertTrue(planNotes().isEmpty())
+        assertEquals(Instant.parse("2026-11-20T13:00:00Z").toEpochMilli(), planAlarms().single().triggerAtTime)
+    }
+
+    @Test
+    fun `switching it on after today's time starts tomorrow, without ringing now`() = runTest {
+        time.instant = Instant.parse("2026-11-19T14:00:00Z") // 09:00 in New York
+        prefs.update { copy(morningPlan = true, morningPlanMinute = 8 * 60, lastPlanNudge = null) }
+        scheduler.reconcilePlan(settingsChanged = true)
+        assertTrue(planNotes().isEmpty())
+        assertEquals(Instant.parse("2026-11-20T13:00:00Z").toEpochMilli(), planAlarms().single().triggerAtTime)
+        // A reboot later that morning doesn't bring it back.
+        scheduler.reconcile()
+        assertTrue(planNotes().isEmpty())
+    }
+
+    @Test
+    fun `switching it off cancels the alarm`() = runTest {
+        prefs.update { copy(morningPlan = true, lastPlanNudge = null) }
+        scheduler.reconcilePlan(settingsChanged = true)
+        assertEquals(1, planAlarms().size)
+        prefs.update { copy(morningPlan = false) }
+        scheduler.reconcilePlan(settingsChanged = true)
+        assertTrue(planAlarms().isEmpty())
     }
 }

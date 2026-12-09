@@ -73,7 +73,7 @@ fun TodayScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selectio
     ListBody {
         // Today opens under Telos's cover, a slim band of its cloth (docs/family-look.md, "The cover").
         item("cover") { cc.toolcrate.telos.ui.components.CoverBand(cc.toolcrate.telos.ui.components.TelosCover, underStatusBar = false) }
-        item("title") { PageTitle("Today", subtitle = Format.longDay(state.today)) }
+        item("title") { PageTitle("Today", subtitle = Format.longDay(state.today, state.today)) }
         item("focus-h") {
             GroupHeader("Focus") {
                 if (view.plannedMinutes > 0) {
@@ -131,7 +131,7 @@ fun PlanScreen(state: AppState, vm: AppViewModel, nav: Nav) {
     val idx = state.index
     val day = state.today.toEpochDay()
     val limit = state.settings.focusSize
-    val goals = remember(idx) { Goals(idx, System.currentTimeMillis(), ZoneId.systemDefault()) }
+    val goals = remember(idx) { Goals(idx, vm.now(), vm.zone()) }
     val steps = goals.active().mapNotNull { s -> s.nextStep?.let { it to s.goal.why } }
     val stepIds = steps.map { it.first.id }.toSet()
     val view = idx.today(state.today)
@@ -292,7 +292,7 @@ fun UpcomingScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selec
                                     .semantics {
                                         role = Role.Tab
                                         this.selected = isSel
-                                        contentDescription = Format.longDay(date) + (if (isToday) ", today" else "") + ", $n tasks"
+                                        contentDescription = Format.longDay(date, state.today) + (if (isToday) ", today" else "") + ", $n tasks"
                                     }
                                     .padding(horizontal = 6.dp, vertical = 4.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -323,7 +323,7 @@ fun UpcomingScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selec
             if (date.isBefore(state.today) && items.isEmpty()) return@forEach
             item("d-$date") {
                 val label = Format.day(date, state.today)
-                GroupHeader(label + if (label in setOf("Today", "Tomorrow")) " · " + Format.longDay(date) else "") {
+                GroupHeader(label + if (label in setOf("Today", "Tomorrow")) " · " + Format.longDay(date, state.today) else "") {
                     val minutes = items.sumOf { it.task.estimateMinutes ?: 0 }
                     if (minutes > 0) Text(Format.estimate(minutes), style = MaterialTheme.typography.labelMedium, color = paper.muted)
                     TextButton(onClick = { nav.quickAdd(QuickAddTarget(date = date)) }) { Text("Add") }

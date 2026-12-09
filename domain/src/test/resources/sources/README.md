@@ -6,7 +6,6 @@ word for word, at the passage it cites.
 | File | Work | Translation | From |
 |---|---|---|---|
 | `aristotle-nicomachean-ethics-rackham.xml` | Aristotle, *Nicomachean Ethics* | H. Rackham (1926) | Perseus Digital Library, `tlg0086.tlg010.perseus-eng2` |
-| `plato-apology-fowler.xml` | Plato, *Apology* | H. N. Fowler (1914) | Perseus Digital Library, `tlg0059.tlg002.perseus-eng2` |
 
 Markup © Perseus Digital Library, Tufts University, under Creative Commons Attribution-ShareAlike
 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Source:

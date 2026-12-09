@@ -79,6 +79,8 @@ class QuickAddViewModel @Inject constructor(
     private val prefs: Prefs,
     private val time: TimeSource,
 ) : ViewModel() {
+    fun today(): LocalDate = LocalDate.now(time.clock())
+
     private val _state = MutableStateFlow(QuickAddState())
     val state: StateFlow<QuickAddState> = _state.asStateFlow()
 
@@ -167,6 +169,8 @@ class QuickAddViewModel @Inject constructor(
                 estimateMinutes = p.estimateMinutes, dueDate = p.date?.toEpochDay(), dueMinute = p.time?.let(WallTime::minuteOf),
                 recurrence = p.parsed.recurrence?.let { r -> RecurrenceCodec.encode(if (p.date != null) r.copy(anchor = p.date) else r) },
                 labels = p.parsed.labels.map { it.name }, reminders = reminders,
+                startDate = p.parsed.startDate?.toEpochDay(), waitingOn = p.parsed.waitingOn,
+                waitingUntil = p.parsed.waitingUntil?.toEpochDay(),
             )
         )
         // Ready for the next one, keeping where it goes.

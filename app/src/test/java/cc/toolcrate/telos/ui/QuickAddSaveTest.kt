@@ -75,6 +75,20 @@ class QuickAddSaveTest {
     }
 
     @Test
+    fun `start dates and Waiting are saved from quick add`() = runTest {
+        repo.ensureInbox()
+        vm.start()
+        vm.setText("Quote for the kitchen waiting on Alex until fri start mon")
+        val task = vm.save()!!
+        assertEquals("Quote for the kitchen", task.title)
+        assertEquals("Alex", task.waitingOn)
+        assertEquals(LocalDate.parse("2026-11-20").toEpochDay(), task.waitingUntil)
+        assertEquals(LocalDate.parse("2026-11-23").toEpochDay(), task.startDate)
+        assertNull(task.dueDate)
+        assertEquals(task, repo.snapshot.first().tasks.single())
+    }
+
+    @Test
     fun `empty titles are not saved`() = runTest {
         vm.start()
         vm.setText("tomorrow 3pm")

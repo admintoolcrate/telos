@@ -251,7 +251,7 @@ fun TrashScreen(state: AppState, vm: AppViewModel, nav: Nav) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 8.dp)) {
                     Column(Modifier.weight(1f).padding(start = 20.dp, top = 8.dp, bottom = 8.dp)) {
                         Text(vm.titleFor(t, state), style = MaterialTheme.typography.bodyLarge)
-                        val left = Index.daysLeftInTrash(t, System.currentTimeMillis())
+                        val left = Index.daysLeftInTrash(t, vm.now())
                         Text("Deleted · ${left} days left", style = MaterialTheme.typography.bodySmall, color = paper.muted)
                     }
                     TextButton(onClick = { scope.launch { vm.repo.restore(listOf(t.id)) } }) { Text("Restore") }

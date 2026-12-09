@@ -39,6 +39,16 @@ class AppLockTest {
     }
 
     @Test
+    fun `an old 30-minute timeout reads as 5 minutes`() = runTest {
+        prefs.update { copy(appLock = true, lockTimeoutSeconds = 1800) }
+        assertEquals(300, prefs.current().lockTimeoutSeconds)
+        val lock = AppLock(ctx, prefs, time)
+        lock.onForeground(); lock.unlock()
+        lock.onBackground(); time.advanceMinutes(6); lock.onForeground()
+        assertTrue(lock.locked.value)
+    }
+
+    @Test
     fun `PIN unlocks, wrong guesses slow down`() = runTest {
         val lock = AppLock(ctx, prefs, time)
         lock.setPin("2468")

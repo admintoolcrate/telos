@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -23,6 +24,7 @@ class TelosApp : Application(), Configuration.Provider {
     @Inject lateinit var repo: Repository
     @Inject lateinit var scheduler: ReminderScheduler
     @Inject lateinit var notifier: Notifier
+    @Inject lateinit var prefs: cc.toolcrate.telos.data.Prefs
     @Inject @AppScope lateinit var scope: CoroutineScope
 
     /** Hooks that later features (widgets) add, run on every data change. */
@@ -47,6 +49,14 @@ class TelosApp : Application(), Configuration.Provider {
                     runCatching { scheduler.reconcile() }
                     changeHooks.forEach { h -> runCatching { h.onDataChanged() } }
                 }
+        }
+        scope.launch {
+            // Switching the morning note on or moving its time re-plans it, starting from now.
+            prefs.settings
+                .map { it.morningPlan to it.morningPlanMinute }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { runCatching { scheduler.reconcilePlan(settingsChanged = true) } }
         }
     }
 }

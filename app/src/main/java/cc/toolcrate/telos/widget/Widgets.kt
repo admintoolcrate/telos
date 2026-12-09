@@ -118,7 +118,7 @@ class TodayWidget : GlanceAppWidget() {
         val today = e.time().today()
         val rows = WidgetRows.today(Index(snapshot), today, timeText = Format::time)
         val look = WidgetLook.load(context)
-        provideContent { TodayContent(context, look, rows, Format.longDay(today)) }
+        provideContent { TodayContent(context, look, rows, Format.longDay(today, today)) }
     }
 }
 

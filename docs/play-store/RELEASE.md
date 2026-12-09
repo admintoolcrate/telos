@@ -107,7 +107,7 @@ Internal testing has no review and reaches up to 100 testers within minutes.
 1. Testing → Internal testing → **Testers**: create an email list (yourself and a few others).
 2. Share the opt-in link; testers install from Play.
 3. Things to check on real phones (they can't be checked in CI):
-   - [ ] Quick add in words ("Call dentist tomorrow 3pm #Health p2"); edit, complete, undo.
+   - [ ] Quick add in words ("Call dentist tomorrow 3pm #Health !", "Refund waiting on Sam until fri"); edit, complete, undo.
    - [ ] A reminder a few minutes ahead arrives on time; it still arrives after a phone restart and
          after changing the time zone. Android 14+: allow *Alarms & reminders* when asked.
    - [ ] A recurring task moves on when completed.

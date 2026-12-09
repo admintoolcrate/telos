@@ -67,7 +67,8 @@ class RenderTest {
                 t("e", "Read the edits", today.plusDays(2).toEpochDay(), project = "w"),
             ),
         )),
-        today, Settings(),
+        // The morning note on, so Settings shows its time row.
+        today, Settings(morningPlan = true),
     )
     private val nav = Nav({}, {}, {}, {}, {}, {}, {}, {})
     private val sel = SelectionHandle(emptySet()) {}
@@ -94,6 +95,9 @@ class RenderTest {
     @Test fun inbox() = draw("inbox", false) { InboxScreen(state, testAppViewModel(), nav, sel) }
     @Test fun goals() = draw("goals", false) { GoalsScreen(state, testAppViewModel(), nav) }
     @Test fun settingsLight() { val vm = testAppViewModel(); draw("settings", false) { SettingsScreen(state, vm, nav, vm.lock) } }
+    /** The whole page, every section, in one tall image. */
+    @Config(qualifiers = "w393dp-h2400dp-xxhdpi")
+    @Test fun settingsFull() { val vm = testAppViewModel(); draw("settings-full", false) { SettingsScreen(state, vm, nav, vm.lock) } }
     @Test fun settingsDark() { val vm = testAppViewModel(); draw("settings", true) { SettingsScreen(state, vm, nav, vm.lock) } }
     @Test fun cover() = draw("cover", false) { cc.toolcrate.telos.ui.components.CoverPage(cc.toolcrate.telos.ui.components.TelosCover) }
 }

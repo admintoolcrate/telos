@@ -39,6 +39,7 @@ class ReminderReceiver : BroadcastReceiver() {
         work {
             when (intent.action) {
                 ACTION_FIRE -> reminderId?.let { scheduler.fire(it) }
+                ACTION_PLAN -> scheduler.reconcilePlan()
                 ACTION_COMPLETE -> taskId?.let {
                     repo.complete(it)
                     notifier.cancel(it)
@@ -56,6 +57,7 @@ class ReminderReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_FIRE = "cc.toolcrate.telos.REMINDER_FIRE"
+        const val ACTION_PLAN = "cc.toolcrate.telos.PLAN_NUDGE"
         const val ACTION_COMPLETE = "cc.toolcrate.telos.REMINDER_COMPLETE"
         const val ACTION_SNOOZE_15 = "cc.toolcrate.telos.REMINDER_SNOOZE_15"
         const val ACTION_SNOOZE_60 = "cc.toolcrate.telos.REMINDER_SNOOZE_60"

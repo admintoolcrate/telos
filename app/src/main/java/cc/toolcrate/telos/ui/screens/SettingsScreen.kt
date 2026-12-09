@@ -111,6 +111,8 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pinDialog by remember { mutableStateOf(false) }
+    var planTime by remember { mutableStateOf(false) }
+    val notifyPermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
     fun set(change: Settings.() -> Settings) = vm.setTheme(change)
     val scheduler = remember { ReminderAccess.scheduler(context) }
 
@@ -123,15 +125,37 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
         ChoiceRow("Theme", shownTheme, listOf(ThemeMode.Light to "Light", ThemeMode.Dark to "Dark")) { t -> vm.setWidgetLook(context) { copy(theme = t) } }
         ToggleRow("Cover on opening", "Open on Telos's cover for a moment. Tap it to go straight in.", s.coverAtStart) { set { copy(coverAtStart = it) } }
         WidgetTransparencyRow(s.widgetTransparency) { v -> vm.setWidgetLook(context) { copy(widgetTransparency = v) } }
-        ToggleRow("Quotations", "A few short passages on Goals and the quarterly review.", s.quotes) { set { copy(quotes = it) } }
 
         GroupHeader("Tasks")
         ChoiceRow("Week starts on", s.weekStart, listOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY).map { it to it.getDisplayName(TextStyle.FULL, Locale.getDefault()) }) { set { copy(weekStart = it) } }
-        ChoiceRow("Open on", s.startTab, listOf("today" to "Today", "upcoming" to "Upcoming", "inbox" to "Inbox", "goals" to "Goals")) { set { copy(startTab = it) } }
+        ChoiceRow("Open on", s.startTab, listOf("today" to "Today", "upcoming" to "Ahead", "inbox" to "Inbox", "goals" to "Goals")) { set { copy(startTab = it) } }
         ChoiceRow("Tasks in Focus", s.focusSize, (1..5).map { it to it.toString() }) { set { copy(focusSize = it) } }
-        ChoiceRow("Default reminder", s.defaultReminder, listOf<Pair<Int?, String>>(null to "None") + listOf(0, 10, 30, 60).map { it to describeBefore(it) }) { set { copy(defaultReminder = it) } }
+        ToggleRow("Quotations", "A few short passages on Goals and the quarterly review.", s.quotes) { set { copy(quotes = it) } }
 
-        GroupHeader("Notifications")
+        GroupHeader("Reminders")
+        ChoiceRow("Default reminder", s.defaultReminder, listOf<Pair<Int?, String>>(null to "None") + listOf(0, 10, 30, 60).map { it to describeBefore(it) }) { set { copy(defaultReminder = it) } }
+        ToggleRow("Morning plan", "A quiet note to choose today's Focus. Not on days you already have.", s.morningPlan) { on ->
+            if (on && Build.VERSION.SDK_INT >= 33) notifyPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            set { copy(morningPlan = on) }
+        }
+        if (s.morningPlan) {
+            val at = cc.toolcrate.telos.domain.time.WallTime.timeOf(s.morningPlanMinute)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { planTime = true }
+                    .semantics(mergeDescendants = true) { contentDescription = "Morning plan time: ${cc.toolcrate.telos.ui.Format.time(s.morningPlanMinute)}" }
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("At", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(cc.toolcrate.telos.ui.Format.time(s.morningPlanMinute), color = LocalPaper.current.muted)
+            }
+            if (planTime) cc.toolcrate.telos.ui.quickadd.TimeDialog(
+                initial = at,
+                onPick = { t -> t?.let { picked -> set { copy(morningPlanMinute = cc.toolcrate.telos.domain.time.WallTime.minuteOf(picked)) } }; planTime = false },
+                onDismiss = { planTime = false },
+                clearLabel = null,
+            )
+        }
         ToggleRow("Hide on the lock screen", "Show only “Telos · 1 reminder” until the phone is unlocked.", s.hideOnLockScreen) { set { copy(hideOnLockScreen = it) } }
         if (scheduler?.exactAllowed() == false && Build.VERSION.SDK_INT >= 31) {
             TextButton(onClick = { context.startActivity(Intent(AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))) },
@@ -147,10 +171,12 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
         ) { on -> set { copy(appLock = on) } }
         TextButton(onClick = { pinDialog = true }, modifier = Modifier.padding(start = 8.dp)) { Text(if (lock.hasPin()) "Change Telos PIN" else "Set a Telos PIN") }
         if (lock.hasPin()) TextButton(onClick = { lock.clearPin() }, modifier = Modifier.padding(start = 8.dp)) { Text("Remove PIN") }
-        if (s.appLock) ChoiceRow("Lock after", s.lockTimeoutSeconds, listOf(0 to "Immediately", 60 to "1 minute", 300 to "5 minutes", 1800 to "30 minutes")) { set { copy(lockTimeoutSeconds = it) } }
+        if (s.appLock) ChoiceRow("Lock after", s.lockTimeoutSeconds, listOf(0 to "Immediately", 60 to "1 minute", 300 to "5 minutes")) { set { copy(lockTimeoutSeconds = it) } }
         ToggleRow("Hide from recent apps and screenshots", null, s.secureScreen) { set { copy(secureScreen = it) } }
         ToggleRow("Cover titles in the app too", "Tasks and goals with a cover title show it everywhere, not just in widgets and notifications.", s.privateInApp) { set { copy(privateInApp = it) } }
         LinkRow("What leaves this device") { nav.go("privacy") }
+
+        GroupHeader("Your data")
         LinkRow("Import, export and backup") { nav.go("data") }
 
         GroupHeader("About")

@@ -88,7 +88,7 @@ import java.time.ZoneOffset
 fun QuoteBlock(q: cc.toolcrate.telos.domain.quotes.Quote, modifier: Modifier = Modifier) {
     val paper = LocalPaper.current
     Column(modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics(mergeDescendants = true) {}) {
-        Text("“${q.display}”", fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium, color = paper.ink)
+        Text("“${q.text}”", fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium, color = paper.ink)
         Text(q.citation, style = MaterialTheme.typography.labelSmall, color = paper.muted, modifier = Modifier.padding(top = 2.dp))
     }
 }
@@ -103,7 +103,11 @@ private fun ongoingLine(s: GoalSummary, today: LocalDate): String {
     }
 }
 
-private fun goals(state: AppState) = Goals(state.index, System.currentTimeMillis(), ZoneId.systemDefault())
+/** Measured from the end of the app's today, not the wall clock, so a screen agrees with its date. */
+private fun goals(state: AppState): Goals {
+    val zone = ZoneId.systemDefault()
+    return Goals(state.index, state.today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1, zone)
+}
 
 /** A thin, quiet ring. No percentages shouted; the numbers are there for TalkBack and on the detail page. */
 @Composable
@@ -242,7 +246,7 @@ fun GoalDetailScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, se
             Column(Modifier.padding(horizontal = 20.dp)) {
                 Text(vm.goalTitle(goal, state), style = MaterialTheme.typography.headlineMedium)
                 Why(goal.why)
-                goal.targetDate?.let { Text("By " + Format.longDay(LocalDate.ofEpochDay(it)), style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(top = 4.dp)) }
+                goal.targetDate?.let { Text("By " + Format.longDay(LocalDate.ofEpochDay(it), state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(top = 4.dp)) }
                 if (s.ongoing) {
                     Text(ongoingLine(s, state.today), color = paper.muted, modifier = Modifier.padding(top = 16.dp))
                 } else {
@@ -345,7 +349,7 @@ fun GoalEditScreen(id: String?, state: AppState, vm: AppViewModel, nav: Nav) {
             OutlinedTextField(why, { why = it }, label = { Text("Why it matters") }, placeholder = { Text("To prove to myself I can keep a long promise") },
                 minLines = 3, modifier = Modifier.fillMaxWidth())
             if (kind == GoalKind.FINISH) Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(target?.let { "Target: " + Format.longDay(LocalDate.ofEpochDay(it)) } ?: "No target date", modifier = Modifier.weight(1f))
+                Text(target?.let { "Target: " + Format.longDay(LocalDate.ofEpochDay(it), state.today) } ?: "No target date", modifier = Modifier.weight(1f))
                 TextButton(onClick = { pick = true }) { Text("Set") }
                 if (target != null) TextButton(onClick = { target = null }) { Text("Clear") }
             }
