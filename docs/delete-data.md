@@ -19,7 +19,7 @@ Uninstall **Telos** (long-press its icon → **Uninstall**), or go to Android **
 1. In Google Drive on the web, open **Settings** (the gear) → **Manage apps**.
 2. Find **Telos** and choose **Delete hidden app data**.
 
-To stop future backups as well, turn off Google Drive backup in Telos → **Settings** → **Import, export and backup**.
+To stop future backups as well, turn off Google Drive backup in Telos → **Settings** → **Your data** → **Import, export and backup**.
 
 Your backup is deleted from Google Drive straight away. Google may keep deleted data in its own
 systems for a short time, as described in Google's privacy policy.

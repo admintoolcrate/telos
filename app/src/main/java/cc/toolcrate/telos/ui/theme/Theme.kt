@@ -45,9 +45,6 @@ data class Paper(
     val accentSoft: Color,
     /** Text and icons on the accent: the foil on the cloth, or the cloth on the foil. */
     val onAccent: Color,
-    val p1: Color,
-    val p2: Color,
-    val p3: Color,
     val isDark: Boolean,
 )
 
@@ -55,7 +52,7 @@ val LightPaper = Paper(
     page = Color(0xFFFFFFFF), card = Color(0xFFF7F7F6), ink = Color(0xFF111111),
     muted = Color(0xFF6E6E6E), rule = Color(0xFFEAEAE8), accent = Color(0xFF1D2414),
     accentSoft = Color(0xFFECF1D6), onAccent = Color(0xFFC9D88A),
-    p1 = Color(0xFF9C3D2A), p2 = Color(0xFF9A6B12), p3 = Color(0xFF3F5E7A), isDark = false,
+    isDark = false,
 )
 
 val DarkPaper = Paper(
@@ -63,7 +60,7 @@ val DarkPaper = Paper(
     page = Color(0xFF000000), card = Color(0xFF0E0E0D), ink = Color(0xFFEBE8E3),
     muted = Color(0xFF8F8C87), rule = Color(0xFF1D1C1A), accent = Color(0xFFA7B472),
     accentSoft = Color(0xFF1D2414), onAccent = Color(0xFF1D2414),
-    p1 = Color(0xFFE08B72), p2 = Color(0xFFD9B060), p3 = Color(0xFF93B1CE), isDark = true,
+    isDark = true,
 )
 
 val Garamond = FontFamily(

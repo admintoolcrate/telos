@@ -123,15 +123,15 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
         ChoiceRow("Theme", shownTheme, listOf(ThemeMode.Light to "Light", ThemeMode.Dark to "Dark")) { t -> vm.setWidgetLook(context) { copy(theme = t) } }
         ToggleRow("Cover on opening", "Open on Telos's cover for a moment. Tap it to go straight in.", s.coverAtStart) { set { copy(coverAtStart = it) } }
         WidgetTransparencyRow(s.widgetTransparency) { v -> vm.setWidgetLook(context) { copy(widgetTransparency = v) } }
-        ToggleRow("Quotations", "A few short passages on Goals and the quarterly review.", s.quotes) { set { copy(quotes = it) } }
 
         GroupHeader("Tasks")
         ChoiceRow("Week starts on", s.weekStart, listOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY).map { it to it.getDisplayName(TextStyle.FULL, Locale.getDefault()) }) { set { copy(weekStart = it) } }
-        ChoiceRow("Open on", s.startTab, listOf("today" to "Today", "upcoming" to "Upcoming", "inbox" to "Inbox", "goals" to "Goals")) { set { copy(startTab = it) } }
+        ChoiceRow("Open on", s.startTab, listOf("today" to "Today", "upcoming" to "Ahead", "inbox" to "Inbox", "goals" to "Goals")) { set { copy(startTab = it) } }
         ChoiceRow("Tasks in Focus", s.focusSize, (1..5).map { it to it.toString() }) { set { copy(focusSize = it) } }
-        ChoiceRow("Default reminder", s.defaultReminder, listOf<Pair<Int?, String>>(null to "None") + listOf(0, 10, 30, 60).map { it to describeBefore(it) }) { set { copy(defaultReminder = it) } }
+        ToggleRow("Quotations", "A few short passages on Goals and the quarterly review.", s.quotes) { set { copy(quotes = it) } }
 
-        GroupHeader("Notifications")
+        GroupHeader("Reminders")
+        ChoiceRow("Default reminder", s.defaultReminder, listOf<Pair<Int?, String>>(null to "None") + listOf(0, 10, 30, 60).map { it to describeBefore(it) }) { set { copy(defaultReminder = it) } }
         ToggleRow("Hide on the lock screen", "Show only “Telos · 1 reminder” until the phone is unlocked.", s.hideOnLockScreen) { set { copy(hideOnLockScreen = it) } }
         if (scheduler?.exactAllowed() == false && Build.VERSION.SDK_INT >= 31) {
             TextButton(onClick = { context.startActivity(Intent(AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))) },
@@ -151,6 +151,8 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
         ToggleRow("Hide from recent apps and screenshots", null, s.secureScreen) { set { copy(secureScreen = it) } }
         ToggleRow("Cover titles in the app too", "Tasks and goals with a cover title show it everywhere, not just in widgets and notifications.", s.privateInApp) { set { copy(privateInApp = it) } }
         LinkRow("What leaves this device") { nav.go("privacy") }
+
+        GroupHeader("Your data")
         LinkRow("Import, export and backup") { nav.go("data") }
 
         GroupHeader("About")
