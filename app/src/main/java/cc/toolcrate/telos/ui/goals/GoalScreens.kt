@@ -88,7 +88,7 @@ import java.time.ZoneOffset
 fun QuoteBlock(q: cc.toolcrate.telos.domain.quotes.Quote, modifier: Modifier = Modifier) {
     val paper = LocalPaper.current
     Column(modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics(mergeDescendants = true) {}) {
-        Text("“${q.display}”", fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium, color = paper.ink)
+        Text("“${q.text}”", fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium, color = paper.ink)
         Text(q.citation, style = MaterialTheme.typography.labelSmall, color = paper.muted, modifier = Modifier.padding(top = 2.dp))
     }
 }
@@ -103,7 +103,11 @@ private fun ongoingLine(s: GoalSummary, today: LocalDate): String {
     }
 }
 
-private fun goals(state: AppState) = Goals(state.index, System.currentTimeMillis(), ZoneId.systemDefault())
+/** Measured from the end of the app's today, not the wall clock, so a screen agrees with its date. */
+private fun goals(state: AppState): Goals {
+    val zone = ZoneId.systemDefault()
+    return Goals(state.index, state.today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1, zone)
+}
 
 /** A thin, quiet ring. No percentages shouted; the numbers are there for TalkBack and on the detail page. */
 @Composable
