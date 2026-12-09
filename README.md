@@ -3,7 +3,8 @@
 A private, personal-first task manager and goal tracker for Android. No accounts, no servers,
 no ads, no tracking. Your tasks stay on your phone.
 
-Website: https://telos.toolcrate.cc (source in `docs/`).
+Website: https://telos.toolcrate.cc (source in `docs/`). How to use it: the
+[guide](https://telos.toolcrate.cc/guide/) (`docs/guide.md`). How it's built: `DEVELOPING.md`.
 
 - Today, Ahead, Goals and Notebook: projects with sections, boards, labels and subtasks, and an Inbox
 - Focus instead of priorities: mark what's Important (goal work counts by itself), pick a few each

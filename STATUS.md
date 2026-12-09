@@ -12,7 +12,7 @@ file says where things stand. Update it when you finish a piece of work.
   "Visual Style" session). Merge that branch before any UI, widget, store-graphic or website
   work; it has been merged up to `beae6eb`, and `docs/family-look.md` matches it exactly.
 - App id `cc.toolcrate.telos`, version 0.1.0, min SDK 26, target 36, Room schema **v2**.
-- `./gradlew assembleDebug test` passes: 268 `:domain` tests, 67 `:app` (Robolectric) tests.
+- `./gradlew assembleDebug test` passes: the `:domain` (JUnit 5) and `:app` (Robolectric) suites.
   `python3 tools/verify_quotes.py` passes (it checks Quotes.kt and the website's quotations).
   `./gradlew bundleRelease` built with R8 earlier; release signing reads `keystore.properties` or
   CI secrets (`docs/play-store/RELEASE.md`).
@@ -60,6 +60,13 @@ file says where things stand. Update it when you finish a piece of work.
   the notifier and quick add use the injected `TimeSource`.
 - **Lock after** offers Immediately, 1 minute and 5 minutes, as the family list does; a stored
   30 minutes reads as 5.
+- **Quick add** understands `start mon` and `waiting on Alex until fri`.
+- **Morning plan**: an optional notification at a chosen time (Settings, Reminders), only on days
+  Focus is still empty; `PlanNudge` in `:domain` decides.
+- **Boards**: drag cards within and between columns (with Move up/down/Move to actions).
+- **Documentation**: the user guide `docs/guide.md` (telos.toolcrate.cc/guide/, linked from the
+  home page and README) and `DEVELOPING.md` for working on the code. Both are kept up with every
+  change (rule in `CLAUDE.md`).
 
 ## Open items, in rough order
 
@@ -79,9 +86,12 @@ file says where things stand. Update it when you finish a piece of work.
    - create the app in Play Console
    - fill in the store listing, data safety and content rating
    - upload the bundle to Internal testing
-5. **Google Drive backup** needs an OAuth client in Google Cloud: Android type, package name,
+5. **A "Guide" link in the site footer** needs `_layouts/default.html`, which is shared by all five
+   repos; for now the home page and its FAQ link the guide.
+6. **Google Drive backup** needs an OAuth client in Google Cloud: Android type, package name,
    and the SHA-1 of the app-signing and upload keys, with the `drive.appdata` scope. Until then,
    backup to a file works and Drive backup shows an error.
+
 ## Known limits and ideas (not bugs)
 
 - **The database** isn't encrypted at rest beyond Android's own storage encryption. The "What

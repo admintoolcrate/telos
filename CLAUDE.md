@@ -6,6 +6,10 @@ is the user's own passphrase-encrypted backup, and only after they switch it on.
 
 **Where things stand and what's next: `STATUS.md`.** Update it when you finish a piece of work.
 
+**Documentation is kept up as you go.** A change a person would notice updates the user guide
+(`docs/guide.md`, published at /guide/) in the same commit; a change to the architecture, modules,
+commands or tests updates `DEVELOPING.md`.
+
 ## Design language (ToolCrate family)
 - One design language covers this app **and its website**: `docs/family-look.md`, the same file in
   Stagira, Lyceum, Telos, Kairos and Galene. Read it before any UI, widget, store graphic or website
