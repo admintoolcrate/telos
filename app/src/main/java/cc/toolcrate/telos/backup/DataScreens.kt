@@ -106,7 +106,7 @@ fun DataScreen(state: AppState, nav: Nav) {
         afterAuth = then
         result.pendingIntent?.let { consent.launch(IntentSenderRequest.Builder(it.intentSender).build()) }
     }
-    val today = LocalDate.now()
+    val today = state.today
 
     ui.plan?.let { plan -> return ImportPreview(plan, state, vm, nav) }
 

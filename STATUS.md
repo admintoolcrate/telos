@@ -6,13 +6,13 @@ file says where things stand. Update it when you finish a piece of work.
 ## Where the code is
 
 - Repo `admintoolcrate/telos`. Everything up to the Focus redesign is on `main` (PR #6). This
-  session's work is on **`claude/ecstatic-pasteur-f6wzwa`**, three commits ahead of `main`
-  (quotations, Settings order, store screenshots); it needs a pull request.
+  session's work is on **`claude/ecstatic-pasteur-f6wzwa`**, ahead of `main`
+  (quotations, Settings order, store screenshots, clock and lock fixes); it needs a pull request.
 - Shared design work happens in other sessions on **`claude/intelligent-bohr-hgyu1x`** (the
   "Visual Style" session). Merge that branch before any UI, widget, store-graphic or website
   work; it has been merged up to `beae6eb`, and `docs/family-look.md` matches it exactly.
 - App id `cc.toolcrate.telos`, version 0.1.0, min SDK 26, target 36, Room schema **v2**.
-- `./gradlew assembleDebug test` passes: 268 `:domain` tests, 66 `:app` (Robolectric) tests.
+- `./gradlew assembleDebug test` passes: 268 `:domain` tests, 67 `:app` (Robolectric) tests.
   `python3 tools/verify_quotes.py` passes (it checks Quotes.kt and the website's quotations).
   `./gradlew bundleRelease` built with R8 earlier; release signing reads `keystore.properties` or
   CI secrets (`docs/play-store/RELEASE.md`).
@@ -56,6 +56,10 @@ file says where things stand. Update it when you finish a piece of work.
 - **Priority colours** `p1`–`p3` removed from `Theme.kt`.
 - **Store screenshots** redrawn in the Focus design by `ui/StoreScreenshots` (writes to
   `app/build/store-screenshots/`; copy to `docs/play-store/screenshots/`), alt text updated.
+- **No wall-clock reads in `:app`**: screens use `AppViewModel.now()`/`zone()` or `state.today`,
+  the notifier and quick add use the injected `TimeSource`.
+- **Lock after** offers Immediately, 1 minute and 5 minutes, as the family list does; a stored
+  30 minutes reads as 5.
 
 ## Open items, in rough order
 
@@ -78,10 +82,6 @@ file says where things stand. Update it when you finish a piece of work.
 5. **Google Drive backup** needs an OAuth client in Google Cloud: Android type, package name,
    and the SHA-1 of the app-signing and upload keys, with the `drive.appdata` scope. Until then,
    backup to a file works and Drive backup shows an error.
-6. Smaller: Privacy's "Lock after" offers 30 minutes, which the family list doesn't have;
-   `WeeklyReviewScreen` still reads `System.currentTimeMillis()` (the Goals screen now uses the
-   app's today).
-
 ## Known limits and ideas (not bugs)
 
 - **Board view:** cards move between sections with a menu (and TalkBack actions), not by

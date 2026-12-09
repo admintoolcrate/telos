@@ -37,6 +37,10 @@ class AppViewModel @Inject constructor(
     private val time: TimeSource,
 ) : ViewModel() {
 
+    /** The injected clock, for screens that measure "how long ago". Never the wall clock directly. */
+    fun now(): Long = time.now()
+    fun zone(): java.time.ZoneId = time.zone()
+
     /** Today's date, re-checked every 30 seconds so the views roll over at midnight. */
     private val today = flow {
         while (true) {

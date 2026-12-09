@@ -194,7 +194,7 @@ fun TelosRoot(
                 QuickAddPanel(
                     vm = qvm,
                     projects = state?.let { st -> listOfNotNull(st.index.projects[Project.INBOX_ID]) + st.index.projectTree().map { it.first } }.orEmpty(),
-                    today = state?.today ?: java.time.LocalDate.now(),
+                    today = state?.today ?: qvm.today(),
                     onSaved = { t ->
                         quickAdd = null
                         val where = state?.index?.projects?.get(t.projectId)?.name ?: "Inbox"

@@ -22,8 +22,8 @@ object Format {
     }
 
     /** Full date for headings and TalkBack: "Thursday 19 November". */
-    fun longDay(date: LocalDate, locale: Locale = Locale.getDefault()): String =
-        date.format(DateTimeFormatter.ofPattern(if (date.year == LocalDate.now().year) "EEEE d MMMM" else "EEEE d MMMM yyyy", locale))
+    fun longDay(date: LocalDate, today: LocalDate, locale: Locale = Locale.getDefault()): String =
+        date.format(DateTimeFormatter.ofPattern(if (date.year == today.year) "EEEE d MMMM" else "EEEE d MMMM yyyy", locale))
 
     fun time(minuteOfDay: Int, locale: Locale = Locale.getDefault()): String =
         WallTime.timeOf(minuteOfDay).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))

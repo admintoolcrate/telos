@@ -111,7 +111,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         reduceMotion = this[K.reduceMotion] ?: false,
         hideOnLockScreen = this[K.hideOnLockScreen] ?: true,
         appLock = this[K.appLock] ?: false,
-        lockTimeoutSeconds = this[K.lockTimeout] ?: 60,
+        // 30 minutes was once a choice; the family list stops at 5, so it reads as 5.
+        lockTimeoutSeconds = (this[K.lockTimeout] ?: 60).coerceAtMost(300),
         secureScreen = this[K.secureScreen] ?: false,
         privateInApp = this[K.privateInApp] ?: false,
         backupEnabled = this[K.backupEnabled] ?: false,

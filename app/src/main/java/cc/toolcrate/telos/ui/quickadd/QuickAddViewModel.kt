@@ -79,6 +79,8 @@ class QuickAddViewModel @Inject constructor(
     private val prefs: Prefs,
     private val time: TimeSource,
 ) : ViewModel() {
+    fun today(): LocalDate = LocalDate.now(time.clock())
+
     private val _state = MutableStateFlow(QuickAddState())
     val state: StateFlow<QuickAddState> = _state.asStateFlow()
 

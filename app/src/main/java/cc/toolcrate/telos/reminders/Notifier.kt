@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import cc.toolcrate.telos.MainActivity
 import cc.toolcrate.telos.R
 import cc.toolcrate.telos.data.Prefs
+import cc.toolcrate.telos.data.TimeSource
 import cc.toolcrate.telos.domain.model.Task
 import cc.toolcrate.telos.ui.Format
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -26,6 +27,7 @@ import javax.inject.Singleton
 class Notifier @Inject constructor(
     @ApplicationContext private val context: Context,
     private val prefs: Prefs,
+    private val time: TimeSource,
 ) {
     fun createChannels() {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -46,7 +48,7 @@ class Notifier @Inject constructor(
         val settings = prefs.current()
         // A private task shows its cover title everywhere outside the app.
         val title = task.coverTitle?.takeIf { it.isNotBlank() } ?: task.title
-        val text = Format.due(task.dueDate, task.dueMinute, LocalDate.now()) ?: "Reminder"
+        val text = Format.due(task.dueDate, task.dueMinute, time.today()) ?: "Reminder"
         val id = notificationId(task.id)
 
         val open = PendingIntent.getActivity(

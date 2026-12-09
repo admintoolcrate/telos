@@ -91,7 +91,7 @@ class QuickAddActivity : FragmentActivity() {
                             // While the app is locked, capture still works but doesn't list your projects.
                             projects = listOfNotNull(index.projects[Project.INBOX_ID]) +
                                 if (settings?.appLock == true && lock.locked.collectAsState().value) emptyList() else index.projectTree().map { it.first },
-                            today = LocalDate.now(),
+                            today = vm.today(),
                             onSaved = { t ->
                                 val where = index.projects[t.projectId]?.name ?: "Inbox"
                                 Toast.makeText(this@QuickAddActivity, "Added to $where", Toast.LENGTH_SHORT).show()

@@ -147,7 +147,7 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
         ) { on -> set { copy(appLock = on) } }
         TextButton(onClick = { pinDialog = true }, modifier = Modifier.padding(start = 8.dp)) { Text(if (lock.hasPin()) "Change Telos PIN" else "Set a Telos PIN") }
         if (lock.hasPin()) TextButton(onClick = { lock.clearPin() }, modifier = Modifier.padding(start = 8.dp)) { Text("Remove PIN") }
-        if (s.appLock) ChoiceRow("Lock after", s.lockTimeoutSeconds, listOf(0 to "Immediately", 60 to "1 minute", 300 to "5 minutes", 1800 to "30 minutes")) { set { copy(lockTimeoutSeconds = it) } }
+        if (s.appLock) ChoiceRow("Lock after", s.lockTimeoutSeconds, listOf(0 to "Immediately", 60 to "1 minute", 300 to "5 minutes")) { set { copy(lockTimeoutSeconds = it) } }
         ToggleRow("Hide from recent apps and screenshots", null, s.secureScreen) { set { copy(secureScreen = it) } }
         ToggleRow("Cover titles in the app too", "Tasks and goals with a cover title show it everywhere, not just in widgets and notifications.", s.privateInApp) { set { copy(privateInApp = it) } }
         LinkRow("What leaves this device") { nav.go("privacy") }

@@ -48,7 +48,7 @@ class ReminderSchedulerTest {
         db = inMemoryDb()
         repo = testRepository(db, time)
         repo.ensureInbox()
-        scheduler = ReminderScheduler(app, db, time, Notifier(app, Prefs(app)))
+        scheduler = ReminderScheduler(app, db, time, Notifier(app, Prefs(app), time))
         // Only this test's alarms.
         alarms.scheduledAlarms.toList().forEach { alarms.scheduledAlarms.remove(it) }
     }

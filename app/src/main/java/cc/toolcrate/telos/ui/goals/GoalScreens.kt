@@ -246,7 +246,7 @@ fun GoalDetailScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, se
             Column(Modifier.padding(horizontal = 20.dp)) {
                 Text(vm.goalTitle(goal, state), style = MaterialTheme.typography.headlineMedium)
                 Why(goal.why)
-                goal.targetDate?.let { Text("By " + Format.longDay(LocalDate.ofEpochDay(it)), style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(top = 4.dp)) }
+                goal.targetDate?.let { Text("By " + Format.longDay(LocalDate.ofEpochDay(it), state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(top = 4.dp)) }
                 if (s.ongoing) {
                     Text(ongoingLine(s, state.today), color = paper.muted, modifier = Modifier.padding(top = 16.dp))
                 } else {
@@ -349,7 +349,7 @@ fun GoalEditScreen(id: String?, state: AppState, vm: AppViewModel, nav: Nav) {
             OutlinedTextField(why, { why = it }, label = { Text("Why it matters") }, placeholder = { Text("To prove to myself I can keep a long promise") },
                 minLines = 3, modifier = Modifier.fillMaxWidth())
             if (kind == GoalKind.FINISH) Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(target?.let { "Target: " + Format.longDay(LocalDate.ofEpochDay(it)) } ?: "No target date", modifier = Modifier.weight(1f))
+                Text(target?.let { "Target: " + Format.longDay(LocalDate.ofEpochDay(it), state.today) } ?: "No target date", modifier = Modifier.weight(1f))
                 TextButton(onClick = { pick = true }) { Text("Set") }
                 if (target != null) TextButton(onClick = { target = null }) { Text("Clear") }
             }
