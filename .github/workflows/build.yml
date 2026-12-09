@@ -34,6 +34,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v5
+      - name: Verify quotations against the Perseus texts
+        run: python3 tools/verify_quotes.py
       - name: Unit tests and debug APK
         run: ./gradlew test assembleDebug
       - uses: actions/upload-artifact@v5

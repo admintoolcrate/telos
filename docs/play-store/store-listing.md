@@ -11,14 +11,16 @@
 > the goals they serve: one next step for each, and a calm review each quarter.
 >
 > **Tasks**
-> Inbox, Today, Upcoming and Projects, with sections, boards, labels, priorities and subtasks.
-> Type it the way you'd say it: "Call dentist tomorrow 3pm #Health p2", understood on your phone.
+> Today, Ahead, Goals and Notebook, with projects, sections, boards, labels and subtasks.
+> No priority levels: mark what's important, and each morning Plan picks a few tasks to focus on.
+> Type it the way you'd say it: "Call dentist tomorrow 3pm #Health !", understood on your phone.
+> Waiting with a check-back date, Later for maybes, start dates and time estimates.
 > Recurring tasks ("every weekday", "3 days after completion") and reminders that come back after
-> a restart. Saved filters, search and bulk edits.
+> a restart. Saved views, search and bulk edits.
 >
 > **Goals**
-> The reason behind your projects. Each goal keeps one next step in view, and a short quarterly
-> review asks what moved and what didn't.
+> The reason behind your projects: one to finish, or one to keep up. Each goal keeps one next
+> step in view; a five-minute weekly review and a short quarterly one ask what moved.
 >
 > **Quick to reach**
 > Home-screen widgets, a Quick Settings tile, app shortcuts, and "Add to Telos" from any app's

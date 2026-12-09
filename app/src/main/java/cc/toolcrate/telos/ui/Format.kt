@@ -34,10 +34,17 @@ object Format {
         return if (minute != null) "$d ${time(minute)}" else d
     }
 
-    fun priorityName(p: Int) = when (p) {
-        1 -> "Priority 1"
-        2 -> "Priority 2"
-        3 -> "Priority 3"
-        else -> "No priority"
+    /** "20m", "1h", "1h 30m". */
+    fun estimate(minutes: Int): String = when {
+        minutes < 60 -> "${minutes}m"
+        minutes % 60 == 0 -> "${minutes / 60}h"
+        else -> "${minutes / 60}h ${minutes % 60}m"
+    }
+
+    /** Spoken form of [estimate]. */
+    fun estimateSpoken(minutes: Int): String = when {
+        minutes < 60 -> "$minutes minutes"
+        minutes % 60 == 0 -> if (minutes == 60) "1 hour" else "${minutes / 60} hours"
+        else -> "${minutes / 60} hours ${minutes % 60} minutes"
     }
 }

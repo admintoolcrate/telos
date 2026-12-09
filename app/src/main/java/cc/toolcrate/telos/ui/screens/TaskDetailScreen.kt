@@ -87,6 +87,8 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
     var showTime by remember { mutableStateOf(false) }
     var showProject by remember { mutableStateOf(false) }
     var showGoal by remember { mutableStateOf(false) }
+    var showStart by remember { mutableStateOf(false) }
+    var showCheckBack by remember { mutableStateOf(false) }
     var repeatText by remember(taskId) { mutableStateOf("") }
     var newSubtask by remember { mutableStateOf("") }
     val current by rememberUpdatedState(task)
@@ -160,16 +162,64 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
                 AssistChip(onClick = { showGoal = true }, label = { Text(task.goalId?.let { idx.goals[it]?.title }?.let { "Goal: $it" } ?: "Link a goal") })
             }
 
-            GroupHeader("Priority")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (1..4).forEach { p ->
+            val day = state.today.toEpochDay()
+            FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = task.important, onClick = { save { it.copy(important = !it.important) } }, label = { Text("Important") })
+                FilterChip(selected = task.focusOn == day, onClick = { save { it.copy(focusOn = if (it.focusOn == day) null else day) } }, label = { Text("Focus today") })
+                FilterChip(selected = task.later, onClick = { save { it.copy(later = !it.later, focusOn = if (!it.later) null else it.focusOn) } }, label = { Text("Later") })
+            }
+            if (!task.important && idx.isImportant(task)) {
+                Text("Counts as important: it serves a goal.", style = MaterialTheme.typography.bodySmall, color = paper.muted)
+            }
+
+            GroupHeader("Time")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(15, 30, 60, 120).forEach { m ->
                     FilterChip(
-                        selected = task.priority == p,
-                        onClick = { save { it.copy(priority = p) } },
-                        label = { Text(if (p == 4) "None" else "P$p") },
-                        modifier = Modifier.semantics { contentDescription = Format.priorityName(p) },
+                        selected = task.estimateMinutes == m,
+                        onClick = { save { it.copy(estimateMinutes = if (it.estimateMinutes == m) null else m) } },
+                        label = { Text(Format.estimate(m)) },
+                        modifier = Modifier.semantics { contentDescription = "About " + Format.estimateSpoken(m) },
                     )
                 }
+                task.estimateMinutes?.takeIf { it !in listOf(15, 30, 60, 120) }?.let { m ->
+                    FilterChip(selected = true, onClick = { save { it.copy(estimateMinutes = null) } }, label = { Text(Format.estimate(m)) })
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    task.startDate?.let { "Starts " + Format.day(LocalDate.ofEpochDay(it), state.today) } ?: "Starts any time",
+                    modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+                )
+                TextButton(onClick = { showStart = true }) { Text("Set") }
+                if (task.startDate != null) TextButton(onClick = { save { it.copy(startDate = null) } }) { Text("Clear") }
+            }
+
+            GroupHeader("Waiting")
+            var waitingOn by remember(taskId, task.waitingOn) { mutableStateOf(task.waitingOn.orEmpty()) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    waitingOn, { waitingOn = it }, placeholder = { Text("On whom, or what?") }, singleLine = true,
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = {
+                        val until = task.waitingUntil ?: state.today.plusDays(3).toEpochDay()
+                        scope.launch { vm.repo.setWaiting(task.id, waitingOn, until) }
+                    }),
+                )
+                if (task.waitingOn != null) TextButton(onClick = { scope.launch { vm.repo.setWaiting(task.id, null, null) } }) { Text("Clear") }
+            }
+            if (task.waitingOn != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Check back " + (task.waitingUntil?.let { Format.day(LocalDate.ofEpochDay(it), state.today) } ?: "when you choose"),
+                        modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+                    )
+                    TextButton(onClick = { showCheckBack = true }) { Text("Change") }
+                }
+            } else {
+                Text("Leaves your lists, and comes back to Today on the check-back date (in 3 days unless you change it).",
+                    style = MaterialTheme.typography.bodySmall, color = paper.muted)
             }
 
             GroupHeader("Repeat")
@@ -193,7 +243,17 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
                     repeatText = ""
                 }) { Text("Set") }
             }
-            if (rule != null) TextButton(onClick = { save { it.copy(recurrence = null) } }) { Text("Stop repeating") }
+            if (rule != null) {
+                val history = idx.repeatHistory(task.id)
+                if (history.count > 0) {
+                    Text(
+                        "Done ${history.count} " + (if (history.count == 1) "time" else "times") +
+                            (history.last?.let { " · last " + Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(it), java.time.ZoneId.systemDefault()), state.today) } ?: ""),
+                        style = MaterialTheme.typography.bodySmall, color = paper.muted,
+                    )
+                }
+                TextButton(onClick = { save { it.copy(recurrence = null) } }) { Text("Stop repeating") }
+            }
 
             GroupHeader("Labels")
             val mine = idx.labelsByTask[task.id].orEmpty().map { it.id }.toSet()
@@ -276,6 +336,22 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
             },
             onDismiss = { showTime = false },
         )
+    }
+    if (showStart || showCheckBack) {
+        val initial = (if (showStart) task.startDate else task.waitingUntil)?.let(LocalDate::ofEpochDay) ?: state.today.plusDays(1)
+        val picker = rememberDatePickerState(initialSelectedDateMillis = initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+        DatePickerDialog(
+            onDismissRequest = { showStart = false; showCheckBack = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    picker.selectedDateMillis?.let { ms ->
+                        val d = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()
+                        if (showStart) save { it.copy(startDate = d) } else save { it.copy(waitingUntil = d) }
+                    }
+                    showStart = false; showCheckBack = false
+                }) { Text("Set") }
+            },
+        ) { DatePicker(picker) }
     }
     if (showGoal) {
         GoalPickerDialog(state, task.goalId, onDismiss = { showGoal = false }) { g -> save { it.copy(goalId = g) }; showGoal = false }

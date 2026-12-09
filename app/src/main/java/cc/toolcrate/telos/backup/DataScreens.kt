@@ -189,7 +189,7 @@ private fun ImportPreview(plan: ImportPlan, state: AppState, vm: DataViewModel, 
         plan.warnings.forEach { Para("Note: $it") }
         if (plan.source == "Todoist") {
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Priorities the other way round?", modifier = Modifier.weight(1f))
+                Text("Wrong tasks marked Important? Todoist files can number priorities either way round.", modifier = Modifier.weight(1f))
                 TextButton(onClick = { vm.setPlan(plan.flipPriorities()) }) { Text("Flip") }
             }
         }
@@ -208,7 +208,7 @@ private fun ImportPreview(plan: ImportPlan, state: AppState, vm: DataViewModel, 
                 Text((if (t.done) "✓ " else "○ ") + t.title, style = MaterialTheme.typography.bodyLarge)
                 val meta = listOfNotNull(
                     t.section, t.dueDate?.let { Format.day(it, state.today) + (t.dueTime?.let { tm -> " " + Format.time(tm.hour * 60 + tm.minute) } ?: "") },
-                    t.recurrence?.describe(), if (t.priority < 4) "P${t.priority}" else null,
+                    t.recurrence?.describe(), if (t.important) "Important" else null,
                 ) + t.labels.map { "@$it" }
                 if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = paper.muted)
             }

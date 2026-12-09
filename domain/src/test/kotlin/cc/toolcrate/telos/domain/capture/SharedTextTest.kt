@@ -56,8 +56,8 @@ class SharedTextTest {
             tasks = listOf(t("a", today, minute = 9 * 60), t("b", today.minusDays(1), cover = "Errand")),
         ))
         val rows = WidgetRows.today(idx, today)
-        assertEquals(listOf("Errand", "Real a"), rows.map { it.title })
-        assertEquals(listOf(true, false), rows.map { it.earlier })
-        assertEquals("09:00", rows[1].meta)
+        assertEquals(listOf("Real a", "Errand"), rows.map { it.title })
+        assertEquals(listOf(false, true), rows.map { it.earlier })
+        assertEquals("09:00", rows[0].meta)
     }
 }

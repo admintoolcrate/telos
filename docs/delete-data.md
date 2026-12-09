@@ -26,10 +26,10 @@ systems for a short time, as described in Google's privacy policy.
 
 ## What gets deleted
 
-- Your tasks, projects, sections, labels, priorities, due dates, notes and subtasks
+- Your tasks, projects, sections, labels, due dates, notes, subtasks, time estimates and Important, Focus, Waiting and Later marks
 - Reminders, recurring rules and the record of completed tasks
 - Your goals, their next steps and your quarterly reviews
-- Saved filters, your settings, and your app-lock PIN (stored only as a one-way hash; never in the backup)
+- Saved views, your settings, and your app-lock PIN (stored only as a one-way hash; never in the backup)
 
 Nothing is kept anywhere else: Telos has no analytics, no crash reports and no other copies.
 Exported files you saved yourself are yours to delete.

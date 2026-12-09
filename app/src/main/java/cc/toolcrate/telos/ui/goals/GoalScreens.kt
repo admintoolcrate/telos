@@ -1,5 +1,9 @@
 package cc.toolcrate.telos.ui.goals
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +31,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,11 +57,12 @@ import cc.toolcrate.telos.domain.goals.GoalSummary
 import cc.toolcrate.telos.domain.goals.Goals
 import cc.toolcrate.telos.domain.goals.Quarter
 import cc.toolcrate.telos.domain.model.Goal
+import cc.toolcrate.telos.domain.model.GoalKind
 import cc.toolcrate.telos.domain.model.GoalStatus
 import cc.toolcrate.telos.ui.AppState
 import cc.toolcrate.telos.ui.AppViewModel
 import cc.toolcrate.telos.ui.Format
-import cc.toolcrate.telos.ui.components.CompleteCircle
+import cc.toolcrate.telos.ui.components.TaskMark
 import cc.toolcrate.telos.ui.components.EmptyNote
 import cc.toolcrate.telos.ui.components.GroupHeader
 import cc.toolcrate.telos.ui.components.PageTitle
@@ -75,6 +83,26 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 
+/** A quotation, set quietly: italic Garamond with its source underneath. */
+@Composable
+fun QuoteBlock(q: cc.toolcrate.telos.domain.quotes.Quote, modifier: Modifier = Modifier) {
+    val paper = LocalPaper.current
+    Column(modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics(mergeDescendants = true) {}) {
+        Text("“${q.display}”", fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium, color = paper.ink)
+        Text(q.citation, style = MaterialTheme.typography.labelSmall, color = paper.muted, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+/** "4 things done this month · last on Tuesday", or a quiet prompt when nothing yet. */
+private fun ongoingLine(s: GoalSummary, today: LocalDate): String {
+    val last = s.lastDone?.let { Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()), today) }
+    return when {
+        s.recentDone > 0 -> "${s.recentDone} done in the last 30 days" + (last?.let { " · last $it" } ?: "")
+        last != null -> "Last done $last"
+        else -> "Nothing done for it yet"
+    }
+}
+
 private fun goals(state: AppState) = Goals(state.index, System.currentTimeMillis(), ZoneId.systemDefault())
 
 /** A thin, quiet ring. No percentages shouted; the numbers are there for TalkBack and on the detail page. */
@@ -94,10 +122,17 @@ fun ProgressRing(done: Int, total: Int, size: Dp = 36.dp) {
 @Composable
 private fun Why(text: String, maxLines: Int = Int.MAX_VALUE) {
     if (text.isBlank()) return
-    Text(
-        text, fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium,
-        color = LocalPaper.current.muted, maxLines = maxLines,
-    )
+    // A goal's reason is a passage: Telos's accent line runs down its left side.
+    androidx.compose.foundation.layout.Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+        androidx.compose.foundation.layout.Box(
+            Modifier.width(2.dp).fillMaxHeight().background(LocalPaper.current.accent),
+        )
+        androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp))
+        Text(
+            text, fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium,
+            color = LocalPaper.current.muted, maxLines = maxLines,
+        )
+    }
 }
 
 @Composable
@@ -115,9 +150,10 @@ private fun GoalCard(s: GoalSummary, state: AppState, vm: AppViewModel, nav: Nav
                 Text(title, style = MaterialTheme.typography.titleLarge, color = paper.ink)
                 Why(s.goal.why, maxLines = 2)
                 s.nextStep?.let { Text("Next: " + vm.titleFor(it.task, state), style = MaterialTheme.typography.bodyMedium, color = paper.ink, modifier = Modifier.padding(top = 8.dp)) }
-                s.goal.targetDate?.let { Text("By " + Format.day(LocalDate.ofEpochDay(it), state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted) }
+                s.goal.targetDate?.takeIf { !s.ongoing }?.let { Text("By " + Format.day(LocalDate.ofEpochDay(it), state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted) }
+                if (s.ongoing) Text(ongoingLine(s, state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted)
             }
-            ProgressRing(s.done, s.total)
+            if (!s.ongoing) ProgressRing(s.done, s.total)
         }
     }
 }
@@ -135,6 +171,7 @@ fun GoalsScreen(state: AppState, vm: AppViewModel, nav: Nav) {
                 TextButton(onClick = { nav.go("goaledit/new") }, modifier = Modifier.padding(end = 8.dp)) { Text("New goal") }
             }
         }
+        if (state.settings.quotes) item("quote") { QuoteBlock(cc.toolcrate.telos.domain.quotes.Quotes.goals) }
         item("links") {
             Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistChip(onClick = { nav.go("next") }, label = { Text("Next steps") })
@@ -178,7 +215,7 @@ fun NextStepsScreen(state: AppState, vm: AppViewModel, nav: Nav) {
                                 Modifier.size(44.dp).clickable(onClickLabel = "Complete") { vm.complete(step.id) }
                                     .semantics { contentDescription = "Complete ${vm.titleFor(step.task, state)}" },
                                 contentAlignment = Alignment.Center,
-                            ) { CompleteCircle(step.task.priority, false) }
+                            ) { TaskMark(important = true, done = false) }
                             Column(Modifier.weight(1f).clickable { nav.openTask(step.id) }) {
                                 Text(vm.titleFor(step.task, state), style = MaterialTheme.typography.bodyLarge)
                                 Format.due(step.task.dueDate, step.task.dueMinute, state.today)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = paper.muted) }
@@ -206,13 +243,18 @@ fun GoalDetailScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, se
                 Text(vm.goalTitle(goal, state), style = MaterialTheme.typography.headlineMedium)
                 Why(goal.why)
                 goal.targetDate?.let { Text("By " + Format.longDay(LocalDate.ofEpochDay(it)), style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(top = 4.dp)) }
-                Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ProgressRing(s.done, s.total, 56.dp)
-                    Spacer(Modifier.size(16.dp))
-                    Text(if (s.total == 0) "No tasks yet" else "${s.done} of ${s.total} tasks done", color = paper.muted)
+                if (s.ongoing) {
+                    Text(ongoingLine(s, state.today), color = paper.muted, modifier = Modifier.padding(top = 16.dp))
+                } else {
+                    Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ProgressRing(s.done, s.total, 56.dp)
+                        Spacer(Modifier.size(16.dp))
+                        Text(if (s.total == 0) "No tasks yet" else "${s.done} of ${s.total} tasks done", color = paper.muted)
+                    }
                 }
                 Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GoalStatus.entries.forEach { st ->
+                    // Ongoing goals are kept up, not finished, so they have no "Achieved".
+                    GoalStatus.entries.filter { !(s.ongoing && it == GoalStatus.ACHIEVED) }.forEach { st ->
                         FilterChip(selected = goal.status == st, onClick = { scope.launch { vm.goals.setStatus(goal.id, st) } },
                             label = { Text(st.name.lowercase().replaceFirstChar { it.uppercase() }) })
                     }
@@ -285,15 +327,24 @@ fun GoalEditScreen(id: String?, state: AppState, vm: AppViewModel, nav: Nav) {
     var why by remember { mutableStateOf(existing?.why.orEmpty()) }
     var target by remember { mutableStateOf(existing?.targetDate) }
     var cover by remember { mutableStateOf(existing?.coverTitle.orEmpty()) }
+    var kind by remember { mutableStateOf(existing?.kind ?: GoalKind.FINISH) }
     var pick by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         BackTitle(if (existing == null) "New goal" else "Edit goal", nav)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(title, { title = it }, label = { Text("Goal") }, placeholder = { Text("Run a marathon") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(title, { title = it }, label = { Text("Goal") }, placeholder = { Text(if (kind == GoalKind.FINISH) "Run a marathon" else "Stay fit") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SegmentedButton(selected = kind == GoalKind.FINISH, onClick = { kind = GoalKind.FINISH }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Finish") }
+                SegmentedButton(selected = kind == GoalKind.ONGOING, onClick = { kind = GoalKind.ONGOING }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("Ongoing") }
+            }
+            Text(
+                if (kind == GoalKind.FINISH) "Has an end: progress, and a day it's done." else "Kept up over time: no finish line, just what you've done lately.",
+                style = MaterialTheme.typography.bodySmall, color = LocalPaper.current.muted,
+            )
             OutlinedTextField(why, { why = it }, label = { Text("Why it matters") }, placeholder = { Text("To prove to myself I can keep a long promise") },
                 minLines = 3, modifier = Modifier.fillMaxWidth())
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            if (kind == GoalKind.FINISH) Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(target?.let { "Target: " + Format.longDay(LocalDate.ofEpochDay(it)) } ?: "No target date", modifier = Modifier.weight(1f))
                 TextButton(onClick = { pick = true }) { Text("Set") }
                 if (target != null) TextButton(onClick = { target = null }) { Text("Clear") }
@@ -303,11 +354,17 @@ fun GoalEditScreen(id: String?, state: AppState, vm: AppViewModel, nav: Nav) {
             Button(enabled = title.isNotBlank(), onClick = {
                 scope.launch {
                     if (existing == null) {
-                        val g = vm.goals.add(title, why, target)
-                        if (cover.isNotBlank()) vm.goals.save(g.copy(coverTitle = cover.trim()))
+                        val g = vm.goals.add(title, why, target.takeIf { kind == GoalKind.FINISH })
+                        vm.goals.save(g.copy(kind = kind, coverTitle = cover.trim().ifBlank { null }))
                         nav.back(); nav.openGoal(g.id)
                     } else {
-                        vm.goals.save(existing.copy(title = title.trim(), why = why.trim(), targetDate = target, coverTitle = cover.trim().ifBlank { null }))
+                        vm.goals.save(existing.copy(
+                            title = title.trim(), why = why.trim(), kind = kind,
+                            targetDate = target.takeIf { kind == GoalKind.FINISH }, coverTitle = cover.trim().ifBlank { null },
+                            // An ongoing goal can't be "achieved"; if it was, it's simply active again.
+                            status = if (kind == GoalKind.ONGOING && existing.status == GoalStatus.ACHIEVED) GoalStatus.ACTIVE else existing.status,
+                            achievedAt = if (kind == GoalKind.ONGOING) null else existing.achievedAt,
+                        ))
                         nav.back()
                     }
                 }
@@ -332,6 +389,7 @@ fun ReviewScreen(state: AppState, vm: AppViewModel, nav: Nav) {
     ListBody {
         item("title") {
             BackTitle("${review.quarter.label} review", nav)
+            if (state.settings.quotes) QuoteBlock(cc.toolcrate.telos.domain.quotes.Quotes.review)
             Text(
                 "A look back, not a report card. Keep what still matters, rest what doesn't, and change anything that has drifted.",
                 color = paper.muted, modifier = Modifier.padding(horizontal = 20.dp),

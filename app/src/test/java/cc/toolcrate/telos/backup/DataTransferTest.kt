@@ -63,6 +63,7 @@ class DataTransferTest {
         assertEquals(listOf("Errands"), snap.sections.filter { it.projectId == project.id }.map { it.name })
         val stamps = snap.tasks.first { it.title == "Buy stamps" }
         assertEquals(1, stamps.priority)
+        assertTrue(stamps.important)
         assertNotNull(stamps.dueDate)
         assertEquals(stamps.id, snap.tasks.first { it.title == "Check prices" }.parentId)
         assertEquals(listOf("errands"), snap.labels.map { it.name })

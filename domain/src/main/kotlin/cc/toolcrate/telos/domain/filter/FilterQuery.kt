@@ -22,8 +22,8 @@ data class FilterError(val message: String, val position: Int)
  *     unary := '!' unary | '(' expr ')' | atom
  *
  * Atoms: `today`, `tomorrow`, `overdue`, `no date`, `no time`, `due: <date>`,
- * `due before: <date>`, `due after: <date>`, `next 7 days` (or `7 days`), `p1`–`p4`,
- * `no priority`, `@label` (`@home*` matches a prefix), `no labels`, `#project`, `##project`
+ * `due before: <date>`, `due after: <date>`, `next 7 days` (or `7 days`), `important`, `focus`,
+ * `waiting`, `later`, `goal`, `no goal`, `no estimate`, `@label` (`@home*` matches a prefix), `no labels`, `#project`, `##project`
  * (with subprojects), `/section`, `^goal`, `recurring`, `subtask`, `search: text`,
  * `created before: <date>`, `created after: <date>`, `all`.
  * Dates are anything quick add understands: `+3d`, `next friday`, `jan 5`, `2027-01-05`.
@@ -68,9 +68,18 @@ object FilterQuery {
     fun parse(text: String, today: LocalDate = LocalDate.of(2000, 1, 1), weekStart: DayOfWeek = DayOfWeek.MONDAY): Result<Expr> =
         runCatching { Parser(text, today, weekStart).parseAll() }
 
-    /** The open tasks [query] selects, in due order. */
-    fun run(expr: Expr, ctx: EvalContext): List<Task> =
-        ctx.index.openTasks.filter { expr.matches(it, ctx) }.sortedWith(Index.dueOrder)
+    /** The open tasks [query] selects, in due order. Later is left out unless the query asks for it. */
+    fun run(expr: Expr, ctx: EvalContext): List<Task> {
+        val wantsLater = mentions(expr, "later")
+        return ctx.index.openTasks.filter { (wantsLater || !it.later) && expr.matches(it, ctx) }.sortedWith(ctx.index.dueOrder)
+    }
+
+    private fun mentions(e: Expr, word: String): Boolean = when (e) {
+        is Expr.And -> mentions(e.a, word) || mentions(e.b, word)
+        is Expr.Or -> mentions(e.a, word) || mentions(e.b, word)
+        is Expr.Not -> mentions(e.e, word)
+        is Expr.Atom -> e.text.trim().equals(word, ignoreCase = true)
+    }
 
     class ParseException(val error: FilterError) : Exception(error.message)
 
@@ -79,7 +88,7 @@ object FilterQuery {
 
         fun parseAll(): Expr {
             skipWs()
-            if (pos >= src.length) fail("Type a query, for example: today & p1", 0)
+            if (pos >= src.length) fail("Type a query, for example: today & important", 0)
             val e = or()
             skipWs()
             if (pos < src.length) fail(if (src[pos] == ')') "Unmatched ')'" else "Unexpected '${src[pos]}'")
@@ -127,7 +136,6 @@ object FilterQuery {
         fun interpret(raw: String, at: Int): Expr.Atom {
             val t = raw.lowercase().replace(Regex("\\s+"), " ")
             fun atom(f: (Task, EvalContext) -> Boolean) = Expr.Atom(raw, f)
-            Regex("p([1-4])").matchEntire(t)?.let { m -> val p = m.groupValues[1].toInt(); return atom { task, _ -> task.priority == p } }
             Regex("(?:next )?(\\d{1,3}) days").matchEntire(t)?.let { m ->
                 val n = m.groupValues[1].toLong()
                 return atom { task, c -> task.dueDate != null && task.dueDate >= c.todayDay && task.dueDate < c.todayDay + n }
@@ -139,7 +147,12 @@ object FilterQuery {
                 "overdue", "od" -> return atom { task, c -> task.dueDate != null && task.dueDate < c.todayDay }
                 "no date" -> return atom { task, _ -> task.dueDate == null }
                 "no time" -> return atom { task, _ -> task.dueDate != null && task.dueMinute == null }
-                "no priority" -> return atom { task, _ -> task.priority == 4 }
+                "important" -> return atom { task, c -> c.index.isImportant(task) }
+                "focus" -> return atom { task, c -> task.focusOn == c.todayDay }
+                "waiting" -> return atom { task, _ -> task.waitingOn != null }
+                "later" -> return atom { task, _ -> task.later }
+                "goal" -> return atom { task, c -> c.index.goalOf(task) != null }
+                "no estimate" -> return atom { task, _ -> task.estimateMinutes == null }
                 "no labels", "no label" -> return atom { task, c -> c.index.labelsByTask[task.id].isNullOrEmpty() }
                 "recurring" -> return atom { task, _ -> task.recurrence != null }
                 "subtask", "subtasks" -> return atom { task, _ -> task.parentId != null }

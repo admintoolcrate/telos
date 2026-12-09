@@ -18,6 +18,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
@@ -86,7 +87,6 @@ fun QuickAddPanel(
     var showDate by remember { mutableStateOf(false) }
     var showTime by remember { mutableStateOf(false) }
     var showProjects by remember { mutableStateOf(false) }
-    var showPriority by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { focus.requestFocus() }
 
@@ -96,7 +96,7 @@ fun QuickAddPanel(
         OutlinedTextField(
             value = state.text,
             onValueChange = vm::setText,
-            placeholder = { Text("e.g. Call dentist tomorrow 3pm #Health p2") },
+            placeholder = { Text("e.g. Call dentist tomorrow 3pm #Health !") },
             modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "New task" },
             visualTransformation = Highlight(preview.parsed.spans, paper.accentSoft),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
@@ -111,7 +111,9 @@ fun QuickAddPanel(
             preview.parsed.recurrence?.let { add(it.describe()) }
             preview.projectName?.let { add("#$it" + if (preview.projectId == null) " (new)" else "") }
             preview.parsed.labels.forEach { add("@" + it.name) }
-            if (preview.priority < 4) add("P${preview.priority}")
+            if (preview.important) add("Important")
+            if (preview.focus) add("Focus")
+            preview.estimateMinutes?.let { add(Format.estimate(it)) }
         }.joinToString(" · ")
         Text(
             summary,
@@ -149,14 +151,14 @@ fun QuickAddPanel(
                     }
                 }
             }
-            Column {
-                AssistChip(onClick = { showPriority = true }, label = { Text(if (preview.priority < 4) "P${preview.priority}" else "Priority") })
-                DropdownMenu(expanded = showPriority, onDismissRequest = { showPriority = false }) {
-                    (1..4).forEach { p ->
-                        DropdownMenuItem(text = { Text(Format.priorityName(p)) }, onClick = { vm.pickPriority(p); showPriority = false })
-                    }
-                }
-            }
+            FilterChip(
+                selected = preview.important, onClick = { vm.setImportant(!preview.important) },
+                label = { Text("Important") },
+            )
+            FilterChip(
+                selected = preview.focus, onClick = { vm.setFocus(!preview.focus) },
+                label = { Text("Focus") },
+            )
         }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
             Button(onClick = { save() }, enabled = preview.parsed.title.isNotBlank()) { Text("Add task") }

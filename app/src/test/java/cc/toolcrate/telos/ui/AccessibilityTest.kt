@@ -50,7 +50,7 @@ class AccessibilityTest {
 
     private val today = LocalDate.now()
     private fun t(id: String, title: String, due: Long? = null, project: String = Project.INBOX_ID, parent: String? = null, goal: String? = null, p: Int = 4) =
-        Task(id = id, title = title, dueDate = due, projectId = project, parentId = parent, goalId = goal, priority = p, orderKey = id, createdAt = 0, updatedAt = 0, deviceId = "d")
+        Task(id = id, title = title, dueDate = due, projectId = project, parentId = parent, goalId = goal, important = p == 1, orderKey = id, createdAt = 0, updatedAt = 0, deviceId = "d")
 
     private val state = AppState(
         Index(Snapshot(
@@ -105,5 +105,8 @@ class AccessibilityTest {
     @Test fun task() { val vm = testAppViewModel(); check("Task") { TaskDetailScreen("c", state, vm, nav) } }
     @Test fun goals() { val vm = testAppViewModel(); check("Goals") { GoalsScreen(state, vm, nav) } }
     @Test fun goal() { val vm = testAppViewModel(); check("Goal") { GoalDetailScreen("g", state, vm, nav, sel) } }
+    @Test fun plan() { val vm = testAppViewModel(); check("Plan") { cc.toolcrate.telos.ui.screens.PlanScreen(state, vm, nav) } }
+    @Test fun weekly() { val vm = testAppViewModel(); check("Weekly") { cc.toolcrate.telos.ui.screens.WeeklyReviewScreen(state, vm, nav, sel) } }
+    @Test fun later() { val vm = testAppViewModel(); check("Later") { cc.toolcrate.telos.ui.screens.LaterScreen(state, vm, nav, sel) } }
     @Test fun settings() { val vm = testAppViewModel(); check("Settings") { SettingsScreen(state, vm, nav, vm.lock) } }
 }

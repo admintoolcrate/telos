@@ -38,6 +38,16 @@ data class Settings(
     val driveEnabled: Boolean = false,
     val lastBackupAt: Long? = null,
     val lastReviewQuarter: String? = null,
+    /** How many tasks Plan lets you pick for Focus. */
+    val focusSize: Int = 3,
+    /** Show the few quotations on Goals and the quarterly review. */
+    val quotes: Boolean = true,
+    /** Epoch day of the last weekly review. */
+    val lastWeeklyReview: Long? = null,
+    /** How see-through the widgets' background is, 0 to 100 percent, in steps of 10. */
+    val widgetTransparency: Int = 0,
+    /** Open on Telos's cover for a moment when started from the launcher. */
+    val coverAtStart: Boolean = true,
 )
 
 @Singleton
@@ -57,6 +67,11 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         val driveEnabled = booleanPreferencesKey("driveEnabled")
         val lastBackupAt = stringPreferencesKey("lastBackupAt")
         val lastReviewQuarter = stringPreferencesKey("lastReviewQuarter")
+        val focusSize = intPreferencesKey("focusSize")
+        val quotes = booleanPreferencesKey("quotes")
+        val lastWeeklyReview = stringPreferencesKey("lastWeeklyReview")
+        val widgetTransparency = intPreferencesKey("widgetTransparency")
+        val coverAtStart = booleanPreferencesKey("coverAtStart")
     }
 
     val settings: Flow<Settings> = context.store.data.map { it.toSettings() }
@@ -67,6 +82,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         context.store.edit { p ->
             val s = change(p.toSettings())
             p[K.theme] = s.theme.name
+            p[K.widgetTransparency] = s.widgetTransparency.coerceIn(0, 100)
+            p[K.coverAtStart] = s.coverAtStart
             p[K.weekStart] = s.weekStart.value
             p[K.startTab] = s.startTab
             p[K.defaultReminder] = s.defaultReminder ?: -1
@@ -80,6 +97,9 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
             p[K.driveEnabled] = s.driveEnabled
             if (s.lastBackupAt != null) p[K.lastBackupAt] = s.lastBackupAt.toString() else p.remove(K.lastBackupAt)
             if (s.lastReviewQuarter != null) p[K.lastReviewQuarter] = s.lastReviewQuarter else p.remove(K.lastReviewQuarter)
+            p[K.focusSize] = s.focusSize.coerceIn(1, 9)
+            p[K.quotes] = s.quotes
+            if (s.lastWeeklyReview != null) p[K.lastWeeklyReview] = s.lastWeeklyReview.toString() else p.remove(K.lastWeeklyReview)
         }
     }
 
@@ -98,5 +118,10 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         driveEnabled = this[K.driveEnabled] ?: false,
         lastBackupAt = this[K.lastBackupAt]?.toLongOrNull(),
         lastReviewQuarter = this[K.lastReviewQuarter],
+        focusSize = this[K.focusSize] ?: 3,
+        quotes = this[K.quotes] ?: true,
+        lastWeeklyReview = this[K.lastWeeklyReview]?.toLongOrNull(),
+        widgetTransparency = (this[K.widgetTransparency] ?: 0).coerceIn(0, 100),
+        coverAtStart = this[K.coverAtStart] ?: true,
     )
 }

@@ -1,5 +1,6 @@
 package cc.toolcrate.telos.domain.model
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -22,6 +23,9 @@ interface Syncable {
 enum class ViewMode { LIST, BOARD }
 
 enum class GoalStatus { ACTIVE, PAUSED, ACHIEVED }
+
+/** Finish: has an end and can be done. Ongoing: kept up, never "done". */
+enum class GoalKind { FINISH, ONGOING }
 
 enum class ReminderKind {
     /** At a fixed wall-clock date and time. */
@@ -83,7 +87,7 @@ data class Task(
     val sectionId: String? = null,
     val parentId: String? = null,
     val goalId: String? = null,
-    /** 1 is the highest; 4 means no priority. */
+    /** Legacy (schema v1): P1–P4 from imports. Not shown; see [important]. */
     val priority: Int = 4,
     /** Due date as epoch day. */
     val dueDate: Long? = null,
@@ -100,6 +104,20 @@ data class Task(
     /** Pinned as its goal's next step. */
     val pinnedNext: Boolean = false,
     val trashedAt: Long? = null,
+    /** Marked Important by hand (tasks serving a goal count as important anyway). */
+    @ColumnInfo(defaultValue = "0") val important: Boolean = false,
+    /** Epoch day this task is in Focus; only that day counts. */
+    val focusOn: Long? = null,
+    /** Epoch day before which the task stays out of the way. */
+    val startDate: Long? = null,
+    /** Who or what it's waiting on; non-null means Waiting. */
+    val waitingOn: String? = null,
+    /** Epoch day to check back on a waiting task. */
+    val waitingUntil: Long? = null,
+    /** Parked in Later: kept, but out of every list until moved back. */
+    @ColumnInfo(defaultValue = "0") val later: Boolean = false,
+    /** Rough time it takes, in minutes. */
+    val estimateMinutes: Int? = null,
     override val createdAt: Long,
     override val updatedAt: Long,
     override val deviceId: String,
@@ -191,6 +209,7 @@ data class Goal(
     val why: String = "",
     val targetDate: Long? = null,
     val status: GoalStatus = GoalStatus.ACTIVE,
+    @ColumnInfo(defaultValue = "FINISH") val kind: GoalKind = GoalKind.FINISH,
     val achievedAt: Long? = null,
     val coverTitle: String? = null,
     val orderKey: String,

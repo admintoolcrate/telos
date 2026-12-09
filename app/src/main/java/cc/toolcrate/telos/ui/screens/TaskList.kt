@@ -72,6 +72,9 @@ fun LazyListScope.taskRows(
                 },
                 toggleCollapse = if (tree && item.subtasksOpen > 0) ({ vm.toggleCollapsed(item.task) }) else null,
                 longPress = { selection.toggle(item.id) },
+                toggleImportant = { vm.toggleImportant(item.task) },
+                toggleFocus = { vm.toggleFocus(item.task) },
+                toggleLater = { vm.toggleLater(item.task) },
                 extra = listOf(
                     "Reschedule to tomorrow" to { vm.reschedule(listOf(item.id), state.today.plusDays(1).toEpochDay()); Unit },
                 ) + extra(item),

@@ -1,6 +1,7 @@
 package cc.toolcrate.telos.domain.goals
 
 import cc.toolcrate.telos.domain.model.Goal
+import cc.toolcrate.telos.domain.model.GoalKind
 import cc.toolcrate.telos.domain.model.GoalStatus
 import cc.toolcrate.telos.domain.model.Project
 import cc.toolcrate.telos.domain.model.Task
@@ -23,7 +24,12 @@ data class GoalSummary(
     /** Epoch millis of the latest sign of life: a completion, a task added, an edit. */
     val lastActivity: Long,
     val stalled: Boolean,
+    /** Ongoing goals: things done for it in the last 30 days. */
+    val recentDone: Int = 0,
+    /** Epoch millis of the latest completion for it. */
+    val lastDone: Long? = null,
 ) {
+    val ongoing: Boolean get() = goal.kind == GoalKind.ONGOING
     val progress: Float get() = if (total == 0) 0f else done.toFloat() / total
 }
 
@@ -74,15 +80,19 @@ class Goals(private val index: Index, private val now: Long, private val zone: Z
             nextStep = nextStep(open),
             lastActivity = last,
             stalled = goal.status == GoalStatus.ACTIVE && now - last > STALLED_AFTER_MS,
+            recentDone = completions.count { now - it.completedAt <= STALLED_AFTER_MS },
+            lastDone = completions.maxOfOrNull { it.completedAt },
         )
     }
 
     /**
      * One concrete action: the task pinned as next step, else the soonest (dated first), then
-     * highest priority, then first in order. A task with open subtasks hands over to its first one,
+     * Important, then first in order. Waiting, Later and not-yet-started tasks are skipped. A task with open subtasks hands over to its first one,
      * so the step is always something you can just do.
      */
-    fun nextStep(open: List<Task>): TaskItem? {
+    fun nextStep(all: List<Task>): TaskItem? {
+        val todayDay = java.time.LocalDate.ofInstant(Instant.ofEpochMilli(now), zone).toEpochDay()
+        val open = all.filter { index.available(it, todayDay) }
         if (open.isEmpty()) return null
         val ids = open.map { it.id }.toSet()
         val pinned = open.firstOrNull { it.pinnedNext }
@@ -118,6 +128,6 @@ class Goals(private val index: Index, private val now: Long, private val zone: Z
         const val STALLED_DAYS = 30
         const val STALLED_AFTER_MS = STALLED_DAYS * 24L * 60 * 60 * 1000
 
-        private val stepOrder = compareBy<Task>({ it.dueDate == null }, { it.dueDate }, { it.dueMinute ?: Int.MAX_VALUE }, { it.priority }, { it.orderKey })
+        private val stepOrder = compareBy<Task>({ it.dueDate == null }, { it.dueDate }, { it.dueMinute ?: Int.MAX_VALUE }, { !it.important }, { it.orderKey })
     }
 }

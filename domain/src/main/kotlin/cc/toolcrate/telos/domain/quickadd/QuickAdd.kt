@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-enum class TokenKind { DATE, TIME, RECURRENCE, PROJECT, SECTION, LABEL, PRIORITY, GOAL, REMINDER }
+enum class TokenKind { DATE, TIME, RECURRENCE, PROJECT, SECTION, LABEL, IMPORTANT, FOCUS, ESTIMATE, GOAL, REMINDER }
 
 /** A recognised piece of the input, as a character range, for highlighting and chips. */
 data class Span(val start: Int, val end: Int, val kind: TokenKind, val text: String)
@@ -49,8 +49,12 @@ data class ParsedTask(
     val project: Ref? = null,
     val section: Ref? = null,
     val labels: List<Ref> = emptyList(),
-    /** 1..4, or null when not given. */
-    val priority: Int? = null,
+    /** `!` was typed. */
+    val important: Boolean = false,
+    /** `*` was typed: put it in today's Focus. */
+    val focus: Boolean = false,
+    /** `~30m`, `~1h30m`: rough time it takes. */
+    val estimateMinutes: Int? = null,
     val goal: Ref? = null,
     val reminders: List<ReminderSpec.Before> = emptyList(),
     val spans: List<Span> = emptyList(),

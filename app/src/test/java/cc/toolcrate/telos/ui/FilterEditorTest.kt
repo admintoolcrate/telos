@@ -36,14 +36,14 @@ class FilterEditorTest {
         val state = AppState(
             Index(Snapshot(
                 projects = listOf(Project(Project.INBOX_ID, "Inbox", orderKey = "0", isInbox = true, createdAt = 0, updatedAt = 0, deviceId = "d")),
-                tasks = listOf(Task("a", "A", priority = 1, dueDate = today.toEpochDay(), orderKey = "a", createdAt = 0, updatedAt = 0, deviceId = "d")),
+                tasks = listOf(Task("a", "A", important = true, dueDate = today.toEpochDay(), orderKey = "a", createdAt = 0, updatedAt = 0, deviceId = "d")),
             )),
             today, Settings(),
         )
         val vm = testAppViewModel()
         compose.setContent { TelosTheme { FilterEditScreen(null, state, vm, Nav({}, {}, {}, {}, {}, {}, {}, {})) } }
         compose.onNodeWithText("1 open task matches").assertIsDisplayed()
-        compose.onAllNodesWithText("today & p1")[0].performTextReplacement("today & bananas")
+        compose.onAllNodesWithText("today & important")[0].performTextReplacement("today & bananas")
         compose.onNodeWithText("Not understood: “bananas” (at character 9)").assertIsDisplayed()
     }
 }

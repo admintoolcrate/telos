@@ -52,14 +52,30 @@ abstract class TelosDatabase : RoomDatabase() {
     abstract fun alarms(): AlarmDao
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         const val NAME = "telos.db"
 
         /**
          * Every schema change adds its migration here, plus a test in MigrationTest.
          * (Room's AutoMigration is fine for additive changes; list it on @Database instead.)
          */
-        val MIGRATIONS: Array<Migration> = arrayOf()
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+    }
+}
+
+/** v2: Important, Focus, start dates, Waiting, Later, time estimates; Finish/Ongoing goals. */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE tasks ADD COLUMN important INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE tasks ADD COLUMN focusOn INTEGER")
+        db.execSQL("ALTER TABLE tasks ADD COLUMN startDate INTEGER")
+        db.execSQL("ALTER TABLE tasks ADD COLUMN waitingOn TEXT")
+        db.execSQL("ALTER TABLE tasks ADD COLUMN waitingUntil INTEGER")
+        db.execSQL("ALTER TABLE tasks ADD COLUMN later INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE tasks ADD COLUMN estimateMinutes INTEGER")
+        // Old P1 and P2 become Important, so nothing marked urgent is lost.
+        db.execSQL("UPDATE tasks SET important = 1 WHERE priority IN (1, 2)")
+        db.execSQL("ALTER TABLE goals ADD COLUMN kind TEXT NOT NULL DEFAULT 'FINISH'")
     }
 }
 

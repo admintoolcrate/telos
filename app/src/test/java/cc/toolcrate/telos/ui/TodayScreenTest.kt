@@ -33,6 +33,8 @@ import org.junit.runner.RunWith
 import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
+// A phone-sized screen: the cover sits above the list, as on a real phone.
+@org.robolectric.annotation.Config(qualifiers = "w411dp-h891dp")
 class TodayScreenTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -40,7 +42,7 @@ class TodayScreenTest {
     private val today = LocalDate.parse("2026-11-19")
 
     private fun task(id: String, title: String, due: LocalDate, p: Int = 4) = Task(
-        id = id, title = title, dueDate = due.toEpochDay(), priority = p, orderKey = id,
+        id = id, title = title, dueDate = due.toEpochDay(), important = p == 1, orderKey = id,
         createdAt = 0, updatedAt = 0, deviceId = "d",
     )
 
@@ -70,6 +72,8 @@ class TodayScreenTest {
     @Test
     fun `overdue work sits under a neutral Earlier heading`() {
         show()
+        compose.onNodeWithText("Focus").assertIsDisplayed()
+        compose.onNodeWithText("Plan").assertIsDisplayed()
         compose.onNodeWithText("Earlier").assertIsDisplayed()
         compose.onNodeWithText("Move to today").assertIsDisplayed()
         // No guilt copy anywhere.
@@ -84,15 +88,16 @@ class TodayScreenTest {
         val rows = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions)).fetchSemanticsNodes()
         assertTrue(rows.size >= 2)
         val descriptions = rows.flatMap { it.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() } }
-        assertTrue(descriptions.any { it.startsWith("File taxes") && "Priority 1" in it })
-        val actions = rows.first().config[SemanticsActions.CustomActions].map { it.label }
-        assertTrue("Complete" in actions)
+        assertTrue(descriptions.any { it.startsWith("File taxes") && "important" in it })
+        val actions = rows.flatMap { r -> r.config[SemanticsActions.CustomActions].map { it.label } }.toSet()
+        assertTrue(actions.toString(), listOf("Done", "Add to Focus", "Important", "Not important", "Move to Later").all { it in actions })
     }
 
     @Test
-    fun `large text still shows every task`() {
+    fun `large text still shows the day`() {
         show(fontScale = 2f)
-        compose.onNodeWithText("Earlier").assertIsDisplayed()
-        assertTrue(compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions)).fetchSemanticsNodes().size >= 2)
+        compose.onNodeWithText("Focus").assertIsDisplayed()
+        // Rows further down are reached by scrolling; at least the first must be laid out.
+        assertTrue(compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions)).fetchSemanticsNodes().isNotEmpty())
     }
 }

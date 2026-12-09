@@ -4,6 +4,23 @@ Telos is a private, offline-first task manager and goal tracker for Android. No 
 servers, no ads, no analytics. Data lives on the device; the only thing that can ever leave it
 is the user's own passphrase-encrypted backup, and only after they switch it on.
 
+**Where things stand and what's next: `STATUS.md`.** Update it when you finish a piece of work.
+
+## Design language (ToolCrate family)
+- One design language covers this app **and its website**: `docs/family-look.md`, the same file in
+  Stagira, Lyceum, Telos, Kairos and Galene. Read it before any UI, widget, store graphic or website
+  change, and change it in all five repos together.
+- In short: black on white, or white on true black; Telos's own colours are its cover's, moss cloth
+  `#1D2414` and lime foil `#C9D88A`, and nothing else. By day the accent is the cloth with foil on it, at night
+  the foil with cloth on it; text stays ink. Accent lines under titles, above section names and
+  beside passages. EB Garamond for display moments, Inter for the rest. No spaced capitals,
+  gradients, glows, red or exclamation marks.
+- Settings and widgets are the same in every app: Theme `Light · Dark` (follows the phone until
+  chosen), a widget transparency slider (0–100 %), no accent picker or motion switch, the shared
+  section order (Appearance, the app's own, Reminders, Privacy, Your data, About).
+- Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are identical in all five;
+  the app's colours come only from `cloth` and `foil` in `docs/_config.yml`.
+
 ## Commands
 - `./gradlew assembleDebug test` must pass before every commit. (`test` runs the `:domain`
   JUnit 5 suites and the `:app` Robolectric suites; release unit tests are disabled.)
@@ -41,16 +58,28 @@ is the user's own passphrase-encrypted backup, and only after they switch it on.
 - Never fetch a shared URL's page title or favicon.
 
 ## Tone and look
-- Telos follows the ToolCrate family look shared with Stagira, Lyceum and Kairos:
-  **read `docs/family-look.md`** (the same file in all four repos; change it in all four).
-  Mono palette (`ui/theme/Theme.kt`: black on white, true black at night; `accent` is ink),
+- Telos follows the ToolCrate family look shared with Stagira, Lyceum, Kairos and Galene:
+  **read `docs/family-look.md`** (the same file in all five repos; change it in all five).
+  Palette (`ui/theme/Theme.kt`: black on white, true black at night; `accent` is the cover's moss cloth
+  #1D2414 by day and lime foil #C9D88A at night),
   EB Garamond only for display moments and `ScreenTitle`, Inter for everything else, 24 dp
   cards, pill buttons. Play icon and feature graphic: `tools/family_graphics.py`.
 - `ui/RenderTest` draws real screens in light and dark to `app/build/screens/`; look at them
   after UI changes.
 - No gamification, streaks, karma or guilt copy. Overdue items sit under a neutral "Earlier"
   heading, in normal ink: never red, never "You missed…".
-- Priority colours always come with a text or shape cue.
+- No priority levels. A task is **Important** (marked by hand, or serving an active goal): shown
+  as a filled point (the accent), a dash otherwise. `Task.priority` is a legacy v1 column, never shown.
+- Words are short: **Focus**, **Plan**, **Important**, **Later**, **Waiting**, **Finish** /
+  **Ongoing** goals, tabs **Today · Ahead · Goals · Notebook**, **Saved views**. Keep new labels
+  to one or two words.
+- Quick add: `!` Important, `*` Focus, `~30m` estimate, `^Goal`, `#project`, `@label`.
+
+## Quotations
+- Only from `domain/quotes/Quotes.kt`, word for word from a public-domain translation, cited by
+  Bekker or Stephanus number. `QuotesTest` checks each against the source in
+  `domain/src/test/resources/sources/`; add the source file with any new quotation.
+- Credit Socrates through the author who reports him. Shown only while Settings → Quotations is on.
 
 ## Compose
 - Never write to state during composition (it loops forever). Derive with `remember(key)`, or
@@ -84,6 +113,6 @@ is the user's own passphrase-encrypted backup, and only after they switch it on.
   and add or drop a slide (and its dot) if the set changes.
 - Follow the family look and voice (docs/family-look.md; no gamification or guilt copy). Quote only built-in copy or
   verified passages (Lyceum's `quotes/Quotes.kt`, word for word); no claims the app doesn't back up.
-- `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Lyceum, Telos and
-  Kairos; change them in all three. Preview: `cd docs && jekyll build` (or `jekyll serve`), then
+- `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Stagira, Lyceum, Telos,
+  Kairos and Galene; change them in all five. Preview: `cd docs && jekyll build` (or `jekyll serve`), then
   look at the home page in light, dark and at phone width.

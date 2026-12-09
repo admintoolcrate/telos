@@ -20,6 +20,8 @@ data class ImportedTask(
     val done: Boolean = false,
     val children: List<ImportedTask> = emptyList(),
 ) {
+    /** Telos has no P1–P4: Todoist's p1 and p2 become Important. */
+    val important: Boolean get() = priority <= 2
     fun count(): Int = 1 + children.sumOf { it.count() }
     fun flatten(): List<ImportedTask> = listOf(this) + children.flatMap { it.flatten() }
 }
@@ -146,7 +148,7 @@ object PlainTextList {
             val task = if (understand) {
                 val p = QuickAddParser.parse(line, ctx)
                 ImportedTask(
-                    title = p.title.ifBlank { line }, priority = p.priority ?: 4, dueDate = p.dueDate, dueTime = p.dueTime,
+                    title = p.title.ifBlank { line }, priority = if (p.important) 1 else 4, dueDate = p.dueDate, dueTime = p.dueTime,
                     recurrence = p.recurrence, labels = p.labels.map { it.name }, section = section, done = done,
                 )
             } else {

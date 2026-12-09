@@ -5,11 +5,15 @@ no ads, no tracking. Your tasks stay on your phone.
 
 Website: https://telos.toolcrate.cc (source in `docs/`).
 
-- Inbox, Today, Upcoming and Projects, with sections, boards, labels, priorities and subtasks
+- Today, Ahead, Goals and Notebook: projects with sections, boards, labels and subtasks, and an Inbox
+- Focus instead of priorities: mark what's Important (goal work counts by itself), pick a few each
+  morning in Plan, and see the time they'll take
+- Waiting (with a check-back date), Later for maybes, start dates, and time estimates
 - Recurring tasks ("every weekday", "3 days after completion") and reminders that survive reboot
-- Natural-language quick add, parsed on the device: `Call dentist tomorrow 3pm #Health @phone p2`
-- Saved filters, search and bulk edits
-- Goals: the *why* behind your projects, one next step per goal, and a quiet quarterly review
+- Natural-language quick add, parsed on the device: `Call dentist tomorrow 3pm #Health @phone ! ~20m`
+- Saved views, search and bulk edits
+- Goals to finish or to keep up: the *why* behind your projects, one next step per goal, a
+  five-minute weekly review and a quiet quarterly one
 - Optional backup to your own Google Drive, encrypted on the phone with your passphrase
 
 Fonts: EB Garamond and Inter, both under the SIL Open Font License (see `third_party/`).

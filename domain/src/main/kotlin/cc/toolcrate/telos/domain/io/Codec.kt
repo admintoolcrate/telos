@@ -42,7 +42,10 @@ object Codec {
 
 /** A spreadsheet of open and completed tasks (no tombstones), for reading elsewhere. */
 object CsvExport {
-    val header = listOf("id", "title", "notes", "project", "section", "parent_id", "priority", "due_date", "due_time", "repeat", "labels", "goal", "completed_at", "created_at")
+    val header = listOf(
+        "id", "title", "notes", "project", "section", "parent_id", "important", "due_date", "due_time", "repeat", "labels", "goal",
+        "focus_on", "starts", "waiting_on", "check_back", "later", "estimate_minutes", "completed_at", "created_at",
+    )
 
     fun write(s: Snapshot, zone: ZoneId): String {
         val projects = s.projects.associateBy { it.id }
@@ -54,11 +57,14 @@ object CsvExport {
         val rows = s.tasks.filter { it.deletedAt == null && it.trashedAt == null }.sortedBy { it.createdAt }.map { t ->
             listOf(
                 t.id, t.title, t.notes, projects[t.projectId]?.name.orEmpty(), t.sectionId?.let { sections[it]?.name }.orEmpty(),
-                t.parentId.orEmpty(), "p${t.priority}", t.dueDate?.let { LocalDate.ofEpochDay(it).toString() }.orEmpty(),
+                t.parentId.orEmpty(), if (t.important) "yes" else "", t.dueDate?.let { LocalDate.ofEpochDay(it).toString() }.orEmpty(),
                 t.dueMinute?.let { "%02d:%02d".format(it / 60, it % 60) }.orEmpty(),
                 t.recurrence?.let(RecurrenceCodec::decode)?.describe().orEmpty(),
                 taskLabels[t.id].orEmpty().mapNotNull { labels[it.labelId]?.name }.joinToString(" "),
-                t.goalId?.let { goals[it]?.title }.orEmpty(), ts(t.completedAt), ts(t.createdAt),
+                t.goalId?.let { goals[it]?.title }.orEmpty(),
+                t.focusOn?.let { LocalDate.ofEpochDay(it).toString() }.orEmpty(), t.startDate?.let { LocalDate.ofEpochDay(it).toString() }.orEmpty(),
+                t.waitingOn.orEmpty(), t.waitingUntil?.let { LocalDate.ofEpochDay(it).toString() }.orEmpty(), if (t.later) "yes" else "",
+                t.estimateMinutes?.toString().orEmpty(), ts(t.completedAt), ts(t.createdAt),
             )
         }
         return (listOf(header) + rows).joinToString("\r\n") { row -> row.joinToString(",", transform = Csv::escape) } + "\r\n"

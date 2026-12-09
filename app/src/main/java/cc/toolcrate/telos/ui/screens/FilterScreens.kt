@@ -51,10 +51,13 @@ import java.time.ZoneId
 
 @Composable
 fun BackTitle(title: String, nav: Nav, actions: @Composable () -> Unit = {}) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        IconButton(onClick = nav.back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
-        Text(title, style = ScreenTitle, modifier = Modifier.weight(1f).semantics { heading() })
-        actions()
+    androidx.compose.foundation.layout.Column {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp)) {
+            IconButton(onClick = nav.back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+            Text(title, style = ScreenTitle, modifier = Modifier.weight(1f).semantics { heading() })
+            actions()
+        }
+        cc.toolcrate.telos.ui.components.AccentRule(Modifier.fillMaxWidth())
     }
 }
 
@@ -62,7 +65,7 @@ fun BackTitle(title: String, nav: Nav, actions: @Composable () -> Unit = {}) {
 fun FilterScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, selection: SelectionHandle) {
     if (id == "new") return FilterEditScreen(null, state, vm, nav)
     val filter = state.index.snapshot.filters.firstOrNull { it.id == id && it.deletedAt == null }
-        ?: return EmptyNote("This filter no longer exists.")
+        ?: return EmptyNote("This saved view no longer exists.")
     var editing by remember { mutableStateOf(false) }
     if (editing) return FilterEditScreen(filter.id, state, vm, nav, onDone = { editing = false })
     val parsed = FilterQuery.parse(filter.query, state.today, state.settings.weekStart)
@@ -85,10 +88,10 @@ fun FilterScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, select
 private val cheatSheet = listOf(
     "today, tomorrow, overdue, no date, 7 days" to "When it's due",
     "due before: +3d, due after: next friday, due: jan 5" to "Due dates, in quick-add words",
-    "p1, p2, p3, no priority" to "Priority",
+    "important, focus, waiting, later" to "Marks and lists",
     "@phone, @home*, no labels" to "Labels (* matches the start)",
     "#Work, ##Work, /Next up" to "Project, with subprojects (##), section",
-    "^Run a marathon, no goal" to "Goal",
+    "^Run a marathon, goal, no goal, no estimate" to "Goals and time",
     "recurring, subtask, search: receipt" to "Other",
     "&  |  !  ( )" to "and, or, not, grouping",
 )
@@ -97,7 +100,7 @@ private val cheatSheet = listOf(
 fun FilterEditScreen(id: String?, state: AppState, vm: AppViewModel, nav: Nav, onDone: (() -> Unit)? = null) {
     val existing = id?.let { fid -> state.index.snapshot.filters.firstOrNull { it.id == fid } }
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }
-    var query by remember { mutableStateOf(existing?.query ?: "today & p1") }
+    var query by remember { mutableStateOf(existing?.query ?: "today & important") }
     val scope = rememberCoroutineScope()
     val paper = LocalPaper.current
     val parsed = FilterQuery.parse(query, state.today, state.settings.weekStart)
@@ -105,7 +108,7 @@ fun FilterEditScreen(id: String?, state: AppState, vm: AppViewModel, nav: Nav, o
     val count = parsed.getOrNull()?.let { FilterQuery.run(it, EvalContext(state.index, state.today, ZoneId.systemDefault())).size }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 48.dp)) {
-        BackTitle(if (existing == null) "New filter" else "Edit filter", nav)
+        BackTitle(if (existing == null) "New saved view" else "Edit saved view", nav)
         Column(Modifier.padding(horizontal = 16.dp)) {
             OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(
