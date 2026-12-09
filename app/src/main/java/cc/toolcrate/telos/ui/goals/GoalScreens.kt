@@ -95,8 +95,8 @@ fun QuoteBlock(q: cc.toolcrate.telos.domain.quotes.Quote, modifier: Modifier = M
 }
 
 /** "4 things done this month · last on Tuesday", or a quiet prompt when nothing yet. */
-private fun ongoingLine(s: GoalSummary, today: LocalDate): String {
-    val last = s.lastDone?.let { Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()), today) }
+private fun ongoingLine(s: GoalSummary, today: LocalDate, zone: ZoneId): String {
+    val last = s.lastDone?.let { Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(it), zone), today) }
     return when {
         s.recentDone > 0 -> "${s.recentDone} done in the last 30 days" + (last?.let { " · last $it" } ?: "")
         last != null -> "Last done $last"
@@ -106,7 +106,7 @@ private fun ongoingLine(s: GoalSummary, today: LocalDate): String {
 
 /** Measured from the end of the app's today, not the wall clock, so a screen agrees with its date. */
 private fun goals(state: AppState): Goals {
-    val zone = ZoneId.systemDefault()
+    val zone = state.zone
     return Goals(state.index, state.today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1, zone)
 }
 
@@ -156,7 +156,7 @@ private fun GoalCard(s: GoalSummary, state: AppState, vm: AppViewModel, nav: Nav
                 Why(s.goal.why, maxLines = 2)
                 s.nextStep?.let { Text("Next: " + vm.titleFor(it.task, state), style = MaterialTheme.typography.bodyMedium, color = paper.ink, modifier = Modifier.padding(top = 8.dp)) }
                 s.goal.targetDate?.takeIf { !s.ongoing }?.let { Text("By " + Format.day(LocalDate.ofEpochDay(it), state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted) }
-                if (s.ongoing) Text(ongoingLine(s, state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted)
+                if (s.ongoing) Text(ongoingLine(s, state.today, state.zone), style = MaterialTheme.typography.bodySmall, color = paper.muted)
             }
             if (!s.ongoing) ProgressRing(s.done, s.total)
         }
@@ -249,7 +249,7 @@ fun GoalDetailScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, se
                 Why(goal.why)
                 goal.targetDate?.let { Text("By " + Format.longDay(LocalDate.ofEpochDay(it), state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(top = 4.dp)) }
                 if (s.ongoing) {
-                    Text(ongoingLine(s, state.today), color = paper.muted, modifier = Modifier.padding(top = 16.dp))
+                    Text(ongoingLine(s, state.today, state.zone), color = paper.muted, modifier = Modifier.padding(top = 16.dp))
                 } else {
                     Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         ProgressRing(s.done, s.total, 56.dp)

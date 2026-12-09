@@ -143,7 +143,7 @@ fun DataScreen(state: AppState, nav: Nav) {
         }
         if (!vm.vault.hasKey()) Para("Set a passphrase first.")
         if (settings.driveEnabled) {
-            settings.lastBackupAt?.let { Para("Last backup: " + Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()), today)) }
+            settings.lastBackupAt?.let { Para("Last backup: " + Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(it), state.zone), today)) }
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
                     vm.backUpNow { r -> askConsent(r) { t -> vm.backUpNow(t) {} } }

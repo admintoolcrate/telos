@@ -75,4 +75,17 @@ class DataTransferTest {
         val e = runCatching { gate.request("GET", "https://www.googleapis.com/drive/v3/files") }.exceptionOrNull()
         assertTrue(e is NetworkBlocked)
     }
+
+    @Test
+    fun `a finished item in a plain-text list closes its subtasks too`() = runTest {
+        val (transfer, repo) = setup()
+        repo.ensureInbox()
+        val plan = (transfer.identify("[x] Pack for the trip\n  [ ] Passport\n  [x] Charger\n[ ] Book taxi", "Trip.txt") as Incoming.Plan).plan
+        val project = transfer.commit(plan, null, null)
+        val tasks = repo.snapshot.first().tasks.filter { it.projectId == project.id }.associateBy { it.title }
+        assertEquals(setOf("Pack for the trip", "Passport", "Charger", "Book taxi"), tasks.keys)
+        assertNotNull(tasks["Pack for the trip"]!!.completedAt)
+        assertNotNull(tasks["Passport"]!!.completedAt)
+        assertEquals(null, tasks["Book taxi"]!!.completedAt)
+    }
 }

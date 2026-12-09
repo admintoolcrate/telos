@@ -251,7 +251,7 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
                 if (history.count > 0) {
                     Text(
                         "Done ${history.count} " + (if (history.count == 1) "time" else "times") +
-                            (history.last?.let { " · last " + Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(it), java.time.ZoneId.systemDefault()), state.today) } ?: ""),
+                            (history.last?.let { " · last " + Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(it), state.zone), state.today) } ?: ""),
                         style = MaterialTheme.typography.bodySmall, color = paper.muted,
                     )
                 }
@@ -306,7 +306,7 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
             )
             HorizontalDivider(Modifier.padding(vertical = 24.dp), color = paper.rule)
             Text(
-                "Created " + Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(task.createdAt), java.time.ZoneId.systemDefault()), state.today),
+                "Created " + Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(task.createdAt), state.zone), state.today),
                 style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(bottom = 48.dp),
             )
         }

@@ -76,7 +76,7 @@ fun FilterScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, select
             Text(filter.query, style = MaterialTheme.typography.bodySmall, color = LocalPaper.current.muted, modifier = Modifier.padding(start = 56.dp))
         }
         parsed.onSuccess { expr ->
-            val ctx = EvalContext(state.index, state.today, ZoneId.systemDefault())
+            val ctx = EvalContext(state.index, state.today, state.zone)
             val items = FilterQuery.run(expr, ctx).map { state.index.item(it) }
             taskRows(items, state, vm, nav, selection)
             if (items.isEmpty()) item("empty") { EmptyNote("Nothing matches right now.") }
@@ -106,7 +106,7 @@ fun FilterEditScreen(id: String?, state: AppState, vm: AppViewModel, nav: Nav, o
     val paper = LocalPaper.current
     val parsed = FilterQuery.parse(query, state.today, state.settings.weekStart)
     val error = parsed.exceptionOrNull()?.filterError()
-    val count = parsed.getOrNull()?.let { FilterQuery.run(it, EvalContext(state.index, state.today, ZoneId.systemDefault())).size }
+    val count = parsed.getOrNull()?.let { FilterQuery.run(it, EvalContext(state.index, state.today, state.zone)).size }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 48.dp)) {
         BackTitle(if (existing == null) "New saved view" else "Edit saved view", nav)
@@ -159,7 +159,7 @@ fun SearchScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selecti
     val labels = if (q.isEmpty()) emptyList() else idx.labels.values.filter { q in it.name.lowercase() }
     val goals = if (q.isEmpty()) emptyList() else idx.goals.values.filter { it.trashedAt == null && (q in it.title.lowercase() || q in it.why.lowercase()) }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    var focused by rememberSaveable { mutableStateOf(false) }
     ListBody {
         item("field") {
             BackTitle("Search", nav)
@@ -167,6 +167,9 @@ fun SearchScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selecti
                 text, { text = it }, placeholder = { Text("Tasks, notes, projects, labels, goals") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).focusRequester(focus),
             )
+            // Here, not beside the list: the field exists only once its item is composed. Once,
+            // so coming back from a result doesn't pop the keyboard up again.
+            LaunchedEffect(Unit) { if (!focused) { focused = true; runCatching { focus.requestFocus() } } }
         }
         val live = hits.filter { it.trashedAt == null && it.deletedAt == null && idx.projectLive(it.projectId) }
         val open = live.filter { it.completedAt == null }
@@ -183,7 +186,7 @@ fun SearchScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selecti
 @Composable
 fun CompletedScreen(state: AppState, vm: AppViewModel, nav: Nav) {
     val entries = state.index.completed().filter { e -> e.task?.let { it.deletedAt == null } == true }
-    val zone = ZoneId.systemDefault()
+    val zone = vm.zone()
     val byDay = entries.groupBy { LocalDate.ofInstant(Instant.ofEpochMilli(it.completion.completedAt), zone) }
     ListBody {
         item("title") { BackTitle("Completed", nav) }
