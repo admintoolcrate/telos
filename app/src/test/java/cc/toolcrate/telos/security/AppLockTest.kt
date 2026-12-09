@@ -29,6 +29,7 @@ class AppLockTest {
     fun `locks on start and after the timeout, not on a quick switch`() = runTest {
         prefs.update { copy(appLock = true, lockTimeoutSeconds = 60) }
         val lock = AppLock(ctx, prefs, time)
+        lock.setPin("2468")
         lock.onForeground()
         assertTrue(lock.locked.value)
         lock.unlock()
@@ -43,9 +44,28 @@ class AppLockTest {
         prefs.update { copy(appLock = true, lockTimeoutSeconds = 1800) }
         assertEquals(300, prefs.current().lockTimeoutSeconds)
         val lock = AppLock(ctx, prefs, time)
+        lock.setPin("2468")
         lock.onForeground(); lock.unlock()
         lock.onBackground(); time.advanceMinutes(6); lock.onForeground()
         assertTrue(lock.locked.value)
+    }
+
+    @Test
+    fun `with nothing to unlock with, it never locks`() = runTest {
+        prefs.update { copy(appLock = true, lockTimeoutSeconds = 0) }
+        // A phone with no screen lock or biometrics.
+        val lock = object : AppLock(ctx, prefs, time) { override fun deviceCanAuthenticate() = false }
+        lock.clearPin()
+        lock.onForeground()
+        assertFalse(lock.locked.value)
+        // A PIN gives it something to ask for.
+        lock.setPin("2468")
+        lock.lockNow()
+        lock.onBackground(); lock.onForeground()
+        assertTrue(lock.locked.value)
+        lock.clearPin()
+        lock.onBackground(); lock.onForeground()
+        assertFalse(lock.locked.value)
     }
 
     @Test

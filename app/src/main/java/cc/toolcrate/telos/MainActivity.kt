@@ -71,7 +71,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
-        vm.lock.onBackground()
+        // Turning the phone isn't leaving the app: "Immediately" mustn't lock on rotation.
+        if (!isChangingConfigurations) vm.lock.onBackground()
     }
 
     override fun onNewIntent(intent: Intent) {

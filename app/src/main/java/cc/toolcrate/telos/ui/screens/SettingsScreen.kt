@@ -170,7 +170,11 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
             s.appLock, enabled = canLock,
         ) { on -> vm.setWidgetLook(context) { copy(appLock = on) } }
         TextButton(onClick = { pinDialog = true }, modifier = Modifier.padding(start = 8.dp)) { Text(if (lock.hasPin()) "Change Telos PIN" else "Set a Telos PIN") }
-        if (lock.hasPin()) TextButton(onClick = { lock.clearPin() }, modifier = Modifier.padding(start = 8.dp)) { Text("Remove PIN") }
+        if (lock.hasPin()) TextButton(onClick = {
+            lock.clearPin()
+            // Without a PIN or a screen lock, the app lock has nothing to ask for: switch it off.
+            if (!lock.canUnlock()) vm.setWidgetLook(context) { copy(appLock = false) }
+        }, modifier = Modifier.padding(start = 8.dp)) { Text("Remove PIN") }
         if (s.appLock) ChoiceRow("Lock after", s.lockTimeoutSeconds, listOf(0 to "Immediately", 60 to "1 minute", 300 to "5 minutes")) { set { copy(lockTimeoutSeconds = it) } }
         if (s.appLock) ToggleRow("Hide widgets while locked", "Widgets say \"Locked\" and nothing else.", s.hideWidgets) { on -> vm.setWidgetLook(context) { copy(hideWidgets = on) } }
         ToggleRow(

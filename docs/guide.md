@@ -175,7 +175,9 @@ on. **Notebook → What leaves this device** says the same thing in the app.
 In **Settings → Privacy**:
 
 - **App lock**: ask for your fingerprint, face, screen lock or a Telos PIN. Choose how soon it
-  locks: immediately, after 1 minute or after 5 minutes.
+  locks: immediately, after 1 minute or after 5 minutes. Turning the phone doesn't count as
+  leaving. If the phone has no screen lock, the app lock needs a Telos PIN; removing the PIN
+  then switches the lock off, so you can't be locked out.
 - **Hide widgets while locked** (with the app lock on): the Today widget says "Locked" and
   nothing else.
 - **Hide from recent apps and screenshots**: always on while the app lock is on.
