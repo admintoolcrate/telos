@@ -34,7 +34,7 @@ accounts. Telos has no servers, and we (the developer) never receive any of it.
 
 ## Permissions
 
-- **Notifications** and **alarms**: to show the reminders you set, on time. Reminders are
+- **Notifications** and **alarms**: to show the reminders you set, on time, and the morning Plan note if you switch it on. Reminders are
   re-registered after your phone restarts or the time zone changes.
 - **Internet**: used only by the optional Google Drive backup, and only while it is on.
 

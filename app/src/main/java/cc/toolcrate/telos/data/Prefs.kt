@@ -48,6 +48,12 @@ data class Settings(
     val widgetTransparency: Int = 0,
     /** Open on Telos's cover for a moment when started from the launcher. */
     val coverAtStart: Boolean = true,
+    /** A quiet note each morning to choose today's Focus. Off until chosen, like every reminder. */
+    val morningPlan: Boolean = false,
+    /** When the morning note comes, as minute of the day (wall clock, following the phone's zone). */
+    val morningPlanMinute: Int = 8 * 60,
+    /** Epoch day the morning note was last shown (or skipped on purpose), so it comes once a day. */
+    val lastPlanNudge: Long? = null,
 )
 
 @Singleton
@@ -72,6 +78,9 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         val lastWeeklyReview = stringPreferencesKey("lastWeeklyReview")
         val widgetTransparency = intPreferencesKey("widgetTransparency")
         val coverAtStart = booleanPreferencesKey("coverAtStart")
+        val morningPlan = booleanPreferencesKey("morningPlan")
+        val morningPlanMinute = intPreferencesKey("morningPlanMinute")
+        val lastPlanNudge = stringPreferencesKey("lastPlanNudge")
     }
 
     val settings: Flow<Settings> = context.store.data.map { it.toSettings() }
@@ -84,6 +93,9 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
             p[K.theme] = s.theme.name
             p[K.widgetTransparency] = s.widgetTransparency.coerceIn(0, 100)
             p[K.coverAtStart] = s.coverAtStart
+            p[K.morningPlan] = s.morningPlan
+            p[K.morningPlanMinute] = s.morningPlanMinute.coerceIn(0, 24 * 60 - 1)
+            if (s.lastPlanNudge != null) p[K.lastPlanNudge] = s.lastPlanNudge.toString() else p.remove(K.lastPlanNudge)
             p[K.weekStart] = s.weekStart.value
             p[K.startTab] = s.startTab
             p[K.defaultReminder] = s.defaultReminder ?: -1
@@ -124,5 +136,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         lastWeeklyReview = this[K.lastWeeklyReview]?.toLongOrNull(),
         widgetTransparency = (this[K.widgetTransparency] ?: 0).coerceIn(0, 100),
         coverAtStart = this[K.coverAtStart] ?: true,
+        morningPlan = this[K.morningPlan] ?: false,
+        morningPlanMinute = (this[K.morningPlanMinute] ?: 8 * 60).coerceIn(0, 24 * 60 - 1),
+        lastPlanNudge = this[K.lastPlanNudge]?.toLongOrNull(),
     )
 }

@@ -7,7 +7,7 @@ Website: https://telos.toolcrate.cc (source in `docs/`).
 
 - Today, Ahead, Goals and Notebook: projects with sections, boards, labels and subtasks, and an Inbox
 - Focus instead of priorities: mark what's Important (goal work counts by itself), pick a few each
-  morning in Plan, and see the time they'll take
+  morning in Plan (with an optional morning note), and see the time they'll take
 - Waiting (with a check-back date), Later for maybes, start dates, and time estimates
 - Recurring tasks ("every weekday", "3 days after completion") and reminders that survive reboot
 - Natural-language quick add, parsed on the device: `Call dentist tomorrow 3pm #Health @phone ! ~20m`

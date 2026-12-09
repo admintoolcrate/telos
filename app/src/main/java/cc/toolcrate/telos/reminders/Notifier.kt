@@ -32,6 +32,11 @@ class Notifier @Inject constructor(
     fun createChannels() {
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
+            NotificationChannel(PLAN_CHANNEL, "Morning plan", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "A note each morning to choose today's Focus"
+            }
+        )
+        nm.createNotificationChannel(
             NotificationChannel(CHANNEL, "Reminders", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "Reminders you set on tasks"
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PRIVATE
@@ -92,10 +97,37 @@ class Notifier @Inject constructor(
         NotificationManagerCompat.from(context).notify(id, n)
     }
 
+    /** The morning note. Says nothing about any task, so it's the same on the lock screen. */
+    fun showPlan() {
+        if (!canPost()) return
+        createChannels()
+        val open = PendingIntent.getActivity(
+            context, PLAN_ID,
+            Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_ROUTE, "plan")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = NotificationCompat.Builder(context, PLAN_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Plan today")
+            .setContentText("Choose a few tasks to focus on.")
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .build()
+        @Suppress("MissingPermission")
+        NotificationManagerCompat.from(context).notify(PLAN_ID, n)
+    }
+
     fun cancel(taskId: String) = NotificationManagerCompat.from(context).cancel(notificationId(taskId))
 
     companion object {
         const val CHANNEL = "reminders"
+        const val PLAN_CHANNEL = "plan"
+        /** Outside the range task notifications use (masked to 28 bits). */
+        const val PLAN_ID = 0x50000000
         fun notificationId(taskId: String) = taskId.hashCode() and 0x0FFFFFFF
     }
 }

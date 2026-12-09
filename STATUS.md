@@ -86,7 +86,6 @@ file says where things stand. Update it when you finish a piece of work.
 
 - **Board view:** cards move between sections with a menu (and TalkBack actions), not by
   dragging across columns.
-- **Plan** has no morning notification yet.
 - **The database** isn't encrypted at rest beyond Android's own storage encryption. The "What
   leaves this device" page says so.
 - **Capture while locked** lists only the Inbox as a destination, so project names stay hidden.

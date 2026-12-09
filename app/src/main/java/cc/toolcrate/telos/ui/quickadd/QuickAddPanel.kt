@@ -195,12 +195,13 @@ fun QuickAddPanel(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TimeDialog(initial: LocalTime, onPick: (LocalTime?) -> Unit, onDismiss: () -> Unit) {
+fun TimeDialog(initial: LocalTime, onPick: (LocalTime?) -> Unit, onDismiss: () -> Unit, clearLabel: String? = "No time") {
     val state = rememberTimePickerState(initial.hour, initial.minute)
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onClick = { onPick(LocalTime.of(state.hour, state.minute)) }) { Text("Set") } },
-        dismissButton = { TextButton(onClick = { onPick(null) }) { Text("No time") } },
+        // With a clear label the second button removes the time; without one it just cancels.
+        dismissButton = { TextButton(onClick = { if (clearLabel != null) onPick(null) else onDismiss() }) { Text(clearLabel ?: "Cancel") } },
         text = { TimePicker(state) },
     )
 }

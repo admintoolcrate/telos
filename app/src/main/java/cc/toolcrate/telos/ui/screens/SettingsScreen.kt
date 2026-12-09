@@ -111,6 +111,8 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pinDialog by remember { mutableStateOf(false) }
+    var planTime by remember { mutableStateOf(false) }
+    val notifyPermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
     fun set(change: Settings.() -> Settings) = vm.setTheme(change)
     val scheduler = remember { ReminderAccess.scheduler(context) }
 
@@ -132,6 +134,28 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
 
         GroupHeader("Reminders")
         ChoiceRow("Default reminder", s.defaultReminder, listOf<Pair<Int?, String>>(null to "None") + listOf(0, 10, 30, 60).map { it to describeBefore(it) }) { set { copy(defaultReminder = it) } }
+        ToggleRow("Morning plan", "A quiet note to choose today's Focus. Not on days you already have.", s.morningPlan) { on ->
+            if (on && Build.VERSION.SDK_INT >= 33) notifyPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            set { copy(morningPlan = on) }
+        }
+        if (s.morningPlan) {
+            val at = cc.toolcrate.telos.domain.time.WallTime.timeOf(s.morningPlanMinute)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { planTime = true }
+                    .semantics(mergeDescendants = true) { contentDescription = "Morning plan time: ${cc.toolcrate.telos.ui.Format.time(s.morningPlanMinute)}" }
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("At", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(cc.toolcrate.telos.ui.Format.time(s.morningPlanMinute), color = LocalPaper.current.muted)
+            }
+            if (planTime) cc.toolcrate.telos.ui.quickadd.TimeDialog(
+                initial = at,
+                onPick = { t -> t?.let { picked -> set { copy(morningPlanMinute = cc.toolcrate.telos.domain.time.WallTime.minuteOf(picked)) } }; planTime = false },
+                onDismiss = { planTime = false },
+                clearLabel = null,
+            )
+        }
         ToggleRow("Hide on the lock screen", "Show only “Telos · 1 reminder” until the phone is unlocked.", s.hideOnLockScreen) { set { copy(hideOnLockScreen = it) } }
         if (scheduler?.exactAllowed() == false && Build.VERSION.SDK_INT >= 31) {
             TextButton(onClick = { context.startActivity(Intent(AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))) },
