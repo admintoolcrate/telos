@@ -86,7 +86,6 @@ file says where things stand. Update it when you finish a piece of work.
 
 - **Board view:** cards move between sections with a menu (and TalkBack actions), not by
   dragging across columns.
-- **Quick add:** start dates and Waiting can't be set from it, only on the task screen.
 - **Plan** has no morning notification yet.
 - **The database** isn't encrypted at rest beyond Android's own storage encryption. The "What
   leaves this device" page says so.

@@ -73,7 +73,8 @@ is the user's own passphrase-encrypted backup, and only after they switch it on.
 - Words are short: **Focus**, **Plan**, **Important**, **Later**, **Waiting**, **Finish** /
   **Ongoing** goals, tabs **Today · Ahead · Goals · Notebook**, **Saved views**. Keep new labels
   to one or two words.
-- Quick add: `!` Important, `*` Focus, `~30m` estimate, `^Goal`, `#project`, `@label`.
+- Quick add: `!` Important, `*` Focus, `~30m` estimate, `^Goal`, `#project`, `@label`,
+  `start mon` start date, `waiting on Alex until fri` Waiting with a check-back date.
 
 ## Quotations
 - Only from `domain/quotes/Quotes.kt`, word for word from a public-domain translation, cited by

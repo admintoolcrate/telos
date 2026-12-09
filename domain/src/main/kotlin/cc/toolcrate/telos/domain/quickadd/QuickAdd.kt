@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-enum class TokenKind { DATE, TIME, RECURRENCE, PROJECT, SECTION, LABEL, IMPORTANT, FOCUS, ESTIMATE, GOAL, REMINDER }
+enum class TokenKind { DATE, TIME, RECURRENCE, PROJECT, SECTION, LABEL, IMPORTANT, FOCUS, ESTIMATE, GOAL, REMINDER, START, WAITING }
 
 /** A recognised piece of the input, as a character range, for highlighting and chips. */
 data class Span(val start: Int, val end: Int, val kind: TokenKind, val text: String)
@@ -57,5 +57,11 @@ data class ParsedTask(
     val estimateMinutes: Int? = null,
     val goal: Ref? = null,
     val reminders: List<ReminderSpec.Before> = emptyList(),
+    /** `start fri`, `from 3 Dec`: stays out of the way until then. */
+    val startDate: LocalDate? = null,
+    /** `waiting on Alex`, `waiting for "Alex and Jo"`: who or what it's waiting on. */
+    val waitingOn: String? = null,
+    /** `until fri`, `check back fri` with a waiting task: when to look again. */
+    val waitingUntil: LocalDate? = null,
     val spans: List<Span> = emptyList(),
 )

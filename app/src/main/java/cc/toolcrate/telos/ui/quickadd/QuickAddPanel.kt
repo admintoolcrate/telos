@@ -114,6 +114,10 @@ fun QuickAddPanel(
             if (preview.important) add("Important")
             if (preview.focus) add("Focus")
             preview.estimateMinutes?.let { add(Format.estimate(it)) }
+            preview.parsed.startDate?.let { add("Starts " + Format.day(it, today)) }
+            preview.parsed.waitingOn?.let { who ->
+                add("Waiting on $who" + (preview.parsed.waitingUntil?.let { " · check back " + Format.day(it, today) } ?: ""))
+            }
         }.joinToString(" · ")
         Text(
             summary,

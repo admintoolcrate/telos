@@ -24,4 +24,10 @@ data class TaskDraft(
     /** Label names; missing labels are created. */
     val labels: List<String> = emptyList(),
     val reminders: List<ReminderSpec> = emptyList(),
+    /** Epoch day before which the task stays out of the way. */
+    val startDate: Long? = null,
+    /** Who or what it's waiting on; non-null means Waiting. */
+    val waitingOn: String? = null,
+    /** Epoch day to check back on a waiting task. */
+    val waitingUntil: Long? = null,
 )

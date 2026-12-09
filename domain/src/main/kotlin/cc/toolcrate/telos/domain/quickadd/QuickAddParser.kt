@@ -24,7 +24,7 @@ import java.time.temporal.TemporalAdjusters
  *
  * Works in passes; each pass claims the characters it recognises, and later passes skip claimed
  * text. Order: quoted text (protected), #project, /section, ^goal, @labels, ! (Important), * (Focus), ~estimate, !reminders,
- * recurrence, date, time. Whatever is left is the title.
+ * waiting on … (until …), start …, recurrence, date, time. Whatever is left is the title.
  */
 object QuickAddParser {
     private const val B = """(?<![\p{L}\p{N}_])"""
@@ -57,6 +57,9 @@ object QuickAddParser {
             while (true) add(s.claim(reminderRegex, TokenKind.REMINDER) { m -> minutes(m.groupValues[1], m.groupValues[2]) } ?: break)
             while (true) add(s.claim(remindPhrase, TokenKind.REMINDER) { m -> minutes(m.groupValues[1], m.groupValues[2]) } ?: break)
         }.map { ReminderSpec.Before(it) }
+
+        val waiting = parseWaiting(s)
+        val start = s.prefixedDate(startPrefix, TokenKind.START)
 
         val rule = parseRecurrence(s)
         val date = parseDate(s, ctx)
@@ -95,6 +98,9 @@ object QuickAddParser {
             estimateMinutes = estimate,
             goal = goal,
             reminders = reminders,
+            startDate = start,
+            waitingOn = waiting?.first,
+            waitingUntil = waiting?.second,
             spans = s.spans.sortedBy { it.start },
         )
     }
@@ -124,6 +130,31 @@ object QuickAddParser {
             'd' -> v * 24 * 60
             else -> v
         }
+    }
+
+    // --- Start dates and Waiting --------------------------------------------------------------
+
+    private val startPrefix = Regex("""${B}(?:start(?:s|ing)?|not\s+before)\s+""", opts)
+    private val checkBackPrefix = Regex("""${B}(?:until|till|check\s+back(?:\s+on)?)\s+""", opts)
+    private val waitingRegex = Regex(
+        """${B}waiting\s+(?:on|for)\s+(?:"([^"]+)"|“([^”]+)”|([\p{L}\p{N}_'’\-]*[\p{L}\p{N}]))""", opts,
+    )
+
+    /** "waiting on Alex", "waiting for "the builder" until fri": who, and when to check back. */
+    private fun parseWaiting(s: State): Pair<String, LocalDate?>? {
+        for (m in waitingRegex.findAll(s.text)) {
+            val start = m.range.first
+            val end = m.range.last + 1
+            // The quoted name is protected from other passes, but it belongs to this one.
+            val nameAt = m.groups[1]?.range?.first?.minus(1) ?: m.groups[2]?.range?.first?.minus(1) ?: end
+            if ((start until end).any { s.taken[it] } || !s.isFree(start, nameAt) || s.isIgnored(TokenKind.WAITING, m.value)) continue
+            val who = (m.groups[1] ?: m.groups[2] ?: m.groups[3])!!.value.trim()
+            if (who.isEmpty()) continue
+            for (i in start until end) { s.taken[i] = true; s.protected[i] = false }
+            s.spans += Span(start, end, TokenKind.WAITING, m.value)
+            return who to s.prefixedDate(checkBackPrefix, TokenKind.WAITING)
+        }
+        return null
     }
 
     // --- Recurrence --------------------------------------------------------------------------
@@ -355,7 +386,7 @@ object QuickAddParser {
             val word = m.groupValues[2].lowercase()
             val hasPrefix = qualifier.isNotEmpty() || m.value.substring(0, m.value.length - m.groupValues[2].length).isNotBlank()
             // Short forms like "sun" or "sat" are common words; only take them when clearly dates.
-            if (word in weekdaysShort && !hasPrefix && !s.atEndOrBeforeTime(m.range.last + 1)) return@Pattern null
+            if (word in weekdaysShort && !hasPrefix && !s.afterPrefix && !s.atEndOrBeforeTime(m.range.last + 1)) return@Pattern null
             DateHit(weekdayDate(s.ctx, weekdays.getValue(word), qualifier))
         },
         Pattern(Regex("""${B}in\s+$NUM\s+(days?|weeks?|months?|years?)$E""", opts)) { m, s ->
@@ -515,6 +546,8 @@ object QuickAddParser {
     private class State(val text: String, val ctx: ParseContext) {
         val taken = BooleanArray(text.length)
         val protected = BooleanArray(text.length)
+        /** Set while reading a date after "start" or "until", which makes "sat" or "sun" a date. */
+        var afterPrefix = false
         val spans = mutableListOf<Span>()
         private val ignored = ctx.ignore.map { (k, t) -> k to t.trim().lowercase() }.toSet()
 
@@ -561,6 +594,31 @@ object QuickAddParser {
             val b = best ?: return null
             take(b.first.range.first, b.first.range.last + 1, kind)
             return b.second
+        }
+
+        /**
+         * A date written right after one of [prefix]'s words ("start fri", "until 3 Dec"): the
+         * words and the date are claimed together as one [kind] token. Null if none.
+         */
+        fun prefixedDate(prefix: Regex, kind: TokenKind): LocalDate? {
+            for (p in prefix.findAll(text)) {
+                val at = p.range.last + 1
+                if (!isFree(p.range.first, at)) continue
+                var best: Pair<MatchResult, DateHit>? = null
+                for (pattern in datePatterns) {
+                    val m = pattern.regex.find(text, at)?.takeIf { it.range.first == at } ?: continue
+                    if (!isFree(at, m.range.last + 1)) continue
+                    afterPrefix = true
+                    val hit = try { pattern.resolve(m, this) } finally { afterPrefix = false } ?: continue
+                    if (best == null || m.value.length > best.first.value.length) best = m to hit
+                }
+                val (m, hit) = best ?: continue
+                val end = m.range.last + 1
+                if (isIgnored(kind, text.substring(p.range.first, end))) continue
+                take(p.range.first, end, kind)
+                return hit.date
+            }
+            return null
         }
 
         /** True when only whitespace, claimed text or a time follows [pos]. */

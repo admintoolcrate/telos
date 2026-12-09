@@ -555,4 +555,123 @@ class QuickAddParserTest {
         for (s in p.spans) assertEquals(s.text, text.substring(s.start, s.end))
         assertEquals(6, p.spans.size)
     }
+
+    @Nested
+    inner class StartAndWaiting {
+        // Thursday 19 November 2026.
+
+        @Test
+        fun `start sets a start date and leaves the due date alone`() {
+            val p = parse("Renew passport start mon due 1 Dec")
+            assertEquals("Renew passport", p.title)
+            assertEquals(d("2026-11-23"), p.startDate)
+            assertEquals(d("2026-12-01"), p.dueDate)
+        }
+
+        @ParameterizedTest
+        @CsvSource(
+            "Plan the trip start 3 Dec, 2026-12-03",
+            "Plan the trip starting next week, 2026-11-23",
+            "Plan the trip not before 2027-01-04, 2027-01-04",
+            "Plan the trip starts in 2 weeks, 2026-12-03",
+            "Plan the trip start +3d, 2026-11-22",
+        )
+        fun `start words`(text: String, expected: String) {
+            val p = parse(text)
+            assertEquals("Plan the trip", p.title)
+            assertEquals(d(expected), p.startDate)
+            assertNull(p.dueDate)
+        }
+
+        @Test
+        fun `from is not a start word`() {
+            // "Move meeting from friday to monday" is about the meeting, not when to begin.
+            val p = parse("Letter from Sam start mon")
+            assertEquals("Letter from Sam", p.title)
+            assertEquals(d("2026-11-23"), p.startDate)
+        }
+
+        @Test
+        fun `start sat at the end is a date`() {
+            assertEquals(d("2026-11-21"), parse("Clear the shed start sat").startDate)
+        }
+
+        @Test
+        fun `waiting on someone, with a check-back date`() {
+            val p = parse("Quote for the kitchen waiting on Alex until fri #Home Renovation")
+            assertEquals("Quote for the kitchen", p.title)
+            assertEquals("Alex", p.waitingOn)
+            assertEquals(d("2026-11-20"), p.waitingUntil)
+            assertNull(p.dueDate)
+            assertEquals(Ref.Existing("p-home", "Home Renovation"), p.project)
+        }
+
+        @Test
+        fun `check back on`() {
+            val p = parse("Refund waiting for the_shop check back on 1 Dec")
+            assertEquals("Refund", p.title)
+            assertEquals("the_shop", p.waitingOn)
+            assertEquals(d("2026-12-01"), p.waitingUntil)
+        }
+
+        @Test
+        fun `a quoted name can have spaces`() {
+            val p = parse("""Survey waiting on "the builder and Jo" tomorrow""")
+            assertEquals("Survey", p.title)
+            assertEquals("the builder and Jo", p.waitingOn)
+            assertEquals(d("2026-11-20"), p.dueDate)
+            assertNull(p.waitingUntil)
+        }
+
+        @Test
+        fun `until without waiting is left alone`() {
+            val p = parse("Stay off sugar until fri")
+            assertNull(p.waitingOn)
+            assertNull(p.waitingUntil)
+            // "fri" is still read as the due date, as before.
+            assertEquals(d("2026-11-20"), p.dueDate)
+        }
+
+        @Test
+        fun `waiting without on or for is just a word`() {
+            val p = parse("Stop waiting around")
+            assertEquals("Stop waiting around", p.title)
+            assertNull(p.waitingOn)
+        }
+
+        @Test
+        fun `dismissed chips keep the words`() {
+            val p = parse(
+                "Read Waiting for Godot start 3 Dec",
+                CTX.copy(ignore = setOf(TokenKind.WAITING to "Waiting for Godot", TokenKind.START to "start 3 Dec")),
+            )
+            assertNull(p.waitingOn)
+            assertNull(p.startDate)
+            // The date words stay free for the due date, as before the chip was dismissed.
+            assertEquals("Read Waiting for Godot start", p.title)
+            assertEquals(d("2026-12-03"), p.dueDate)
+        }
+
+        @Test
+        fun `spans cover the whole phrase`() {
+            val p = parse("Refund waiting on Sam until fri start mon")
+            val kinds = p.spans.map { it.kind to it.text }
+            assertTrue(TokenKind.WAITING to "waiting on Sam" in kinds, kinds.toString())
+            assertTrue(TokenKind.WAITING to "until fri" in kinds, kinds.toString())
+            assertTrue(TokenKind.START to "start mon" in kinds, kinds.toString())
+            assertEquals("Refund", p.title)
+        }
+
+        @Test
+        fun `a start date across the spring-forward change is still a plain date`() {
+            // Dates are wall-clock: 29 March 2026 (UK clocks go forward) is just a day.
+            val p = parse("Garden start sun", CTX.copy(now = LocalDateTime.parse("2026-03-27T10:00")))
+            assertEquals(d("2026-03-29"), p.startDate)
+        }
+
+        @Test
+        fun `start on 29 Feb finds the next leap year`() {
+            assertEquals(d("2028-02-29"), parse("Leap day party start 29 Feb").startDate)
+        }
+    }
 }
