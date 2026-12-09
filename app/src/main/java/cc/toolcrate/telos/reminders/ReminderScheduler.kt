@@ -41,7 +41,10 @@ class ReminderScheduler @Inject constructor(
 
     suspend fun reconcile() = lock.withLock {
         val now = Instant.ofEpochMilli(time.now())
-        val plan = ReminderPlanner.plan(db.tasks().all(), db.reminders().all(), now, time.zone())
+        val tasks = db.tasks().all()
+        val plan = ReminderPlanner.plan(tasks, db.reminders().all(), now, time.zone())
+        val today = LocalDate.ofInstant(now, time.zone()).toEpochDay()
+        notifier.dismissStale(tasks, focusChosen = tasks.any { it.focusOn == today && it.deletedAt == null && it.trashedAt == null })
         val (dueNow, later) = plan.partition { !it.fireAt.isAfter(now) }
 
         val previous = db.alarms().all().associateBy { it.reminderId }
@@ -113,7 +116,10 @@ class ReminderScheduler @Inject constructor(
     private fun pending(reminderId: String, code: Int, flags: Int): PendingIntent =
         PendingIntent.getBroadcast(
             context, code,
-            Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_FIRE).putExtra(ReminderReceiver.EXTRA_REMINDER, reminderId),
+            // The data makes each reminder's intent distinct, even if two ids share a hash code.
+            Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_FIRE)
+                .setData(android.net.Uri.fromParts("telos", "reminder/$reminderId", null))
+                .putExtra(ReminderReceiver.EXTRA_REMINDER, reminderId),
             flags or PendingIntent.FLAG_IMMUTABLE,
         )
 

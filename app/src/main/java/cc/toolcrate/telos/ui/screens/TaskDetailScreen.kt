@@ -1,5 +1,6 @@
 package cc.toolcrate.telos.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import cc.toolcrate.telos.ui.theme.ScreenTitle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -90,7 +91,7 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
     var showStart by remember { mutableStateOf(false) }
     var showCheckBack by remember { mutableStateOf(false) }
     var repeatText by remember(taskId) { mutableStateOf("") }
-    var newSubtask by remember { mutableStateOf("") }
+    var newSubtask by rememberSaveable { mutableStateOf("") }
     val current by rememberUpdatedState(task)
 
     fun save(change: (Task) -> Task) = scope.launch { vm.repo.updateTask(change(current)) }
@@ -103,6 +104,8 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
         }
     }
     DisposableEffect(taskId) { onDispose { saveText() } }
+    // Also when the app goes to the background, so a killed process doesn't lose the edit.
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { saveText() }
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(

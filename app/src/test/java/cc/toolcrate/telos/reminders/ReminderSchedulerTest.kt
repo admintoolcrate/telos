@@ -153,6 +153,37 @@ class ReminderSchedulerTest {
     }
 
     @Test
+    fun `a stale note's Complete doesn't complete the next occurrence`() = runTest {
+        val rule = RecurrenceCodec.encode(Recurrence(Freq.DAILY, anchor = LocalDate.parse("2026-11-19")))
+        val t = repo.addTask(TaskDraft("Walk", dueDate = day("2026-11-19"), dueMinute = 6 * 60, recurrence = rule,
+            reminders = listOf(ReminderSpec.Before(0))))
+        time.instant = Instant.parse("2026-11-19T11:30:00Z")
+        scheduler.reconcile()
+        assertEquals(1, notifications.allNotifications.size)
+        // Completed in the app: the task moves to tomorrow, and the note is taken back.
+        repo.complete(t.id)
+        scheduler.reconcile()
+        assertTrue(notifications.allNotifications.isEmpty())
+        // The old note's button, pressed anyway, leaves tomorrow's walk alone.
+        assertNull(repo.completeOccurrence(t.id, day("2026-11-19")))
+        assertEquals(day("2026-11-20"), repo.task(t.id)!!.dueDate)
+        assertEquals(1, db.completions().everything().size)
+        // Tomorrow's note completes tomorrow's walk.
+        assertNotNull(repo.completeOccurrence(t.id, day("2026-11-20")))
+        assertEquals(day("2026-11-21"), repo.task(t.id)!!.dueDate)
+    }
+
+    @Test
+    fun `completing a one-off task in the app takes its note back`() = runTest {
+        val t = repo.addTask(TaskDraft("Pills", dueDate = day("2026-11-19"), dueMinute = 4 * 60, reminders = listOf(ReminderSpec.Before(0))))
+        scheduler.reconcile()
+        assertEquals(1, notifications.allNotifications.size)
+        repo.complete(t.id)
+        scheduler.reconcile()
+        assertTrue(notifications.allNotifications.isEmpty())
+    }
+
+    @Test
     fun `boot, update, clock and zone changes reach the system receiver`() {
         val pm = shadowOf(app.packageManager)
         for (action in listOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED)) {

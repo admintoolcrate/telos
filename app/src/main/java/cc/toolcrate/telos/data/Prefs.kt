@@ -32,6 +32,8 @@ data class Settings(
     val appLock: Boolean = false,
     val lockTimeoutSeconds: Int = 60,
     val secureScreen: Boolean = false,
+    /** With the app lock on: widgets say "Locked" and nothing else. */
+    val hideWidgets: Boolean = false,
     /** Show cover titles inside the app too while the app is locked/unlocked. */
     val privateInApp: Boolean = false,
     val backupEnabled: Boolean = false,
@@ -68,6 +70,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         val appLock = booleanPreferencesKey("appLock")
         val lockTimeout = intPreferencesKey("lockTimeout")
         val secureScreen = booleanPreferencesKey("secureScreen")
+        val hideWidgets = booleanPreferencesKey("hideWidgets")
         val privateInApp = booleanPreferencesKey("privateInApp")
         val backupEnabled = booleanPreferencesKey("backupEnabled")
         val driveEnabled = booleanPreferencesKey("driveEnabled")
@@ -104,6 +107,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
             p[K.appLock] = s.appLock
             p[K.lockTimeout] = s.lockTimeoutSeconds
             p[K.secureScreen] = s.secureScreen
+            p[K.hideWidgets] = s.hideWidgets
             p[K.privateInApp] = s.privateInApp
             p[K.backupEnabled] = s.backupEnabled
             p[K.driveEnabled] = s.driveEnabled
@@ -126,6 +130,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         // 30 minutes was once a choice; the family list stops at 5, so it reads as 5.
         lockTimeoutSeconds = (this[K.lockTimeout] ?: 60).coerceAtMost(300),
         secureScreen = this[K.secureScreen] ?: false,
+        hideWidgets = this[K.hideWidgets] ?: false,
         privateInApp = this[K.privateInApp] ?: false,
         backupEnabled = this[K.backupEnabled] ?: false,
         driveEnabled = this[K.driveEnabled] ?: false,

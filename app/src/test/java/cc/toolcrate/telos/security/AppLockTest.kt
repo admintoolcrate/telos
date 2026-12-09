@@ -49,6 +49,15 @@ class AppLockTest {
     }
 
     @Test
+    fun `widgets hide only with the app lock on`() = runTest {
+        prefs.update { copy(appLock = false, hideWidgets = true) }
+        assertFalse(cc.toolcrate.telos.widget.widgetsHidden(prefs.current()))
+        prefs.update { copy(appLock = true) }
+        assertTrue(prefs.current().hideWidgets)
+        assertTrue(cc.toolcrate.telos.widget.widgetsHidden(prefs.current()))
+    }
+
+    @Test
     fun `PIN unlocks, wrong guesses slow down`() = runTest {
         val lock = AppLock(ctx, prefs, time)
         lock.setPin("2468")

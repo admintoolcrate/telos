@@ -86,11 +86,14 @@ class QuickAddActivity : FragmentActivity() {
                         verticalArrangement = Arrangement.Bottom,
                     ) {
                         Text("Add to Telos", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() })
+                        // While the app is locked, capture still works but shows none of your projects,
+                        // sections or goals, not even whether a typed name exists.
+                        val restricted = settings?.appLock == true && lock.locked.collectAsState().value
+                        LaunchedEffect(restricted) { vm.setRestricted(restricted) }
                         QuickAddPanel(
                             vm = vm,
-                            // While the app is locked, capture still works but doesn't list your projects.
                             projects = listOfNotNull(index.projects[Project.INBOX_ID]) +
-                                if (settings?.appLock == true && lock.locked.collectAsState().value) emptyList() else index.projectTree().map { it.first },
+                                if (restricted) emptyList() else index.projectTree().map { it.first },
                             today = vm.today(),
                             onSaved = { t ->
                                 val where = index.projects[t.projectId]?.name ?: "Inbox"

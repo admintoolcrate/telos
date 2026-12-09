@@ -63,8 +63,9 @@ The buttons under the line set the same things by hand: date, time, project, Imp
 - **Share** a link or some text to Telos from another app. Telos never visits the link.
 - **Select text** in another app and choose **Add to Telos** from the menu.
 
-While the app lock is on, these still let you add a task, but only to the Inbox, so your
-project names stay hidden.
+While the app is locked, these still let you add a task, but only to the Inbox. `#project`,
+`/section` and `^goal` stay in the title as plain text, so nothing shows which projects or goals
+exist; file the task once you've unlocked.
 
 ## A task
 
@@ -162,7 +163,8 @@ arrive on time.
 - **Add task**: one tap to add.
 
 Set how see-through they are in **Settings → Appearance → Widget transparency**. Tasks with a
-cover title show it there instead of the real title.
+cover title show it there instead of the real title. With the app lock on, **Hide widgets while
+locked** (Settings → Privacy) makes the Today widget say "Locked" and nothing else.
 
 ## Privacy and the app lock
 
@@ -174,7 +176,9 @@ In **Settings → Privacy**:
 
 - **App lock**: ask for your fingerprint, face, screen lock or a Telos PIN. Choose how soon it
   locks: immediately, after 1 minute or after 5 minutes.
-- **Hide from recent apps and screenshots**.
+- **Hide widgets while locked** (with the app lock on): the Today widget says "Locked" and
+  nothing else.
+- **Hide from recent apps and screenshots**: always on while the app lock is on.
 - **Cover titles in the app too**: show cover titles everywhere, not just outside the app.
 
 ## Your data
@@ -203,7 +207,8 @@ In the order they appear:
 - **Tasks**: Week starts on, Open on, Tasks in Focus, Quotations (a few short passages from
   Aristotle on Goals and the quarterly review).
 - **Reminders**: Default reminder, Morning plan, Hide on the lock screen.
-- **Privacy**: App lock, Telos PIN, Lock after, Hide from recent apps and screenshots, Cover
+- **Privacy**: App lock, Telos PIN, Lock after, Hide widgets while locked, Hide from recent apps
+  and screenshots, Cover
   titles in the app too, What leaves this device.
 - **Your data**: Import, export and backup.
 - **About**: Licences.

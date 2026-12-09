@@ -134,6 +134,16 @@ class Repository @Inject constructor(
         )
     }
 
+    /**
+     * Completes the task only if it's still the occurrence due on [dueDate] (null: no date). A
+     * notification's Complete button uses this: if the task was completed in the app meanwhile,
+     * a repeating task has moved to its next date and mustn't be completed again.
+     */
+    suspend fun completeOccurrence(id: String, dueDate: Long?): Undo? = db.withTransaction {
+        val task = tasks.get(id) ?: return@withTransaction null
+        if (task.dueDate != dueDate) null else complete(id)
+    }
+
     suspend fun reopen(id: String) = db.withTransaction {
         val task = tasks.get(id) ?: return@withTransaction
         tasks.upsert(Completing.reopen(task, stamp))

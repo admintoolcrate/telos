@@ -96,6 +96,7 @@ file says where things stand. Update it when you finish a piece of work.
 
 - **The database** isn't encrypted at rest beyond Android's own storage encryption. The "What
   leaves this device" page says so.
-- **Capture while locked** lists only the Inbox as a destination, so project names stay hidden.
+- **Capture while locked** files only to the Inbox; `#project`, `/section` and `^goal` stay text,
+  so it never shows which names exist.
 - **`Task.priority`** stays in the schema as a legacy column. v1 P1/P2 became Important in the
   migration.

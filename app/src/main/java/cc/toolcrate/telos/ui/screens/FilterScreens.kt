@@ -1,5 +1,6 @@
 package cc.toolcrate.telos.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import cc.toolcrate.telos.ui.theme.ScreenTitle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -149,7 +150,7 @@ fun FilterEditScreen(id: String?, state: AppState, vm: AppViewModel, nav: Nav, o
 
 @Composable
 fun SearchScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: SelectionHandle) {
-    var text by remember { mutableStateOf("") }
+    var text by rememberSaveable { mutableStateOf("") }
     var hits by remember { mutableStateOf<List<Task>>(emptyList()) }
     LaunchedEffect(text) { hits = vm.repo.search(text) }
     val idx = state.index

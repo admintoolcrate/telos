@@ -58,6 +58,11 @@ data class QuickAddState(
     val defaultDate: LocalDate? = null,
     val parentId: String? = null,
     val goalId: String? = null,
+    /**
+     * Capture while the app is locked: `#project`, `/section` and `^goal` stay plain text and the
+     * task goes to the Inbox, so the panel never shows (or creates) what exists behind the lock.
+     */
+    val restricted: Boolean = false,
 )
 
 /** The parsed text with the hand-picked values applied: what Save will create. */
@@ -94,6 +99,7 @@ class QuickAddViewModel @Inject constructor(
         )
     }
 
+    fun setRestricted(on: Boolean) = _state.update { it.copy(restricted = on, projectId = if (on) Pick.None else it.projectId) }
     fun setText(text: String) = _state.update { it.copy(text = text) }
     fun dismiss(kind: TokenKind, text: String) = _state.update { it.copy(ignore = it.ignore + (kind to text)) }
     fun pickDate(d: LocalDate?) = _state.update { it.copy(date = d?.let { v -> Pick.Value(v) } ?: Pick.Cleared) }
@@ -103,6 +109,12 @@ class QuickAddViewModel @Inject constructor(
     fun setFocus(on: Boolean) = _state.update { it.copy(focus = Pick.Value(on)) }
 
     fun context(s: QuickAddState = _state.value, snap: Snapshot = snapshot.value): ParseContext {
+        if (s.restricted) {
+            return ParseContext(
+                now = LocalDateTime.now(time.clock()), dayFirst = dayFirst(), ignore = s.ignore,
+                defaultProjectId = Project.INBOX_ID,
+            )
+        }
         val live = snap.projects.filter { it.deletedAt == null && it.trashedAt == null && it.archivedAt == null }
         return ParseContext(
             now = LocalDateTime.now(time.clock()),
@@ -117,7 +129,12 @@ class QuickAddViewModel @Inject constructor(
     }
 
     fun preview(s: QuickAddState, snap: Snapshot = snapshot.value): Preview {
-        val parsed = QuickAddParser.parse(s.text, context(s, snap))
+        val parsed = QuickAddParser.parse(s.text, context(s, snap)).let { p ->
+            if (!s.restricted) return@let p
+            // Locked: names of projects, sections and goals are kept as text.
+            val hidden = p.spans.filter { it.kind in RESTRICTED_KINDS }.map { it.kind to it.text }
+            if (hidden.isEmpty()) p else QuickAddParser.parse(s.text, context(s.copy(ignore = s.ignore + hidden), snap))
+        }
         val date = when (val d = s.date) {
             is Pick.Value -> d.value
             Pick.Cleared -> null
@@ -134,7 +151,7 @@ class QuickAddViewModel @Inject constructor(
             else -> when (val r = parsed.project) {
                 is Ref.Existing -> r.id to r.name
                 is Ref.New -> null to r.name
-                null -> s.defaultProjectId to projects[s.defaultProjectId]?.name
+                null -> (if (s.restricted) Project.INBOX_ID else s.defaultProjectId).let { it to projects[it]?.name }
             }
         }
         val important = (s.important as? Pick.Value)?.value ?: parsed.important
@@ -174,7 +191,7 @@ class QuickAddViewModel @Inject constructor(
             )
         )
         // Ready for the next one, keeping where it goes.
-        _state.update { QuickAddState(defaultProjectId = it.defaultProjectId, defaultSectionId = it.defaultSectionId, defaultDate = it.defaultDate, parentId = it.parentId, goalId = it.goalId) }
+        _state.update { QuickAddState(defaultProjectId = it.defaultProjectId, defaultSectionId = it.defaultSectionId, defaultDate = it.defaultDate, parentId = it.parentId, goalId = it.goalId, restricted = it.restricted) }
         return task
     }
 
@@ -183,3 +200,5 @@ class QuickAddViewModel @Inject constructor(
         return pattern.indexOf('d') < pattern.indexOf('M')
     }
 }
+
+private val RESTRICTED_KINDS = setOf(TokenKind.PROJECT, TokenKind.SECTION, TokenKind.GOAL)
