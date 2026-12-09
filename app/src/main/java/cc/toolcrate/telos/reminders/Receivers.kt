@@ -80,7 +80,11 @@ class SystemEventsReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED) return
-        work { scheduler.reconcile() }
+        work {
+            scheduler.reconcile()
+            // A new day or zone can change what "today" holds.
+            runCatching { cc.toolcrate.telos.widget.refreshWidgets(context.applicationContext) }
+        }
     }
 
     companion object {

@@ -64,6 +64,18 @@ file says where things stand. Update it when you finish a piece of work.
 - **Morning plan**: an optional notification at a chosen time (Settings, Reminders), only on days
   Focus is still empty; `PlanNudge` in `:domain` decides.
 - **Boards**: drag cards within and between columns (with Move up/down/Move to actions).
+- **Review before device testing** fixed:
+  - a stale reminder's Complete button could complete a repeating task's next occurrence; notes
+    are now taken back when their task is completed, trashed or moved, and the morning note once
+    Focus is chosen
+  - notification taps while the app is open (Plan, the same task twice)
+  - capture while locked showing which project names exist
+  - the missing "Hide widgets while locked" setting; recent-apps hiding is on with the lock
+  - "Immediately" locking on rotation, and being locked out with no PIN and no phone lock
+  - goals that couldn't be restored from the trash; projects and goals never purged; a task
+    restored from a trashed project now lands in the Inbox
+  - a Search focus crash; screens reading the phone's zone directly; typed text lost on rotation
+  - `AccessibilityTest` now covers every screen, the board included
 - **Documentation**: the user guide `docs/guide.md` (telos.toolcrate.cc/guide/, linked from the
   home page and README) and `DEVELOPING.md` for working on the code. Both are kept up with every
   change (rule in `CLAUDE.md`).
