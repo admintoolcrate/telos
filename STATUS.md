@@ -76,6 +76,10 @@ file says where things stand. Update it when you finish a piece of work.
     restored from a trashed project now lands in the Inbox
   - a Search focus crash; screens reading the phone's zone directly; typed text lost on rotation
   - `AccessibilityTest` now covers every screen, the board included
+- **Old phones**: `LocalDate.ofInstant` (Android 14+) was used in the scheduler, the morning
+  note and five screens, so on Android 8–13 they would have crashed. Core library desugaring now
+  back-ports `java.time`; lint (warnings as errors) runs in CI and before every commit; the
+  `:app` tests run on API 26 and 35. `assembleRelease` (R8) builds cleanly.
 - **Documentation**: the user guide `docs/guide.md` (telos.toolcrate.cc/guide/, linked from the
   home page and README) and `DEVELOPING.md` for working on the code. Both are kept up with every
   change (rule in `CLAUDE.md`).

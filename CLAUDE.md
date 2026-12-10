@@ -26,8 +26,12 @@ commands or tests updates `DEVELOPING.md`.
   the app's colours come only from `cloth` and `foil` in `docs/_config.yml`.
 
 ## Commands
-- `./gradlew assembleDebug test` must pass before every commit. (`test` runs the `:domain`
-  JUnit 5 suites and the `:app` Robolectric suites; release unit tests are disabled.)
+- `./gradlew assembleDebug lintDebug test` must pass before every commit. (`test` runs the
+  `:domain` JUnit 5 suites and the `:app` Robolectric suites on Android 8 and 15, API 26 and 35;
+  release unit tests are disabled.) Lint treats warnings as errors: it is what catches an API
+  newer than minSdk 26, which the JVM tests can't.
+- `java.time` is back-ported by core library desugaring; don't remove it (`LocalDate.ofInstant`
+  and friends are Android 14+).
 - The Android SDK lives outside the repo; `local.properties` (git-ignored) points at it.
 - Room schemas are exported to `app/schemas/` and committed.
 

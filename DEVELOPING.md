@@ -27,7 +27,8 @@ commit.
 
 | Command | What it does |
 |---|---|
-| `./gradlew assembleDebug test` | Builds the app and runs every unit test. Must pass before each commit. |
+| `./gradlew assembleDebug lintDebug test` | Builds the app, lints it and runs every unit test. Must pass before each commit. |
+| `./gradlew assembleRelease` | The shrunk (R8) release APK, unsigned without a key: checks nothing breaks when minified. |
 | `./gradlew :domain:test` | The pure-Kotlin suites only (fast). |
 | `./gradlew :app:testDebugUnitTest --tests '*RenderTest*'` | Draws real screens to `app/build/screens/`. |
 | `./gradlew :app:testDebugUnitTest --tests '*StoreScreenshots*'` | Draws the Play screenshots to `app/build/store-screenshots/`. |
@@ -36,8 +37,19 @@ commit.
 | `cd docs && jekyll build` (or `jekyll serve`) | Builds (or serves) the website. |
 | `./gradlew bundleRelease` | The signed Play bundle; see `docs/play-store/RELEASE.md`. |
 
-CI (`.github/workflows/build.yml`) runs the quotation check, the tests and a debug build on every
-push outside `docs/`, and keeps the rendered screens as an artifact.
+CI (`.github/workflows/build.yml`) runs the quotation check, lint, the tests and a debug build on
+every push outside `docs/`, and keeps the rendered screens (and, on failure, the lint report) as
+artifacts.
+
+### Old phones
+
+minSdk is 26 (Android 8). The JVM tests can't tell when code calls something newer, because the
+JVM has every `java.time` method; two things guard it instead:
+
+- **Core library desugaring** (`coreLibraryDesugaring` in `app/build.gradle.kts`) back-ports
+  `java.time`, so `LocalDate.ofInstant` (Android 14+) works on Android 8, in `:app` and `:domain`.
+- **Lint** (`lintDebug`, warnings are errors) flags any other call above API 26. Suppress one only
+  with a version check beside it, or a comment saying why it's safe.
 
 ## Modules
 
@@ -104,7 +116,7 @@ Only `backup/NetworkGate.kt` may open a connection, and only while backup is on.
 
 - **`:domain`** (JUnit 5): every parser, planner and rule. The quick-add, recurrence, reminder and
   morning-note suites carry the DST, leap-year and time-zone cases.
-- **`:app`** (Robolectric, JUnit 4), run with a plain `Application` (see
+- **`:app`** (Robolectric, JUnit 4), run on Android 8 and 15 (API 26 and 35), with a plain `Application` (see
   `app/src/test/resources/robolectric.properties`) so `TelosApp`'s background work doesn't run
   beside a test. Tests build what they need: `testRepository`, `testAppViewModel`, `FakeTime`.
   - `RepositoryTest`, `MigrationTest` (one test per schema version), `DataTransferTest`,
