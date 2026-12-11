@@ -114,7 +114,8 @@ object QuickAddParser {
         val h = m.groupValues[1].replace(',', '.').toDoubleOrNull()
         val min = m.groupValues[2].toIntOrNull()
         if (h == null && min == null) return null
-        return ((h ?: 0.0) * 60).toInt() + (min ?: 0)
+        // "~0m" isn't an estimate: it stays in the title.
+        return (((h ?: 0.0) * 60).toInt() + (min ?: 0)).takeIf { it > 0 }
     }
 
     // --- Reminders ---------------------------------------------------------------------------

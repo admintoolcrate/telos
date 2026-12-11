@@ -31,6 +31,7 @@ class ReminderScheduler @Inject constructor(
     private val time: TimeSource,
     private val notifier: Notifier,
     private val prefs: Prefs,
+    private val device: cc.toolcrate.telos.data.DeviceIdentity,
 ) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val lock = Mutex()
@@ -99,7 +100,9 @@ class ReminderScheduler @Inject constructor(
         val task = db.tasks().get(p.taskId) ?: return
         notifier.show(task, p.reminderId, quiet = p.missed)
         val r = db.reminders().get(p.reminderId) ?: return
-        db.reminders().upsert(r.copy(lastFiredFor = p.nominal.toEpochMilli(), snoozedUntil = null))
+        // A write like any other: stamped, so a backup merge carries it (and the other phone
+        // doesn't ring again for the same moment).
+        db.reminders().upsert(r.copy(lastFiredFor = p.nominal.toEpochMilli(), snoozedUntil = null, updatedAt = time.now(), deviceId = device.deviceId))
     }
 
     private fun set(p: PlannedAlarm) =

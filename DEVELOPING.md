@@ -116,6 +116,10 @@ Only `backup/NetworkGate.kt` may open a connection, and only while backup is on.
 
 - **`:domain`** (JUnit 5): every parser, planner and rule. The quick-add, recurrence, reminder and
   morning-note suites carry the DST, leap-year and time-zone cases.
+  Seeded random tests check what must hold for any input: `QuickAddFuzzTest` (never throws,
+  chips match the text), `RecurrencePropertyTest` (occurrences move forward, match the rule,
+  completing on time never skips one) and `MergePropertyTest` (merge order doesn't matter,
+  merging twice changes nothing). A failure prints the input; add it as a plain test.
 - **`:app`** (Robolectric, JUnit 4), run on Android 8 and 15 (API 26 and 35), with a plain `Application` (see
   `app/src/test/resources/robolectric.properties`) so `TelosApp`'s background work doesn't run
   beside a test. Tests build what they need: `testRepository`, `testAppViewModel`, `FakeTime`.

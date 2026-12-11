@@ -80,6 +80,13 @@ file says where things stand. Update it when you finish a piece of work.
   note and five screens, so on Android 8–13 they would have crashed. Core library desugaring now
   back-ports `java.time`; lint (warnings as errors) runs in CI and before every commit; the
   `:app` tests run on API 26 and 35. `assembleRelease` (R8) builds cleanly.
+- **Deep review of the risky code** (10 December):
+  - reminders ringing on time were posted silently, as if missed (and snoozes too); up to 15
+    minutes late now counts as on time; a reminder never rings for a moment before it was set
+  - an unknown pinned zone or a damaged minute no longer stops every reminder being planned
+  - `~0m` was a zero-minute estimate
+  - merging was not order-independent on a full tie; a rung reminder now stamps `updatedAt`
+  - seeded random tests for quick add, repeat rules and merging
 - **Documentation**: the user guide `docs/guide.md` (telos.toolcrate.cc/guide/, linked from the
   home page and README) and `DEVELOPING.md` for working on the code. Both are kept up with every
   change (rule in `CLAUDE.md`).
@@ -89,7 +96,7 @@ file says where things stand. Update it when you finish a piece of work.
 1. **`docs/family-look.md`** still says "Telos's priority colours are the one other exception" (under
    colour). Telos has none now. The file is shared by all five apps, so make the change in all five
    or ask the Visual Style session; this repo's session can't reach the others.
-2. **Pull request** from `claude/ecstatic-pasteur-f6wzwa` into `main`.
+2. **Pull request** #8 from `claude/ecstatic-pasteur-f6wzwa` into `main`: review and merge.
 3. **Try it on a phone.** Nothing has run on a device yet. Install a release build and check:
    - reminders fire, Complete and Snooze work from the notification, and they survive a reboot
    - the lock screen hides the content

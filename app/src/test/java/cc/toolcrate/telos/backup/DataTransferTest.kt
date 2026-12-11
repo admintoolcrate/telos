@@ -29,13 +29,14 @@ class DataTransferTest {
 
     @Test
     fun `export into a fresh install, then merge both ways`() = runTest {
-        val (a, repoA) = setup()
+        val time = FakeTime()
+        val (a, repoA) = setup(time)
         repoA.ensureInbox()
         val t = repoA.addTask(TaskDraft("Write chapter", labels = listOf("deep")))
         repoA.trash(listOf(repoA.addTask(TaskDraft("Old")).id))
         val json = a.exportJson()
 
-        val (b, repoB) = setup()
+        val (b, repoB) = setup(time)
         val r = b.merge(Codec.decode(json)!!.snapshot)
         assertTrue(r.fromIncoming > 0)
         val snap = repoB.snapshot.first()
@@ -44,6 +45,7 @@ class DataTransferTest {
         assertNotNull(snap.tasks.first { it.title == "Old" }.trashedAt)
 
         // A newer edit on B survives merging A's older copy again.
+        time.advanceMinutes(1)
         repoB.updateTask(repoB.task(t.id)!!.copy(title = "Write chapter two", updatedAt = 0))
         b.merge(Codec.decode(json)!!.snapshot)
         assertEquals("Write chapter two", repoB.task(t.id)!!.title)
