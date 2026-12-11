@@ -1,6 +1,6 @@
 name: Build
 
-# Every push: unit tests and a debug APK.
+# Every push: lint, unit tests and a debug APK.
 # Release runs ("Run workflow" with "release" ticked, or a pushed tag like v0.1.0) also build the
 # signed Play bundle and, once the Play service account is set up, send it to Internal testing.
 # See docs/play-store/RELEASE.md.
@@ -36,12 +36,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Verify quotations against the Perseus texts
         run: python3 tools/verify_quotes.py
-      - name: Unit tests and debug APK
-        run: ./gradlew test assembleDebug
+      - name: Lint, unit tests and debug APK
+        run: ./gradlew lintDebug test assembleDebug
       - uses: actions/upload-artifact@v5
         with:
           name: telos-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: telos-lint
+          path: app/build/reports/lint-results-debug.html
       - uses: actions/upload-artifact@v5
         if: always()
         with:

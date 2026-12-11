@@ -1,5 +1,6 @@
 package cc.toolcrate.telos.ui.goals
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
@@ -94,8 +95,8 @@ fun QuoteBlock(q: cc.toolcrate.telos.domain.quotes.Quote, modifier: Modifier = M
 }
 
 /** "4 things done this month · last on Tuesday", or a quiet prompt when nothing yet. */
-private fun ongoingLine(s: GoalSummary, today: LocalDate): String {
-    val last = s.lastDone?.let { Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()), today) }
+private fun ongoingLine(s: GoalSummary, today: LocalDate, zone: ZoneId): String {
+    val last = s.lastDone?.let { Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(it), zone), today) }
     return when {
         s.recentDone > 0 -> "${s.recentDone} done in the last 30 days" + (last?.let { " · last $it" } ?: "")
         last != null -> "Last done $last"
@@ -105,7 +106,7 @@ private fun ongoingLine(s: GoalSummary, today: LocalDate): String {
 
 /** Measured from the end of the app's today, not the wall clock, so a screen agrees with its date. */
 private fun goals(state: AppState): Goals {
-    val zone = ZoneId.systemDefault()
+    val zone = state.zone
     return Goals(state.index, state.today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1, zone)
 }
 
@@ -155,7 +156,7 @@ private fun GoalCard(s: GoalSummary, state: AppState, vm: AppViewModel, nav: Nav
                 Why(s.goal.why, maxLines = 2)
                 s.nextStep?.let { Text("Next: " + vm.titleFor(it.task, state), style = MaterialTheme.typography.bodyMedium, color = paper.ink, modifier = Modifier.padding(top = 8.dp)) }
                 s.goal.targetDate?.takeIf { !s.ongoing }?.let { Text("By " + Format.day(LocalDate.ofEpochDay(it), state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted) }
-                if (s.ongoing) Text(ongoingLine(s, state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted)
+                if (s.ongoing) Text(ongoingLine(s, state.today, state.zone), style = MaterialTheme.typography.bodySmall, color = paper.muted)
             }
             if (!s.ongoing) ProgressRing(s.done, s.total)
         }
@@ -248,7 +249,7 @@ fun GoalDetailScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, se
                 Why(goal.why)
                 goal.targetDate?.let { Text("By " + Format.longDay(LocalDate.ofEpochDay(it), state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(top = 4.dp)) }
                 if (s.ongoing) {
-                    Text(ongoingLine(s, state.today), color = paper.muted, modifier = Modifier.padding(top = 16.dp))
+                    Text(ongoingLine(s, state.today, state.zone), color = paper.muted, modifier = Modifier.padding(top = 16.dp))
                 } else {
                     Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         ProgressRing(s.done, s.total, 56.dp)
@@ -327,11 +328,11 @@ fun GoalDetailScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, se
 @Composable
 fun GoalEditScreen(id: String?, state: AppState, vm: AppViewModel, nav: Nav) {
     val existing = id?.takeIf { it != "new" }?.let { state.index.goals[it] }
-    var title by remember { mutableStateOf(existing?.title.orEmpty()) }
-    var why by remember { mutableStateOf(existing?.why.orEmpty()) }
-    var target by remember { mutableStateOf(existing?.targetDate) }
-    var cover by remember { mutableStateOf(existing?.coverTitle.orEmpty()) }
-    var kind by remember { mutableStateOf(existing?.kind ?: GoalKind.FINISH) }
+    var title by rememberSaveable(id) { mutableStateOf(existing?.title.orEmpty()) }
+    var why by rememberSaveable(id) { mutableStateOf(existing?.why.orEmpty()) }
+    var target by rememberSaveable(id) { mutableStateOf(existing?.targetDate) }
+    var cover by rememberSaveable(id) { mutableStateOf(existing?.coverTitle.orEmpty()) }
+    var kind by rememberSaveable(id) { mutableStateOf(existing?.kind ?: GoalKind.FINISH) }
     var pick by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -388,7 +389,7 @@ fun ReviewScreen(state: AppState, vm: AppViewModel, nav: Nav) {
     val review = goals(state).review(state.today)
     val paper = LocalPaper.current
     val scope = rememberCoroutineScope()
-    var note by remember { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
     val notes = state.index.snapshot.reviews.filter { it.deletedAt == null }.sortedByDescending { it.createdAt }
     ListBody {
         item("title") {

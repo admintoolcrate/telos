@@ -31,6 +31,7 @@ class ReminderScheduler @Inject constructor(
     private val time: TimeSource,
     private val notifier: Notifier,
     private val prefs: Prefs,
+    private val device: cc.toolcrate.telos.data.DeviceIdentity,
 ) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val lock = Mutex()
@@ -41,7 +42,10 @@ class ReminderScheduler @Inject constructor(
 
     suspend fun reconcile() = lock.withLock {
         val now = Instant.ofEpochMilli(time.now())
-        val plan = ReminderPlanner.plan(db.tasks().all(), db.reminders().all(), now, time.zone())
+        val tasks = db.tasks().all()
+        val plan = ReminderPlanner.plan(tasks, db.reminders().all(), now, time.zone())
+        val today = LocalDate.ofInstant(now, time.zone()).toEpochDay()
+        notifier.dismissStale(tasks, focusChosen = tasks.any { it.focusOn == today && it.deletedAt == null && it.trashedAt == null })
         val (dueNow, later) = plan.partition { !it.fireAt.isAfter(now) }
 
         val previous = db.alarms().all().associateBy { it.reminderId }
@@ -96,7 +100,9 @@ class ReminderScheduler @Inject constructor(
         val task = db.tasks().get(p.taskId) ?: return
         notifier.show(task, p.reminderId, quiet = p.missed)
         val r = db.reminders().get(p.reminderId) ?: return
-        db.reminders().upsert(r.copy(lastFiredFor = p.nominal.toEpochMilli(), snoozedUntil = null))
+        // A write like any other: stamped, so a backup merge carries it (and the other phone
+        // doesn't ring again for the same moment).
+        db.reminders().upsert(r.copy(lastFiredFor = p.nominal.toEpochMilli(), snoozedUntil = null, updatedAt = time.now(), deviceId = device.deviceId))
     }
 
     private fun set(p: PlannedAlarm) =
@@ -113,7 +119,10 @@ class ReminderScheduler @Inject constructor(
     private fun pending(reminderId: String, code: Int, flags: Int): PendingIntent =
         PendingIntent.getBroadcast(
             context, code,
-            Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_FIRE).putExtra(ReminderReceiver.EXTRA_REMINDER, reminderId),
+            // The data makes each reminder's intent distinct, even if two ids share a hash code.
+            Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_FIRE)
+                .setData(android.net.Uri.fromParts("telos", "reminder/$reminderId", null))
+                .putExtra(ReminderReceiver.EXTRA_REMINDER, reminderId),
             flags or PendingIntent.FLAG_IMMUTABLE,
         )
 

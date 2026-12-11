@@ -35,7 +35,7 @@ sealed interface PinResult {
  * Argon2id, slowed down after wrong guesses).
  */
 @Singleton
-class AppLock @Inject constructor(
+open class AppLock @Inject constructor(
     @ApplicationContext private val context: Context,
     private val prefs: Prefs,
     private val time: TimeSource,
@@ -48,7 +48,9 @@ class AppLock @Inject constructor(
 
     suspend fun onForeground() {
         val s = prefs.current()
-        if (!s.appLock) { _locked.value = false; firstStart = false; return }
+        // With no Telos PIN and no screen lock on the phone there's nothing to unlock with:
+        // never lock someone out of their own tasks.
+        if (!s.appLock || !canUnlock()) { _locked.value = false; firstStart = false; return }
         val away = backgroundedAt?.let { time.now() - it }
         if (firstStart || away == null || away >= s.lockTimeoutSeconds * 1000L) _locked.value = true
         firstStart = false
@@ -61,7 +63,7 @@ class AppLock @Inject constructor(
     fun lockNow() { _locked.value = true }
 
     /** Whether the phone can confirm it's you (fingerprint, face, or its own PIN/pattern). */
-    fun deviceCanAuthenticate(): Boolean =
+    open fun deviceCanAuthenticate(): Boolean =
         BiometricManager.from(context).canAuthenticate(BIOMETRIC_STRONG or DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS
 
     fun promptDevice(activity: FragmentActivity, onSuccess: () -> Unit) {
@@ -77,6 +79,9 @@ class AppLock @Inject constructor(
     }
 
     fun hasPin(): Boolean = store.contains("pin")
+
+    /** Whether there's any way to unlock: a Telos PIN or the phone's own lock. */
+    fun canUnlock(): Boolean = hasPin() || deviceCanAuthenticate()
 
     suspend fun setPin(pin: String) = withContext(Dispatchers.Default) {
         val r = Pin.create(pin)

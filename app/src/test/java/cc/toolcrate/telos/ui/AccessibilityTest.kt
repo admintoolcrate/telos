@@ -108,5 +108,24 @@ class AccessibilityTest {
     @Test fun plan() { val vm = testAppViewModel(); check("Plan") { cc.toolcrate.telos.ui.screens.PlanScreen(state, vm, nav) } }
     @Test fun weekly() { val vm = testAppViewModel(); check("Weekly") { cc.toolcrate.telos.ui.screens.WeeklyReviewScreen(state, vm, nav, sel) } }
     @Test fun later() { val vm = testAppViewModel(); check("Later") { cc.toolcrate.telos.ui.screens.LaterScreen(state, vm, nav, sel) } }
+    @Test fun waiting() { val vm = testAppViewModel(); check("Waiting") { cc.toolcrate.telos.ui.screens.WaitingScreen(state, vm, nav, sel) } }
+    @Test fun search() { val vm = testAppViewModel(); check("Search") { cc.toolcrate.telos.ui.screens.SearchScreen(state, vm, nav, sel) } }
+    @Test fun completed() { val vm = testAppViewModel(); check("Completed") { cc.toolcrate.telos.ui.screens.CompletedScreen(state, vm, nav) } }
+    @Test fun archive() { val vm = testAppViewModel(); check("Archive") { cc.toolcrate.telos.ui.screens.ArchiveScreen(state, vm, nav) } }
+    @Test fun trash() { val vm = testAppViewModel(); check("Trash") { cc.toolcrate.telos.ui.screens.TrashScreen(state, vm, nav) } }
+    @Test fun newFilter() { val vm = testAppViewModel(); check("New saved view") { cc.toolcrate.telos.ui.screens.FilterScreen("new", state, vm, nav, sel) } }
+    @Test fun newGoal() { val vm = testAppViewModel(); check("New goal") { cc.toolcrate.telos.ui.goals.GoalEditScreen("new", state, vm, nav) } }
+    @Test fun editGoal() { val vm = testAppViewModel(); check("Edit goal") { cc.toolcrate.telos.ui.goals.GoalEditScreen("g", state, vm, nav) } }
+    @Test fun nextSteps() { val vm = testAppViewModel(); check("Next steps") { cc.toolcrate.telos.ui.goals.NextStepsScreen(state, vm, nav) } }
+    @Test fun review() { val vm = testAppViewModel(); check("Quarterly review") { cc.toolcrate.telos.ui.goals.ReviewScreen(state, vm, nav) } }
+    @Test fun privacy() { check("Privacy") { cc.toolcrate.telos.backup.PrivacyScreen(state, nav) } }
+    @Test fun licences() { check("Licences") { cc.toolcrate.telos.ui.screens.LicencesScreen(nav) } }
+    @Test fun board() {
+        val vm = testAppViewModel()
+        val boardState = state.copy(index = Index(state.index.snapshot.copy(
+            projects = state.index.snapshot.projects.map { if (it.id == "w") it.copy(viewMode = cc.toolcrate.telos.domain.model.ViewMode.BOARD) else it },
+        )))
+        check("Board") { ProjectScreen("w", boardState, vm, nav, sel) }
+    }
     @Test fun settings() { val vm = testAppViewModel(); check("Settings") { SettingsScreen(state, vm, nav, vm.lock) } }
 }

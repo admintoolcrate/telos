@@ -48,7 +48,7 @@ class ReminderSchedulerTest {
         db = inMemoryDb()
         repo = testRepository(db, time)
         repo.ensureInbox()
-        scheduler = ReminderScheduler(app, db, time, Notifier(app, Prefs(app), time), Prefs(app))
+        scheduler = ReminderScheduler(app, db, time, Notifier(app, Prefs(app), time), Prefs(app), cc.toolcrate.telos.data.DeviceIdentity(app, time))
         // Only this test's alarms.
         alarms.scheduledAlarms.toList().forEach { alarms.scheduledAlarms.remove(it) }
     }
@@ -88,6 +88,8 @@ class ReminderSchedulerTest {
         assertEquals(Notification.VISIBILITY_PRIVATE, n.visibility)
         assertEquals("Telos", n.publicVersion.extras.getString(Notification.EXTRA_TITLE))
         assertEquals(3, n.actions.size)
+        // On time, so it rings out loud (a missed one is posted quietly).
+        assertEquals(Notification.PRIORITY_HIGH, n.priority)
         // Marked as fired: it won't ring again for the same moment.
         assertNotNull(repo.reminder(r.id)!!.lastFiredFor)
         scheduler.reconcile()
@@ -127,8 +129,11 @@ class ReminderSchedulerTest {
 
     @Test
     fun `missed while off is delivered once on reconcile`() = runTest {
+        time.instant = Instant.parse("2026-11-19T08:00:00Z") // 03:00 EST: set the night before
         repo.addTask(TaskDraft("Pills", dueDate = day("2026-11-19"), dueMinute = 4 * 60, reminders = listOf(ReminderSpec.Before(0))))
-        scheduler.reconcile() // 05:00 EST now; 04:00 was an hour ago.
+        time.instant = Instant.parse("2026-11-19T10:00:00Z")
+        scheduler.reconcile() // 05:00 EST now; 04:00 was an hour ago, while the phone was off.
+        assertEquals(Notification.PRIORITY_LOW, notifications.allNotifications.single().priority)
         assertEquals(1, notifications.allNotifications.size)
         scheduler.reconcile()
         assertEquals(1, notifications.allNotifications.size)
@@ -150,6 +155,39 @@ class ReminderSchedulerTest {
             listOf(Instant.parse("2026-11-20T10:00:00Z"), Instant.parse("2026-11-20T11:00:00Z")).map { it.toEpochMilli() },
             db.alarms().all().map { it.triggerAt }.sorted(),
         )
+    }
+
+    @Test
+    fun `a stale note's Complete doesn't complete the next occurrence`() = runTest {
+        val rule = RecurrenceCodec.encode(Recurrence(Freq.DAILY, anchor = LocalDate.parse("2026-11-19")))
+        val t = repo.addTask(TaskDraft("Walk", dueDate = day("2026-11-19"), dueMinute = 6 * 60, recurrence = rule,
+            reminders = listOf(ReminderSpec.Before(0))))
+        time.instant = Instant.parse("2026-11-19T11:30:00Z")
+        scheduler.reconcile()
+        assertEquals(1, notifications.allNotifications.size)
+        // Completed in the app: the task moves to tomorrow, and the note is taken back.
+        repo.complete(t.id)
+        scheduler.reconcile()
+        assertTrue(notifications.allNotifications.isEmpty())
+        // The old note's button, pressed anyway, leaves tomorrow's walk alone.
+        assertNull(repo.completeOccurrence(t.id, day("2026-11-19")))
+        assertEquals(day("2026-11-20"), repo.task(t.id)!!.dueDate)
+        assertEquals(1, db.completions().everything().size)
+        // Tomorrow's note completes tomorrow's walk.
+        assertNotNull(repo.completeOccurrence(t.id, day("2026-11-20")))
+        assertEquals(day("2026-11-21"), repo.task(t.id)!!.dueDate)
+    }
+
+    @Test
+    fun `completing a one-off task in the app takes its note back`() = runTest {
+        time.instant = Instant.parse("2026-11-19T08:00:00Z")
+        val t = repo.addTask(TaskDraft("Pills", dueDate = day("2026-11-19"), dueMinute = 4 * 60, reminders = listOf(ReminderSpec.Before(0))))
+        time.instant = Instant.parse("2026-11-19T10:00:00Z")
+        scheduler.reconcile()
+        assertEquals(1, notifications.allNotifications.size)
+        repo.complete(t.id)
+        scheduler.reconcile()
+        assertTrue(notifications.allNotifications.isEmpty())
     }
 
     @Test

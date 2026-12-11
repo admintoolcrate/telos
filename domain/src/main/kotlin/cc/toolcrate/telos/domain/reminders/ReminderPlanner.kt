@@ -33,6 +33,13 @@ object ReminderPlanner {
     /** Missed reminders older than this are dropped instead of delivered late. */
     val MISSED_WINDOW: Duration = Duration.ofHours(24)
 
+    /**
+     * Up to this late still counts as on time, and rings out loud: an alarm is planned a minute
+     * ahead when it rings, and inexact alarms (no exact-alarm permission) can be minutes late.
+     * Later than this, it was missed (the phone was off) and is delivered quietly.
+     */
+    val ON_TIME_GRACE: Duration = Duration.ofMinutes(15)
+
     /** AlarmManager allows ~500 per app; keep well under, and reconcile often. */
     const val LIMIT = 64
 
@@ -57,15 +64,19 @@ object ReminderPlanner {
             .mapNotNull { r ->
                 val task = byId[r.taskId] ?: return@mapNotNull null
                 if (task.deletedAt != null || task.trashedAt != null || task.completedAt != null) return@mapNotNull null
-                val nominal = nominal(r, task, zone) ?: return@mapNotNull null
+                // One damaged record (a minute out of range, from an import) mustn't stop the rest.
+                val nominal = runCatching { nominal(r, task, zone) }.getOrNull() ?: return@mapNotNull null
                 val snooze = r.snoozedUntil?.let(Instant::ofEpochMilli)
+                fun late(at: Instant) = Duration.between(at, now) > ON_TIME_GRACE
                 when {
                     // Snoozed: rings at the snooze time, even if that's slightly past.
-                    snooze != null -> PlannedAlarm(r.id, task.id, nominal, if (snooze.isBefore(now)) now else snooze, missed = snooze.isBefore(now))
+                    snooze != null -> PlannedAlarm(r.id, task.id, nominal, if (snooze.isBefore(now)) now else snooze, missed = late(snooze))
                     r.lastFiredFor == nominal.toEpochMilli() -> null
-                    // Already fired for an earlier moment and the task hasn't moved: nothing to do.
+                    // A moment from before the reminder was set (a reminder added to a task due
+                    // earlier today): nothing was missed.
+                    nominal.toEpochMilli() < r.createdAt -> null
                     !nominal.isAfter(now) && Duration.between(nominal, now) > MISSED_WINDOW -> null
-                    !nominal.isAfter(now) -> PlannedAlarm(r.id, task.id, nominal, now, missed = true)
+                    !nominal.isAfter(now) -> PlannedAlarm(r.id, task.id, nominal, now, missed = late(nominal))
                     else -> PlannedAlarm(r.id, task.id, nominal, nominal)
                 }
             }

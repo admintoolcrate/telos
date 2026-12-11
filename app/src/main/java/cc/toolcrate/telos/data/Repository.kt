@@ -134,6 +134,16 @@ class Repository @Inject constructor(
         )
     }
 
+    /**
+     * Completes the task only if it's still the occurrence due on [dueDate] (null: no date). A
+     * notification's Complete button uses this: if the task was completed in the app meanwhile,
+     * a repeating task has moved to its next date and mustn't be completed again.
+     */
+    suspend fun completeOccurrence(id: String, dueDate: Long?): Undo? = db.withTransaction {
+        val task = tasks.get(id) ?: return@withTransaction null
+        if (task.dueDate != dueDate) null else complete(id)
+    }
+
     suspend fun reopen(id: String) = db.withTransaction {
         val task = tasks.get(id) ?: return@withTransaction
         tasks.upsert(Completing.reopen(task, stamp))
@@ -167,7 +177,14 @@ class Repository @Inject constructor(
             affected.map { t ->
                 val parent = t.parentId
                 val parentGone = parent != null && parent !in restoredIds && tasks.get(parent)?.trashedAt != null
-                t.copy(trashedAt = null, parentId = if (parentGone) null else t.parentId, updatedAt = now, deviceId = device.deviceId)
+                // One whose project is still in the trash (or gone) comes back to the Inbox, not out of sight.
+                val project = db.projects().get(t.projectId)
+                val homeless = project == null || project.trashedAt != null || project.deletedAt != null
+                t.copy(
+                    trashedAt = null, parentId = if (parentGone || homeless) null else t.parentId,
+                    projectId = if (homeless) Project.INBOX_ID else t.projectId, sectionId = if (homeless) null else t.sectionId,
+                    updatedAt = now, deviceId = device.deviceId,
+                )
             }
         )
     }
@@ -186,12 +203,50 @@ class Repository @Inject constructor(
         })
     }
 
-    /** Purges everything trashed more than 30 days ago. Run daily. */
+    /**
+     * Turns trashed projects into tombstones, with their sections and tasks. A task restored from
+     * one earlier went to the Inbox, so whatever is still in the project goes with it.
+     */
+    suspend fun purgeProjects(ids: Collection<String>) = db.withTransaction {
+        val now = stamp.now()
+        val doomed = ids.mapNotNull { db.projects().get(it) }.filter { it.trashedAt != null && it.deletedAt == null && !it.isInbox }
+        val doomedIds = doomed.map { it.id }.toSet()
+        if (doomedIds.isEmpty()) return@withTransaction
+        val inside = tasks.all().filter { it.projectId in doomedIds }
+        val open = inside.filter { it.trashedAt == null }
+        if (open.isNotEmpty()) tasks.upsertAll(open.map { it.copy(trashedAt = now, updatedAt = now, deviceId = device.deviceId) })
+        purge(inside.map { it.id })
+        db.sections().upsertAll(db.sections().everything().filter { it.projectId in doomedIds && it.deletedAt == null }.map {
+            it.copy(name = "", deletedAt = now, updatedAt = now, deviceId = device.deviceId)
+        })
+        db.projects().upsertAll(doomed.map {
+            it.copy(name = "", coverTitle = null, deletedAt = now, updatedAt = now, deviceId = device.deviceId)
+        })
+    }
+
+    /** Turns trashed goals into tombstones. Projects and tasks that served them stay, unlinked. */
+    suspend fun purgeGoals(ids: Collection<String>) = db.withTransaction {
+        val now = stamp.now()
+        val doomed = ids.mapNotNull { db.goals().get(it) }.filter { it.trashedAt != null && it.deletedAt == null }
+        doomed.forEach { g ->
+            db.goals().upsert(g.copy(title = "", why = "", coverTitle = null, deletedAt = now, updatedAt = now, deviceId = device.deviceId))
+        }
+        val doomedIds = doomed.map { it.id }.toSet()
+        if (doomedIds.isEmpty()) return@withTransaction
+        tasks.upsertAll(tasks.all().filter { it.goalId in doomedIds }.map { it.copy(goalId = null, updatedAt = now, deviceId = device.deviceId) })
+        db.projects().upsertAll(db.projects().all().filter { it.goalId in doomedIds }.map { it.copy(goalId = null, updatedAt = now, deviceId = device.deviceId) })
+    }
+
+    /** Purges tasks, projects and goals trashed more than 30 days ago. Run daily. */
     suspend fun purgeExpiredTrash(): Int {
         val cutoff = time.now() - TRASH_DAYS * 24L * 60 * 60 * 1000
         val expired = tasks.trashedBefore(cutoff).map { it.id }
         purge(expired)
-        return expired.size
+        val projects = db.projects().everything().filter { (it.trashedAt ?: Long.MAX_VALUE) < cutoff && it.deletedAt == null }.map { it.id }
+        purgeProjects(projects)
+        val goals = db.goals().everything().filter { (it.trashedAt ?: Long.MAX_VALUE) < cutoff && it.deletedAt == null }.map { it.id }
+        purgeGoals(goals)
+        return expired.size + projects.size + goals.size
     }
 
     /** Moves a task to another project/section/parent, placing it after [afterKey] (null: first). */

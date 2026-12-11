@@ -20,9 +20,9 @@ class ReminderPlannerTest {
         orderKey = "V", completedAt = if (done) 1 else null, createdAt = 0, updatedAt = 0, deviceId = "d",
     )
 
-    private fun before(min: Int, id: String = "r", task: String = "t", fired: Long? = null, snooze: Long? = null) = Reminder(
+    private fun before(min: Int, id: String = "r", task: String = "t", fired: Long? = null, snooze: Long? = null, created: Long = 0) = Reminder(
         id = id, taskId = task, kind = ReminderKind.BEFORE, minutesBefore = min, lastFiredFor = fired, snoozedUntil = snooze,
-        createdAt = 0, updatedAt = 0, deviceId = "d",
+        createdAt = created, updatedAt = created, deviceId = "d",
     )
 
     private fun at(date: String, minute: Int, id: String = "r") = Reminder(
@@ -103,6 +103,45 @@ class ReminderPlannerTest {
         assertTrue(recent.missed)
         assertEquals(Instant.parse("2026-11-20T20:00:00Z"), recent.fireAt)
         assertTrue(plan(t, listOf(before(0)), "2026-11-22T20:00:00Z").isEmpty())
+    }
+
+    @Test
+    fun `an alarm ringing on time, or a little late, is not a missed one`() {
+        // The scheduler plans with "now" a minute ahead when an alarm rings, and inexact alarms
+        // can be several minutes late: both must still ring out loud.
+        val t = listOf(task("2026-11-20", 9 * 60)) // 14:00Z
+        val onTime = plan(t, listOf(before(0)), "2026-11-20T14:01:00Z").single()
+        assertEquals(false, onTime.missed)
+        val late = plan(t, listOf(before(0)), "2026-11-20T14:14:00Z").single()
+        assertEquals(false, late.missed)
+        assertTrue(plan(t, listOf(before(0)), "2026-11-20T14:20:00Z").single().missed)
+    }
+
+    @Test
+    fun `a snooze ringing on time is not a missed one`() {
+        val snooze = Instant.parse("2026-11-20T15:00:00Z").toEpochMilli()
+        val nominal = Instant.parse("2026-11-20T14:00:00Z").toEpochMilli()
+        val r = before(0, fired = nominal, snooze = snooze)
+        assertEquals(false, plan(listOf(task("2026-11-20", 9 * 60)), listOf(r), "2026-11-20T15:01:00Z").single().missed)
+        assertTrue(plan(listOf(task("2026-11-20", 9 * 60)), listOf(r), "2026-11-20T18:00:00Z").single().missed)
+    }
+
+    @Test
+    fun `a reminder never rings for a moment before it was set`() {
+        // Added at 10:00 to a task due at 9:00 today: nothing to catch up on.
+        val created = Instant.parse("2026-11-20T15:00:00Z").toEpochMilli()
+        assertTrue(plan(listOf(task("2026-11-20", 9 * 60)), listOf(before(0, created = created)), "2026-11-20T15:00:01Z").isEmpty())
+        // Its next occurrence, after it was set, still rings.
+        assertEquals(1, plan(listOf(task("2026-11-21", 9 * 60)), listOf(before(0, created = created)), "2026-11-20T15:00:01Z").size)
+    }
+
+    @Test
+    fun `a damaged record is skipped, the rest still ring`() {
+        val tasks = listOf(task("2026-11-21", 9 * 60, zone = "Mars/Olympus", id = "a"), task("2026-11-21", 9 * 60, id = "b"), task("2026-11-21", 99_999, id = "c"))
+        val p = plan(tasks, listOf(before(0, id = "ra", task = "a"), before(0, id = "rb", task = "b"), before(0, id = "rc", task = "c")), "2026-11-20T12:00:00Z")
+        // An unknown pinned zone floats in the phone's zone; an impossible minute is skipped.
+        assertEquals(listOf("ra", "rb"), p.map { it.reminderId }.sorted())
+        assertEquals(Instant.parse("2026-11-21T14:00:00Z"), p.first { it.reminderId == "ra" }.fireAt)
     }
 
     @Test

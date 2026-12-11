@@ -1,5 +1,6 @@
 package cc.toolcrate.telos.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import cc.toolcrate.telos.ui.theme.ScreenTitle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -90,7 +91,7 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
     var showStart by remember { mutableStateOf(false) }
     var showCheckBack by remember { mutableStateOf(false) }
     var repeatText by remember(taskId) { mutableStateOf("") }
-    var newSubtask by remember { mutableStateOf("") }
+    var newSubtask by rememberSaveable { mutableStateOf("") }
     val current by rememberUpdatedState(task)
 
     fun save(change: (Task) -> Task) = scope.launch { vm.repo.updateTask(change(current)) }
@@ -103,6 +104,8 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
         }
     }
     DisposableEffect(taskId) { onDispose { saveText() } }
+    // Also when the app goes to the background, so a killed process doesn't lose the edit.
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { saveText() }
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
@@ -248,7 +251,7 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
                 if (history.count > 0) {
                     Text(
                         "Done ${history.count} " + (if (history.count == 1) "time" else "times") +
-                            (history.last?.let { " · last " + Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(it), java.time.ZoneId.systemDefault()), state.today) } ?: ""),
+                            (history.last?.let { " · last " + Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(it), state.zone), state.today) } ?: ""),
                         style = MaterialTheme.typography.bodySmall, color = paper.muted,
                     )
                 }
@@ -303,7 +306,7 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
             )
             HorizontalDivider(Modifier.padding(vertical = 24.dp), color = paper.rule)
             Text(
-                "Created " + Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(task.createdAt), java.time.ZoneId.systemDefault()), state.today),
+                "Created " + Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(task.createdAt), state.zone), state.today),
                 style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(bottom = 48.dp),
             )
         }

@@ -1,5 +1,6 @@
 package cc.toolcrate.telos.ui
 
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -85,7 +86,8 @@ object Routes {
 fun TelosRoot(
     vm: AppViewModel,
     startRoute: String? = null,
-    openTaskId: String? = null,
+    link: DeepLink? = null,
+    onLinkHandled: () -> Unit = {},
     navController: NavHostController = rememberNavController(),
 ) {
     val state by vm.state.collectAsState()
@@ -103,7 +105,22 @@ fun TelosRoot(
             if (r == SnackbarResult.ActionPerformed) n.undo?.let(vm::undo)
         }
     }
-    LaunchedEffect(openTaskId) { openTaskId?.let { navController.navigate("task/$it") } }
+    // A notification, widget or shortcut asked for a screen. Each link is handled once, also
+    // when the app is already open (the same task twice in a row still opens).
+    LaunchedEffect(link) {
+        val l = link ?: return@LaunchedEffect
+        navController.currentBackStackEntryFlow.first() // the graph is in place
+        when {
+            l.task != null -> navController.navigate("task/${l.task}")
+            l.route != null && tabs.any { it.route == l.route } -> navController.navigate(l.route) {
+                popUpTo(navController.graph.startDestinationId) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+            l.route != null -> navController.navigate(l.route) { launchSingleTop = true }
+        }
+        onLinkHandled()
+    }
 
     val nav = Nav(
         openTask = { navController.navigate("task/$it") },
@@ -166,7 +183,7 @@ fun TelosRoot(
         }
         NavHost(
             navController,
-            startDestination = startRoute ?: s.settings.startTab,
+            startDestination = startRoute?.takeIf { r -> tabs.any { it.route == r } } ?: s.settings.startTab,
             modifier = Modifier.padding(padding),
         ) {
             composable("today") { TodayScreen(s.copyLatest(vm), vm, nav, selection) }
@@ -220,3 +237,6 @@ object TaskDetailSlots {
 private fun TaskDetailExtras(task: cc.toolcrate.telos.domain.model.Task, state: AppState, vm: AppViewModel) {
     TaskDetailSlots.slots.forEach { it(task, state, vm) }
 }
+
+/** A screen asked for from outside the app. [seq] tells two requests for the same screen apart. */
+data class DeepLink(val task: String? = null, val route: String? = null, val seq: Int = 0)
