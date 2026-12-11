@@ -6,8 +6,8 @@ file says where things stand. Update it when you finish a piece of work.
 ## Where the code is
 
 - Repo `admintoolcrate/telos`. Everything up to the Focus redesign is on `main` (PR #6). This
-  session's work is on **`claude/ecstatic-pasteur-f6wzwa`**, ahead of `main`
-  (quotations, Settings order, store screenshots, clock and lock fixes); it needs a pull request.
+  session's work (quotations, Settings order, store screenshots, clock and lock fixes) and the
+  optional morning note are on `main` too (PR #7).
 - Shared design work happens in other sessions on **`claude/intelligent-bohr-hgyu1x`** (the
   "Visual Style" session). Merge that branch before any UI, widget, store-graphic or website
   work; it has been merged up to `beae6eb`, and `docs/family-look.md` matches it exactly.
@@ -63,23 +63,19 @@ file says where things stand. Update it when you finish a piece of work.
 
 ## Open items, in rough order
 
-1. **`docs/family-look.md`** still says "Telos's priority colours are the one other exception" (under
-   colour). Telos has none now. The file is shared by all five apps, so make the change in all five
-   or ask the Visual Style session; this repo's session can't reach the others.
-2. **Pull request** from `claude/ecstatic-pasteur-f6wzwa` into `main`.
-3. **Try it on a phone.** Nothing has run on a device yet. Install a release build and check:
+1. **Try it on a phone.** Nothing has run on a device yet. Install a release build and check:
    - reminders fire, Complete and Snooze work from the notification, and they survive a reboot
    - the lock screen hides the content
    - both widgets, the tile, the shortcut and sharing a link
    - app lock and FLAG_SECURE
    - TalkBack and 200 % text
    - Plan, Waiting, Later and the weekly review on a real screen
-4. **Play internal testing** (`docs/play-store/RELEASE.md`):
+2. **Play internal testing** (`docs/play-store/RELEASE.md`):
    - create an upload key and the CI secrets
    - create the app in Play Console
    - fill in the store listing, data safety and content rating
    - upload the bundle to Internal testing
-5. **Google Drive backup** needs an OAuth client in Google Cloud: Android type, package name,
+3. **Google Drive backup** needs an OAuth client in Google Cloud: Android type, package name,
    and the SHA-1 of the app-signing and upload keys, with the `drive.appdata` scope. Until then,
    backup to a file works and Drive backup shows an error.
 ## Known limits and ideas (not bugs)

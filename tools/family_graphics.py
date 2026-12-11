@@ -4,7 +4,11 @@ Draws a ToolCrate app's Play icon (512x512) and feature graphic (1024x500) in th
 look (docs/family-look.md): the launcher mark in white on #0F0F0F, the name in EB Garamond,
 a letter-spaced Inter label and a one-sentence Inter tagline, laid out as Stagira's.
 
-    python3 tools/family_graphics.py APP_NAME "LABEL" "Tagline." FONT_DIR OUT_DIR MARK.xml
+    python3 tools/family_graphics.py APP_NAME "LABEL" "Tagline." FONT_DIR OUT_DIR MARK.xml [CLOTH FOIL]
+
+With CLOTH and FOIL (hex, e.g. 0F2628 8FD3D3), the graphics are drawn like the app's cover:
+the cloth as the ground, the mark and name in foil, the label and tagline in foil softened
+towards the cloth. Without them, the original white-on-#0F0F0F look.
 
 MARK.xml is the app's launcher foreground vector (108x108 viewport). Only M/L/C/S/A/Z path
 commands (absolute or relative) are understood, which is all the family marks use.
@@ -131,8 +135,17 @@ def feature(mark, name, label, tagline, fonts, out):
     d.text((478 * SS - tag.getbbox(tagline)[0], 326 * SS - tag.getbbox('C')[1] + 1 * SS), tagline, font=tag, fill=GREY)
     im.resize((1024, 500), Image.LANCZOS).save(out)
 
+def hex_rgb(h):
+    h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+def blend(a, b, t):
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
 if __name__ == '__main__':
     name, label, tagline, fonts, outdir, mark_xml = sys.argv[1:7]
+    if len(sys.argv) >= 9:
+        cloth, foil = hex_rgb(sys.argv[7]), hex_rgb(sys.argv[8])
+        GROUND, MARK, NAME, GREY = cloth, foil, foil, blend(foil, cloth, 0.32)
     m = load_mark(mark_xml)
     icon(m, outdir + '/icon-512.png')
     feature(m, name, label, tagline, fonts, outdir + '/feature-graphic-1024x500.png')

@@ -40,8 +40,7 @@ The soft tint is a foil wash by day (the foil at 35 % on white) and the cloth it
 - Material roles: primary = accent, onPrimary = the other half of the pair (foil by day, cloth at night), secondary = ink, secondaryContainer = tint,
   tertiary = accent, outline = line, outlineVariant = hairline, surfaceContainerLow = card.
 - **No alarm red.** Errors and warnings are said in words, in ink. Stagira's wine is a deep
-  red-brown cloth used only as its accent. (Telos's priority colours are the one other exception, and
-  always come with a text or shape cue.)
+  red-brown cloth used only as its accent.
 - Dark mode is true black, and softer than day: a warm off-white ink and the softened foil, so
   nothing glares.
 
@@ -104,6 +103,9 @@ rule under each name on the covers:
   name in EB Garamond `#F2F2F0`, a letter-spaced Inter label in grey `#9A9A97`
   ("THE HABIT LEDGER"), then one sentence in Inter, same grey. For example:
   `python3 tools/family_graphics.py Kairos "THE CALM KIT" "Calm tools for hard moments." app/src/main/res/font docs/play-store/graphics app/src/main/res/drawable/ic_launcher_foreground.xml`
+  Add the app's cloth and foil after those arguments (Kairos: `0F2628 8FD3D3`) to draw them like
+  the cover instead: the cloth as the ground, the mark and name in foil, the label and tagline in
+  foil softened towards the cloth. Kairos uses its cover colours; the others are still on `#0F0F0F`.
 - Store name: `Name – Descriptor` with an en dash (`Stagira – Habit Tracker`).
 - Tagline: one short sentence ending in a full stop.
 
@@ -161,7 +163,8 @@ Galene's Sound) goes after Appearance.
    - Lock after: `Immediately · 1 minute · 5 minutes`.
    - Hide in recent apps: blanks the app switcher preview and blocks screenshots (always on
      while the app lock is on).
-   - Hide widgets while locked: widgets say "Locked" and nothing else.
+   - Hide widgets while locked: widgets say "Locked" and nothing else. Kairos leaves this out:
+     its widget shows only its two buttons, and panic help is never hidden.
    - A short line saying what leaves the phone, in the words under Voice.
 5. **Your data**: Export (plain JSON), Import (merges, never deletes), Backup to Google Drive
    (optional; your own Drive, encrypted with your passphrase).
