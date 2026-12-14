@@ -487,11 +487,15 @@ class Repository @Inject constructor(
         db.filters().upsert(f.copy(name = "", query = "", deletedAt = now, updatedAt = now, deviceId = device.deviceId))
     }
 
-    /** Full-text search over titles and notes; every word must match, as a prefix. */
+    /**
+     * Full-text search over titles and notes; every word must match, as a prefix. Words are split
+     * where the index splits them ("don't" is "don" and "t"), and each is quoted, so "or", "not"
+     * and "near" are words to find, not query operators.
+     */
     suspend fun search(text: String): List<Task> {
-        val words = text.split(Regex("\\s+")).map { it.replace(Regex("[^\\p{L}\\p{N}]"), "") }.filter { it.isNotEmpty() }
+        val words = text.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
         if (words.isEmpty()) return emptyList()
-        return tasks.search(words.joinToString(" ") { "$it*" })
+        return tasks.search(words.joinToString(" ") { "\"$it*\"" })
     }
 
     /** Puts a reopened or restored project back in the list. */

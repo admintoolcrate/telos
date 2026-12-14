@@ -154,6 +154,20 @@ class RepositoryTest {
     }
 
     @Test
+    fun `search treats every word as a word, operators and apostrophes included`() = runTest {
+        repo.addTask(TaskDraft("Pick paint: white or grey"))
+        repo.addTask(TaskDraft("Do not disturb sign"))
+        repo.addTask(TaskDraft("Don't forget the keys"))
+        repo.addTask(TaskDraft("Shops near the station"))
+        assertEquals(listOf("Pick paint: white or grey"), repo.search("white OR grey").map { it.title })
+        assertEquals(listOf("Do not disturb sign"), repo.search("NOT disturb").map { it.title })
+        assertEquals(listOf("Shops near the station"), repo.search("NEAR station").map { it.title })
+        assertEquals(listOf("Don't forget the keys"), repo.search("don't forget").map { it.title })
+        assertEquals(listOf("Pick paint: white or grey"), repo.search("paint:").map { it.title })
+        assertTrue(repo.search("\" * - ( )").isEmpty())
+    }
+
+    @Test
     fun `a task restored from a trashed project comes back to the Inbox`() = runTest {
         val p = repo.addProject("Move house")
         val sec = repo.addSection(p.id, "Boxes")
