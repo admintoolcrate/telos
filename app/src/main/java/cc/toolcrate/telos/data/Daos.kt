@@ -71,9 +71,6 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun get(id: String): Task?
 
-    @Query("SELECT * FROM tasks WHERE id = :id")
-    fun observe(id: String): Flow<Task?>
-
     @Query("SELECT * FROM tasks WHERE parentId = :parentId AND deletedAt IS NULL ORDER BY orderKey")
     suspend fun children(parentId: String): List<Task>
 

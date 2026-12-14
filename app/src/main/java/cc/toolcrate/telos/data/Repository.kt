@@ -106,8 +106,6 @@ class Repository @Inject constructor(
 
     suspend fun task(id: String): Task? = tasks.get(id)
 
-    fun observeTask(id: String): Flow<Task?> = tasks.observe(id)
-
     /**
      * Completes a task. A recurring task moves to its next occurrence and its completed subtasks
      * reopen; a one-off task closes along with its open subtasks.
@@ -341,12 +339,6 @@ class Repository @Inject constructor(
 
     suspend fun reminder(id: String): Reminder? = db.reminders().get(id)
 
-    /** Records that [id] rang for [nominal], so it never rings for that moment again. */
-    suspend fun markFired(id: String, nominal: Long) {
-        val r = db.reminders().get(id) ?: return
-        db.reminders().upsert(r.copy(lastFiredFor = nominal, snoozedUntil = null, updatedAt = stamp.now(), deviceId = device.deviceId))
-    }
-
     suspend fun snooze(id: String, until: Long) {
         val r = db.reminders().get(id) ?: return
         db.reminders().upsert(r.copy(snoozedUntil = until, updatedAt = stamp.now(), deviceId = device.deviceId))
@@ -461,10 +453,6 @@ class Repository @Inject constructor(
     /** Marks a task Waiting on [who], to check back on [until] (epoch day); null [who] clears it. */
     suspend fun setWaiting(id: String, who: String?, until: Long?) =
         updateEach(listOf(id)) { it.copy(waitingOn = who?.trim()?.ifBlank { null }, waitingUntil = if (who.isNullOrBlank()) null else until) }
-
-    suspend fun setStart(id: String, day: Long?) = updateEach(listOf(id)) { it.copy(startDate = day) }
-
-    suspend fun setEstimate(id: String, minutes: Int?) = updateEach(listOf(id)) { it.copy(estimateMinutes = minutes) }
 
     // --- Saved filters ---------------------------------------------------------------------
 

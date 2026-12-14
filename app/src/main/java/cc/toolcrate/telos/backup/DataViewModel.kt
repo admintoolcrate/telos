@@ -52,8 +52,6 @@ class DataViewModel @Inject constructor(
         _ui.update { it.copy(busy = false, message = result) }
     }
 
-    fun clearMessage() = _ui.update { it.copy(message = null) }
-
     fun write(uri: Uri, what: String) = busy("Writing…") {
         val text = when (what) {
             "json" -> transfer.exportJson()
