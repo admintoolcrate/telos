@@ -62,6 +62,8 @@ object QuickAddParser {
         val start = s.prefixedDate(startPrefix, TokenKind.START)
 
         val rule = parseRecurrence(s)
+        // "every day until dec 1": the last day the task repeats.
+        val until = if (rule != null) s.prefixedDate(untilPrefix, TokenKind.RECURRENCE) else null
         val date = parseDate(s, ctx)
         val time = parseTime(s, ctx) ?: date?.time ?: rule?.time
 
@@ -82,7 +84,7 @@ object QuickAddParser {
                 first = draft.firstAfter(first) ?: first
             }
             due = first
-            recurrence = rule.build(anchor = first)
+            recurrence = rule.build(anchor = first).copy(until = until?.takeIf { it >= first })
         }
 
         return ParsedTask(
@@ -136,6 +138,7 @@ object QuickAddParser {
     // --- Start dates and Waiting --------------------------------------------------------------
 
     private val startPrefix = Regex("""${B}(?:start(?:s|ing)?|not\s+before)\s+""", opts)
+    private val untilPrefix = Regex("""${B}(?:until|till|through)\s+""", opts)
     private val checkBackPrefix = Regex("""${B}(?:until|till|check\s+back(?:\s+on)?)\s+""", opts)
     private val waitingRegex = Regex(
         """${B}waiting\s+(?:on|for)\s+(?:"([^"]+)"|“([^”]+)”|([\p{L}\p{N}_'’\-]*[\p{L}\p{N}]))""", opts,
@@ -432,7 +435,8 @@ object QuickAddParser {
         Pattern(Regex("""$B${ON}(\d{1,2})/(\d{1,2})(?:/(\d{2}|\d{4}))?(?![\p{L}\p{N}_/])""", opts)) { m, s ->
             val a = m.groupValues[1].toInt()
             val b = m.groupValues[2].toInt()
-            val (day, month) = if (s.ctx.dayFirst) a to b else b to a
+            // The phone's order first; if that can't be a date (12/25 on a day-first phone), the other.
+            val (day, month) = (if (s.ctx.dayFirst) a to b else b to a).let { (d, mo) -> if (mo !in 1..12 && d in 1..12) mo to d else d to mo }
             if (month !in 1..12) return@Pattern null
             val year = m.groupValues[3].let { if (it.length == 2) "20$it" else it }
             monthDate(s.ctx, month, day, year)
@@ -665,6 +669,8 @@ object QuickAddParser {
                 }
             }
             val m = Regex("""[\p{L}\p{N}_\-]+""").matchAt(text, from) ?: return null
+            // "#123" is a ticket or issue number, not a new project (an existing "#2027" still matches above).
+            if (m.value.all { it.isDigit() }) return null
             val end = m.range.last + 1
             if (!isFree(at, end) || isIgnored(kind, text.substring(at, end))) return null
             take(at, end, kind)

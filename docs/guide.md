@@ -34,7 +34,8 @@ keep those words as part of the title instead. All of this happens on your phone
 | `3pm`, `at 9`, `18:30`, `tonight`, `in 2 hours` | Due time |
 | `every day`, `every mon and thu`, `every month on the 1st`, `every 3 weeks` | Repeats on a schedule |
 | `every! 2 weeks`, `3 days after completion` | Repeats counted from when you finish it |
-| `#Home`, `#"Garden shed"` | Project (a new name creates the project) |
+| `every day until 1 Dec` (after a repeat) | The last day it repeats |
+| `#Home`, `#"Garden shed"` | Project (a new name creates the project; `#123` stays in the title) |
 | `/Calls` | Section of that project |
 | `@phone` | Label (as many as you like) |
 | `^Run a marathon` | The goal it serves |
@@ -46,7 +47,8 @@ keep those words as part of the title instead. All of this happens on your phone
 | `waiting on Alex`, `waiting for "the builder"` | Waiting on someone |
 | `until fri`, `check back fri` (after a waiting phrase) | When to check back |
 
-Words in quotation marks are never read as anything but the title. Short day names like "sat"
+Dates like `5/12` follow your phone's order of day and month; one that only works the other way
+round, like `12/25`, is read that way. Words in quotation marks are never read as anything but the title. Short day names like "sat"
 and "sun" only count as dates at the end of the line, before a time, or after a word like
 `start` or `until`.
 
