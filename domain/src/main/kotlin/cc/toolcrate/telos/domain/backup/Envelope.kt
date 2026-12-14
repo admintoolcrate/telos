@@ -59,8 +59,20 @@ object Envelope {
 
     fun newSalt(): String = b64.encodeToString(ByteArray(16).also(random::nextBytes))
 
+    /**
+     * The most a backup's header may ask of the phone. Telos writes 64 MiB and 3 passes; a header
+     * asking for far more (a damaged or hostile file) is refused instead of running the phone out
+     * of memory or keeping it busy for minutes.
+     */
+    const val MAX_MEMORY_KIB = 262_144
+    const val MAX_PASSES = 10
+    const val MAX_LANES = 8
+
     fun deriveKey(passphrase: CharArray, params: KdfParams = KdfParams(salt = newSalt())): BackupKey {
         require(params.alg == "argon2id") { "Unsupported key derivation: ${params.alg}" }
+        require(params.m in 8 * params.p..MAX_MEMORY_KIB && params.t in 1..MAX_PASSES && params.p in 1..MAX_LANES) {
+            "This backup asks for settings Telos never uses, so it wasn't opened."
+        }
         val gen = Argon2BytesGenerator()
         gen.init(
             Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)

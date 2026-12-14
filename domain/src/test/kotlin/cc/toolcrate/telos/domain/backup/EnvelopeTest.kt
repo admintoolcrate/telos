@@ -43,6 +43,18 @@ class EnvelopeTest {
     }
 
     @Test
+    fun `a header asking for absurd settings is refused before any work`() {
+        val file = Envelope.seal(payload, fastKey("pw"), 1)
+        val (header, body) = file.lines()
+        for ((from, to) in listOf("\"m\":1024" to "\"m\":4194304", "\"t\":1" to "\"t\":1000", "\"p\":1" to "\"p\":64")) {
+            assertTrue(from in header, header)
+            val hostile = header.replace(from, to) + "\n" + body
+            val e = assertThrows(IllegalArgumentException::class.java) { Envelope.open(hostile, "pw".toCharArray()) }
+            assertTrue("never uses" in e.message.orEmpty(), e.message)
+        }
+    }
+
+    @Test
     fun `each backup uses a fresh nonce`() {
         val key = fastKey("pw")
         assertTrue(Envelope.seal(payload, key, 1) != Envelope.seal(payload, key, 1))

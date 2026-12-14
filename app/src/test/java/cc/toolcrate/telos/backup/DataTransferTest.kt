@@ -54,6 +54,16 @@ class DataTransferTest {
     }
 
     @Test
+    fun `a damaged Telos export is refused, never imported as lines of text`() = runTest {
+        val (transfer, _) = setup()
+        val damaged = """{"format":"telos","version":1,"exportedAt":1,"snapshot":{"tasks":[{"id":"t","title":"""
+        val e = runCatching { transfer.identify(damaged, "telos-export.json") }.exceptionOrNull()
+        assertEquals(DataTransfer.UNREADABLE_EXPORT, e?.message)
+        // Plain text that merely mentions the word still imports as a list.
+        assertTrue(transfer.identify("Read about telos\nCall format shop", "notes.txt") is Incoming.Plan)
+    }
+
+    @Test
     fun `committing a Todoist import builds the project, sections, subtasks and labels`() = runTest {
         val (transfer, repo) = setup()
         repo.ensureInbox()
