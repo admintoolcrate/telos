@@ -66,8 +66,18 @@ android {
     }
 
     compileOptions {
+        // java.time methods newer than the phone (LocalDate.ofInstant is Android 14+) are
+        // back-ported, here and in :domain. minSdk is 26.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        // Every warning is looked at; these are style, not faults.
+        disable += setOf("UseKtx", "GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        warningsAsErrors = true
+        abortOnError = true
     }
 
     buildFeatures {
@@ -112,6 +122,7 @@ kotlin {
 
 dependencies {
     implementation(project(":domain"))
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)

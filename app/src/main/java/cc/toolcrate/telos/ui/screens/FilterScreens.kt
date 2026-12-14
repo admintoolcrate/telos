@@ -1,5 +1,6 @@
 package cc.toolcrate.telos.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import cc.toolcrate.telos.ui.theme.ScreenTitle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -75,7 +76,7 @@ fun FilterScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, select
             Text(filter.query, style = MaterialTheme.typography.bodySmall, color = LocalPaper.current.muted, modifier = Modifier.padding(start = 56.dp))
         }
         parsed.onSuccess { expr ->
-            val ctx = EvalContext(state.index, state.today, ZoneId.systemDefault())
+            val ctx = EvalContext(state.index, state.today, state.zone)
             val items = FilterQuery.run(expr, ctx).map { state.index.item(it) }
             taskRows(items, state, vm, nav, selection)
             if (items.isEmpty()) item("empty") { EmptyNote("Nothing matches right now.") }
@@ -105,7 +106,7 @@ fun FilterEditScreen(id: String?, state: AppState, vm: AppViewModel, nav: Nav, o
     val paper = LocalPaper.current
     val parsed = FilterQuery.parse(query, state.today, state.settings.weekStart)
     val error = parsed.exceptionOrNull()?.filterError()
-    val count = parsed.getOrNull()?.let { FilterQuery.run(it, EvalContext(state.index, state.today, ZoneId.systemDefault())).size }
+    val count = parsed.getOrNull()?.let { FilterQuery.run(it, EvalContext(state.index, state.today, state.zone)).size }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 48.dp)) {
         BackTitle(if (existing == null) "New saved view" else "Edit saved view", nav)
@@ -149,7 +150,7 @@ fun FilterEditScreen(id: String?, state: AppState, vm: AppViewModel, nav: Nav, o
 
 @Composable
 fun SearchScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: SelectionHandle) {
-    var text by remember { mutableStateOf("") }
+    var text by rememberSaveable { mutableStateOf("") }
     var hits by remember { mutableStateOf<List<Task>>(emptyList()) }
     LaunchedEffect(text) { hits = vm.repo.search(text) }
     val idx = state.index
@@ -158,7 +159,7 @@ fun SearchScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selecti
     val labels = if (q.isEmpty()) emptyList() else idx.labels.values.filter { q in it.name.lowercase() }
     val goals = if (q.isEmpty()) emptyList() else idx.goals.values.filter { it.trashedAt == null && (q in it.title.lowercase() || q in it.why.lowercase()) }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    var focused by rememberSaveable { mutableStateOf(false) }
     ListBody {
         item("field") {
             BackTitle("Search", nav)
@@ -166,6 +167,9 @@ fun SearchScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selecti
                 text, { text = it }, placeholder = { Text("Tasks, notes, projects, labels, goals") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).focusRequester(focus),
             )
+            // Here, not beside the list: the field exists only once its item is composed. Once,
+            // so coming back from a result doesn't pop the keyboard up again.
+            LaunchedEffect(Unit) { if (!focused) { focused = true; runCatching { focus.requestFocus() } } }
         }
         val live = hits.filter { it.trashedAt == null && it.deletedAt == null && idx.projectLive(it.projectId) }
         val open = live.filter { it.completedAt == null }
@@ -182,7 +186,7 @@ fun SearchScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selecti
 @Composable
 fun CompletedScreen(state: AppState, vm: AppViewModel, nav: Nav) {
     val entries = state.index.completed().filter { e -> e.task?.let { it.deletedAt == null } == true }
-    val zone = ZoneId.systemDefault()
+    val zone = vm.zone()
     val byDay = entries.groupBy { LocalDate.ofInstant(Instant.ofEpochMilli(it.completion.completedAt), zone) }
     ListBody {
         item("title") { BackTitle("Completed", nav) }
@@ -229,20 +233,38 @@ fun TrashScreen(state: AppState, vm: AppViewModel, nav: Nav) {
     val scope = rememberCoroutineScope()
     val tasks = state.index.trashedTasks()
     val projects = state.index.trashedProjects()
+    val goals = state.index.trashedGoals()
+    val anything = tasks.isNotEmpty() || projects.isNotEmpty() || goals.isNotEmpty()
     var confirmEmpty by remember { mutableStateOf(false) }
     val paper = LocalPaper.current
     ListBody {
         item("title") {
             BackTitle("Trash", nav) {
-                if (tasks.isNotEmpty()) TextButton(onClick = { confirmEmpty = true }) { Text("Empty") }
+                if (anything) TextButton(onClick = { confirmEmpty = true }) { Text("Empty") }
             }
             Text("Items are removed for good 30 days after you delete them.", style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(start = 56.dp, bottom = 8.dp))
         }
         projects.forEach { p ->
             item("p" + p.id) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 8.dp)) {
-                    Text("#" + p.name, modifier = Modifier.weight(1f).padding(start = 20.dp))
+                    Column(Modifier.weight(1f).padding(start = 20.dp, top = 8.dp, bottom = 8.dp)) {
+                        Text("#" + p.name, style = MaterialTheme.typography.bodyLarge)
+                        Text("Project, with its tasks · ${Index.daysLeft(p.trashedAt, vm.now())} days left", style = MaterialTheme.typography.bodySmall, color = paper.muted)
+                    }
                     TextButton(onClick = { scope.launch { vm.repo.restoreProject(p.id) } }) { Text("Restore") }
+                    TextButton(onClick = { scope.launch { vm.repo.purgeProjects(listOf(p.id)) } }) { Text("Delete") }
+                }
+            }
+        }
+        goals.forEach { g ->
+            item("g" + g.id) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 8.dp)) {
+                    Column(Modifier.weight(1f).padding(start = 20.dp, top = 8.dp, bottom = 8.dp)) {
+                        Text(vm.goalTitle(g, state), style = MaterialTheme.typography.bodyLarge)
+                        Text("Goal · ${Index.daysLeft(g.trashedAt, vm.now())} days left", style = MaterialTheme.typography.bodySmall, color = paper.muted)
+                    }
+                    TextButton(onClick = { scope.launch { vm.goals.restore(g.id) } }) { Text("Restore") }
+                    TextButton(onClick = { scope.launch { vm.repo.purgeGoals(listOf(g.id)) } }) { Text("Delete") }
                 }
             }
         }
@@ -259,9 +281,13 @@ fun TrashScreen(state: AppState, vm: AppViewModel, nav: Nav) {
                 }
             }
         }
-        if (tasks.isEmpty() && projects.isEmpty()) item("empty") { EmptyNote("The trash is empty.") }
+        if (!anything) item("empty") { EmptyNote("The trash is empty.") }
     }
-    if (confirmEmpty) ConfirmDialog("Empty the trash?", "These tasks will be removed for good. This can't be undone.", "Empty", onDismiss = { confirmEmpty = false }) {
-        scope.launch { vm.repo.purge(tasks.map { it.id }) }
+    if (confirmEmpty) ConfirmDialog("Empty the trash?", "Everything here will be removed for good. This can't be undone.", "Empty", onDismiss = { confirmEmpty = false }) {
+        scope.launch {
+            vm.repo.purge(tasks.map { it.id })
+            vm.repo.purgeProjects(projects.map { it.id })
+            vm.repo.purgeGoals(goals.map { it.id })
+        }
     }
 }

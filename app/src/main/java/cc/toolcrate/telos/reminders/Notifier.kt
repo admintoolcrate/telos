@@ -66,7 +66,10 @@ class Notifier @Inject constructor(
             PendingIntent.getBroadcast(
                 context, id * 8 + code,
                 Intent(context, ReminderReceiver::class.java).setAction(action)
-                    .putExtra(ReminderReceiver.EXTRA_REMINDER, reminderId).putExtra(ReminderReceiver.EXTRA_TASK, task.id),
+                    .setData(android.net.Uri.fromParts("telos", "task/${task.id}", null))
+                    .putExtra(ReminderReceiver.EXTRA_REMINDER, reminderId).putExtra(ReminderReceiver.EXTRA_TASK, task.id)
+                    // The occurrence this note is about: a repeating task may have moved on since.
+                    .putExtra(ReminderReceiver.EXTRA_DUE, task.dueDate ?: NO_DUE),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             ),
         )
@@ -84,6 +87,7 @@ class Notifier @Inject constructor(
             .setContentIntent(open)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .addExtras(android.os.Bundle().apply { putLong(EXTRA_SHOWN_DUE, task.dueDate ?: NO_DUE) })
             .setPriority(if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)
             .setOnlyAlertOnce(quiet)
             .setSilent(quiet)
@@ -123,11 +127,33 @@ class Notifier @Inject constructor(
 
     fun cancel(taskId: String) = NotificationManagerCompat.from(context).cancel(notificationId(taskId))
 
+    /**
+     * Takes back notes that no longer apply: the task was completed, trashed or moved to another
+     * day in the app. [focusChosen] also takes back the morning note.
+     */
+    fun dismissStale(tasks: List<Task>, focusChosen: Boolean) {
+        val nm = context.getSystemService(NotificationManager::class.java)
+        val shown = runCatching { nm.activeNotifications.toList() }.getOrDefault(emptyList())
+        if (shown.isEmpty()) return
+        val active = shown.map { it.id }.toSet()
+        val dueShown = shown.associate { it.id to it.notification.extras.getLong(EXTRA_SHOWN_DUE, NO_DUE) }
+        if (focusChosen && PLAN_ID in active) nm.cancel(PLAN_ID)
+        tasks.forEach { t ->
+            val id = notificationId(t.id)
+            if (id !in active) return@forEach
+            val gone = t.completedAt != null || t.trashedAt != null || t.deletedAt != null
+            val moved = dueShown[id] != (t.dueDate ?: NO_DUE)
+            if (gone || moved) nm.cancel(id)
+        }
+    }
+
     companion object {
         const val CHANNEL = "reminders"
         const val PLAN_CHANNEL = "plan"
         /** Outside the range task notifications use (masked to 28 bits). */
         const val PLAN_ID = 0x50000000
+        const val NO_DUE = Long.MIN_VALUE
+        private const val EXTRA_SHOWN_DUE = "cc.toolcrate.telos.due"
         fun notificationId(taskId: String) = taskId.hashCode() and 0x0FFFFFFF
     }
 }

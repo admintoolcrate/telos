@@ -41,9 +41,14 @@ object Merge {
         return MergeResult(s, fromIncoming, s.recordCount - fromIncoming)
     }
 
-    /** Whether [a] should replace [b]. */
+    /**
+     * Whether [a] should replace [b]. On a full tie (same time, same device, different content:
+     * one device writing twice in a millisecond) the content decides, so both sides still pick
+     * the same copy.
+     */
     fun wins(a: Syncable, b: Syncable): Boolean = when {
         a.updatedAt != b.updatedAt -> a.updatedAt > b.updatedAt
-        else -> a.deviceId > b.deviceId
+        a.deviceId != b.deviceId -> a.deviceId > b.deviceId
+        else -> a.toString() > b.toString()
     }
 }

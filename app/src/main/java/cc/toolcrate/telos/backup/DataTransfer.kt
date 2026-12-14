@@ -94,8 +94,9 @@ class DataTransfer @Inject constructor(
                     recurrence = t.recurrence?.let(RecurrenceCodec::encode), labels = t.labels,
                 )
             )
-            if (t.done) repo.complete(task.id)
             t.children.forEach { add(it, task.id) }
+            // After the subtasks, so completing a finished parent closes them with it.
+            if (t.done) repo.complete(task.id)
         }
         plan.tasks.forEach { add(it, null) }
         project

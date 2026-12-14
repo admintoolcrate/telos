@@ -205,10 +205,12 @@ fun CoverGate(spec: CoverSpec, launched: Boolean, wanted: Boolean?, page: Color,
                 true -> {
                     val fade = remember { Animatable(1f) }
                     val scope = rememberCoroutineScope()
-                    val lift: () -> Unit = { scope.launch { fade.animateTo(0f, tween(180)); done = true } }
+                    // With reduced motion the cover simply goes, without fading.
+                    val reduce = cc.toolcrate.telos.ui.theme.LocalReduceMotion.current
+                    val lift: () -> Unit = { scope.launch { if (!reduce) fade.animateTo(0f, tween(180)); done = true } }
                     LaunchedEffect(Unit) {
                         delay(COVER_MILLIS)
-                        fade.animateTo(0f, tween(450))
+                        if (!reduce) fade.animateTo(0f, tween(450))
                         done = true
                     }
                     CoverPage(

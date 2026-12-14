@@ -216,13 +216,18 @@ class Index(val snapshot: Snapshot) {
 
     fun trashedProjects(): List<Project> = projects.values.filter { it.trashedAt != null }.sortedByDescending { it.trashedAt }
 
+    fun trashedGoals(): List<Goal> = goals.values.filter { it.trashedAt != null && it.deletedAt == null }.sortedByDescending { it.trashedAt }
+
     fun archivedProjects(): List<Project> = projects.values.filter { it.archivedAt != null && it.trashedAt == null }
 
     companion object {
         const val TRASH_DAYS = 30
 
-        fun daysLeftInTrash(t: Task, nowMillis: Long): Long {
-            val trashed = t.trashedAt ?: return TRASH_DAYS.toLong()
+        fun daysLeftInTrash(t: Task, nowMillis: Long): Long = daysLeft(t.trashedAt, nowMillis)
+
+        /** Days until something trashed at [trashedAt] is removed for good. */
+        fun daysLeft(trashedAt: Long?, nowMillis: Long): Long {
+            val trashed = trashedAt ?: return TRASH_DAYS.toLong()
             return maxOf(0, TRASH_DAYS - (nowMillis - trashed) / 86_400_000L)
         }
 

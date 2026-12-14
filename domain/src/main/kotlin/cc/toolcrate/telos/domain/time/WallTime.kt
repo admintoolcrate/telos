@@ -27,8 +27,11 @@ object WallTime {
         return ZonedDateTime.of(local, zone).withEarlierOffsetAtOverlap().toInstant()
     }
 
+    /** A pinned zone the phone doesn't know (from an import, or older tz data) floats instead. */
     fun toInstant(epochDay: Long, minuteOfDay: Int, pinnedZone: String?, deviceZone: ZoneId): Instant =
-        toInstant(LocalDate.ofEpochDay(epochDay), minuteOfDay, pinnedZone?.let(ZoneId::of) ?: deviceZone)
+        toInstant(LocalDate.ofEpochDay(epochDay), minuteOfDay, zoneOrNull(pinnedZone) ?: deviceZone)
+
+    fun zoneOrNull(id: String?): ZoneId? = id?.let { runCatching { ZoneId.of(it) }.getOrNull() }
 
     fun minuteOf(time: LocalTime): Int = time.hour * 60 + time.minute
 

@@ -23,7 +23,8 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 /** Everything the screens draw from: one index per database change, today's date, settings. */
-data class AppState(val index: Index, val today: LocalDate, val settings: Settings)
+/** [zone] is the injected one that [today] was worked out in; screens use it, never the phone's directly. */
+data class AppState(val index: Index, val today: LocalDate, val settings: Settings, val zone: java.time.ZoneId = java.time.ZoneOffset.UTC)
 
 /** A message for the snackbar, with an optional undo. */
 data class Notice(val text: String, val undo: Undo? = null)
@@ -50,7 +51,7 @@ class AppViewModel @Inject constructor(
     }.distinctUntilChanged()
 
     val state: StateFlow<AppState?> = combine(repo.snapshot, today, prefs.settings) { snap, day, settings ->
-        AppState(Index(snap), day, settings)
+        AppState(Index(snap), day, settings, time.zone())
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _notices = MutableSharedFlow<Notice>(extraBufferCapacity = 4)

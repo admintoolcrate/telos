@@ -94,4 +94,35 @@ class QuickAddSaveTest {
         vm.setText("tomorrow 3pm")
         assertNull(vm.save())
     }
+
+    @Test
+    fun `while locked, names of projects and goals stay text and nothing behind the lock shows`() = runTest {
+        repo.ensureInbox()
+        repo.addProject("Health")
+        goals.add("Fitness")
+        vm.start()
+        vm.setRestricted(true)
+        // An existing name and an unknown one look the same: neither is matched or marked new.
+        vm.setText("Book check-up #Health ^Fitness tomorrow")
+        val known = vm.preview(vm.state.value)
+        vm.setText("Book check-up #Nothing ^Fitness tomorrow")
+        val unknown = vm.preview(vm.state.value)
+        listOf(known, unknown).forEach { p ->
+            assertNull(p.parsed.project)
+            assertNull(p.parsed.goal)
+            assertEquals(cc.toolcrate.telos.domain.model.Project.INBOX_ID, p.projectId)
+            assertTrue(p.parsed.spans.none { it.kind in setOf(TokenKind.PROJECT, TokenKind.SECTION, TokenKind.GOAL) })
+        }
+        vm.setText("Book check-up #Health ^Fitness tomorrow")
+        val task = vm.save()!!
+        assertEquals("Book check-up #Health ^Fitness", task.title)
+        assertEquals(cc.toolcrate.telos.domain.model.Project.INBOX_ID, task.projectId)
+        assertNull(task.goalId)
+        assertEquals(LocalDate.parse("2026-11-20").toEpochDay(), task.dueDate)
+        val snap = repo.snapshot.first()
+        assertEquals(1, snap.projects.count { it.name == "Health" })
+        assertEquals(1, snap.goals.size)
+        // Still locked for the next one.
+        assertTrue(vm.state.value.restricted)
+    }
 }

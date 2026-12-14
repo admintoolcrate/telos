@@ -152,4 +152,52 @@ class RepositoryTest {
         assertEquals(listOf("Renew passport"), db.tasks().search("chem*").map { it.title })
         assertEquals(listOf("Renew passport"), db.tasks().search("passport").map { it.title })
     }
+
+    @Test
+    fun `a task restored from a trashed project comes back to the Inbox`() = runTest {
+        val p = repo.addProject("Move house")
+        val sec = repo.addSection(p.id, "Boxes")
+        val t = repo.addTask(TaskDraft("Label boxes", projectId = p.id, sectionId = sec.id))
+        repo.trashProject(p.id)
+        repo.restore(listOf(t.id))
+        val back = repo.task(t.id)!!
+        assertNull(back.trashedAt)
+        assertEquals(Project.INBOX_ID, back.projectId)
+        assertNull(back.sectionId)
+    }
+
+    @Test
+    fun `trashed projects and goals are removed for good after 30 days`() = runTest {
+        val goals = GoalRepository(db, DeviceIdentity(androidx.test.core.app.ApplicationProvider.getApplicationContext(), time))
+        val g = goals.add("Learn Greek", why = "To read Homer")
+        val kept = repo.addTask(TaskDraft("Buy a grammar", goalId = g.id))
+        val p = repo.addProject("Old job")
+        repo.addSection(p.id, "Handover")
+        val t = repo.addTask(TaskDraft("Write notes", projectId = p.id))
+        repo.trashProject(p.id)
+        goals.trash(g.id)
+
+        time.advanceDays(29)
+        repo.purgeExpiredTrash()
+        assertNotNull(db.projects().get(p.id)!!.trashedAt)
+        assertNull(db.goals().get(g.id)!!.deletedAt)
+
+        time.advanceDays(2)
+        repo.purgeExpiredTrash()
+        val project = db.projects().get(p.id)!!
+        assertNotNull(project.deletedAt)
+        assertEquals("", project.name)
+        assertTrue(db.sections().everything().filter { it.projectId == p.id }.all { it.deletedAt != null && it.name.isEmpty() })
+        assertNotNull(db.tasks().get(t.id)!!.deletedAt)
+        val goal = db.goals().get(g.id)!!
+        assertNotNull(goal.deletedAt)
+        assertEquals("", goal.title)
+        assertEquals("", goal.why)
+        // Tasks that served the goal stay, unlinked.
+        assertNull(repo.task(kept.id)!!.goalId)
+        assertNull(repo.task(kept.id)!!.deletedAt)
+        val snap = repo.snapshot.first()
+        assertTrue(snap.projects.none { it.id == p.id })
+        assertTrue(snap.goals.none { it.id == g.id })
+    }
 }

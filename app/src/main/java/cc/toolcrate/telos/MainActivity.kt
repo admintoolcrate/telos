@@ -22,13 +22,18 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
     private val vm: AppViewModel by viewModels()
-    private var openTask by mutableStateOf<String?>(null)
+    private var link by mutableStateOf<cc.toolcrate.telos.ui.DeepLink?>(null)
+    private var links = 0
     private var startRoute: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (savedInstanceState == null) readIntent(intent)
+        if (savedInstanceState == null) {
+            // A tab opens as the start screen; anything else opens on top of it.
+            startRoute = intent?.getStringExtra(EXTRA_ROUTE)
+            readIntent(intent)
+        }
         val launched = cc.toolcrate.telos.ui.components.isLauncherStart(intent, savedInstanceState)
         setContent {
             val state by vm.state.collectAsState()
@@ -37,8 +42,10 @@ class MainActivity : FragmentActivity() {
             ) {
                 val locked by vm.lock.locked.collectAsState()
                 val lockOn = state?.settings?.appLock == true
-                androidx.compose.runtime.LaunchedEffect(state?.settings?.secureScreen) {
-                    if (state?.settings?.secureScreen == true) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                // The app lock implies it: a locked app mustn't show in the app switcher.
+                val secure = state?.settings?.let { it.secureScreen || it.appLock } == true
+                androidx.compose.runtime.LaunchedEffect(secure) {
+                    if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 }
                 androidx.compose.material3.Surface(color = cc.toolcrate.telos.ui.theme.LocalPaper.current.page) {
@@ -49,7 +56,7 @@ class MainActivity : FragmentActivity() {
                     when {
                         state == null -> {}
                         lockOn && locked -> LockScreen(vm.lock, this@MainActivity)
-                        else -> TelosRoot(vm, startRoute = startRoute, openTaskId = openTask)
+                        else -> TelosRoot(vm, startRoute = startRoute, link = link, onLinkHandled = { link = null })
                     }
                   }
                 }
@@ -64,7 +71,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
-        vm.lock.onBackground()
+        // Turning the phone isn't leaving the app: "Immediately" mustn't lock on rotation.
+        if (!isChangingConfigurations) vm.lock.onBackground()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -74,8 +82,9 @@ class MainActivity : FragmentActivity() {
 
     private fun readIntent(intent: Intent?) {
         intent ?: return
-        intent.getStringExtra(EXTRA_TASK)?.let { openTask = it }
-        intent.getStringExtra(EXTRA_ROUTE)?.let { startRoute = it }
+        val task = intent.getStringExtra(EXTRA_TASK)
+        val route = intent.getStringExtra(EXTRA_ROUTE)
+        if (task != null || route != null) link = cc.toolcrate.telos.ui.DeepLink(task, route, ++links)
     }
 
     companion object {

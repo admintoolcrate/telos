@@ -35,7 +35,6 @@ import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
-import androidx.glance.text.FontFamily
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -79,11 +78,14 @@ interface WidgetEntry {
 
 private fun entry(context: Context) = EntryPointAccessors.fromApplication(context.applicationContext, WidgetEntry::class.java)
 
+/** "Hide widgets while locked" counts only while the app lock is on. */
+fun widgetsHidden(s: Settings): Boolean = s.appLock && s.hideWidgets
+
 /**
  * The widgets' colours (docs/family-look.md): the app theme's page colour, as see-through as the
  * widget transparency slider in Settings says, ink text and Telos's moss for the add button.
  */
-private class WidgetLook(theme: ThemeMode, transparencyPercent: Int) {
+private class WidgetLook(theme: ThemeMode, transparencyPercent: Int, val hidden: Boolean = false) {
     private val follow: (Color, Color) -> GlanceColour = { day, night ->
         when (theme) {
             ThemeMode.System -> ColorProvider(day = day, night = night)
@@ -101,7 +103,7 @@ private class WidgetLook(theme: ThemeMode, transparencyPercent: Int) {
     companion object {
         suspend fun load(context: Context): WidgetLook {
             val s = runCatching { entry(context).prefs().current() }.getOrNull() ?: Settings()
-            return WidgetLook(s.theme, s.widgetTransparency)
+            return WidgetLook(s.theme, s.widgetTransparency, hidden = widgetsHidden(s))
         }
     }
 }
@@ -110,6 +112,11 @@ private class WidgetLook(theme: ThemeMode, transparencyPercent: Int) {
 class TodayWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val e = entry(context)
+        val look = WidgetLook.load(context)
+        if (look.hidden) {
+            provideContent { LockedContent(context, look) }
+            return
+        }
         val db = e.db()
         val snapshot = Snapshot(
             projects = db.projects().all(), sections = db.sections().everything(), tasks = db.tasks().all(),
@@ -117,7 +124,6 @@ class TodayWidget : GlanceAppWidget() {
         )
         val today = e.time().today()
         val rows = WidgetRows.today(Index(snapshot), today, timeText = Format::time)
-        val look = WidgetLook.load(context)
         provideContent { TodayContent(context, look, rows, Format.longDay(today, today)) }
     }
 }
@@ -128,14 +134,14 @@ private fun TodayContent(context: Context, look: WidgetLook, rows: List<WidgetRo
     Column(GlanceModifier.fillMaxSize().background(page).cornerRadius(20.dp).padding(12.dp)) {
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(GlanceModifier.defaultWeight().clickable(actionStartActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_ROUTE, "today")))) {
-                Text("Today", style = TextStyle(color = ink, fontSize = 20.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium))
+                Text("Today", style = TextStyle(color = ink, fontSize = 20.sp, fontWeight = FontWeight.Medium))
                 Text(dateText, style = TextStyle(color = muted, fontSize = 12.sp))
             }
             AddButton(look, GlanceModifier.clickable(actionStartActivity(Intent(context, QuickAddActivity::class.java))))
         }
         Spacer(GlanceModifier.size(6.dp))
         if (rows.isEmpty()) {
-            Text("Nothing scheduled for today.", style = TextStyle(color = muted, fontSize = 14.sp, fontFamily = FontFamily.Serif))
+            Text("Nothing scheduled for today.", style = TextStyle(color = muted, fontSize = 14.sp))
         } else {
             LazyColumn {
                 items(rows, itemId = { it.id.hashCode().toLong() }) { row ->
@@ -163,6 +169,18 @@ private fun TodayContent(context: Context, look: WidgetLook, rows: List<WidgetRo
                 }
             }
         }
+    }
+}
+
+/** "Hide widgets while locked": the app's name and "Locked", nothing else. Tapping opens the app. */
+@androidx.compose.runtime.Composable
+private fun LockedContent(context: Context, look: WidgetLook) {
+    Column(
+        GlanceModifier.fillMaxSize().background(look.page).cornerRadius(20.dp).padding(12.dp)
+            .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
+    ) {
+        Text("Telos", style = TextStyle(color = look.ink, fontSize = 20.sp, fontWeight = FontWeight.Medium))
+        Text("Locked", style = TextStyle(color = look.muted, fontSize = 14.sp))
     }
 }
 

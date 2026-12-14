@@ -41,7 +41,10 @@ class ReminderReceiver : BroadcastReceiver() {
                 ACTION_FIRE -> reminderId?.let { scheduler.fire(it) }
                 ACTION_PLAN -> scheduler.reconcilePlan()
                 ACTION_COMPLETE -> taskId?.let {
-                    repo.complete(it)
+                    // Only the occurrence the note was about: if the task has moved on (completed
+                    // in the app, so a repeating task now has its next date), don't complete again.
+                    val due = intent.getLongExtra(EXTRA_DUE, Notifier.NO_DUE)
+                    repo.completeOccurrence(it, due.takeIf { d -> d != Notifier.NO_DUE })
                     notifier.cancel(it)
                     scheduler.reconcile()
                 }
@@ -63,6 +66,7 @@ class ReminderReceiver : BroadcastReceiver() {
         const val ACTION_SNOOZE_60 = "cc.toolcrate.telos.REMINDER_SNOOZE_60"
         const val EXTRA_REMINDER = "reminder"
         const val EXTRA_TASK = "task"
+        const val EXTRA_DUE = "due"
     }
 }
 
@@ -76,10 +80,16 @@ class SystemEventsReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED) return
-        work { scheduler.reconcile() }
+        work {
+            scheduler.reconcile()
+            // A new day or zone can change what "today" holds.
+            runCatching { cc.toolcrate.telos.widget.refreshWidgets(context.applicationContext) }
+        }
     }
 
     companion object {
+        // A constant string, inlined: harmless on older Android, where it never arrives.
+        @android.annotation.SuppressLint("InlinedApi")
         val HANDLED = setOf(
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_LOCKED_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
