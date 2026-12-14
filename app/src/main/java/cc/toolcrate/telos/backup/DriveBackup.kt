@@ -90,12 +90,6 @@ class DriveBackup @Inject constructor(
         transfer.merge(export.snapshot).fromIncoming
     }
 
-    /** Deletes the backup from Drive. */
-    suspend fun deleteRemote(accessToken: String? = null) = withContext(Dispatchers.IO) {
-        val auth = mapOf("Authorization" to "Bearer ${accessToken ?: token()}")
-        findFile(auth)?.let { gate.request("DELETE", "$API/files/$it", auth) }
-    }
-
     private suspend fun findFile(auth: Map<String, String>): String? {
         val q = java.net.URLEncoder.encode("name='$FILE_NAME'", "UTF-8")
         val body = gate.request("GET", "$API/files?spaces=appDataFolder&fields=files(id,modifiedTime)&q=$q", auth)
