@@ -1,150 +1,152 @@
-/* The ToolCrate family website, in the family look (docs/family-look.md): black on white or white
-   on true black, with the app's own cover colours as the accent. Each site sets --cloth and --foil
-   from its _config.yml (cloth, foil); by day the accent is the cloth with foil on it, at night the
-   foil with cloth on it.
-   Set like a printed leaflet rather than a landing page: a slim bar in the app's cloth, the app's own screens,
-   then sections with the heading in a left column and the text beside it, divided by hairlines.
+/* The ToolCrate family website, in the family look (docs/family-look.md, "precise and quiet"):
+   black on white or white on true black, neutral greys, one modern sans (Geist) with figures and
+   short metadata in Geist Mono, small corners and hairlines. The accent is Mono (the ink itself);
+   the apps' accent themes are here too, for a page that sets data-accent on <html>.
+   A bar with a hairline under it, an opening with the app's own screens, then sections with the
+   heading in a left column and the text beside it, divided by hairlines.
    Nothing floats, fades in, lifts on hover or pulses. No icons standing in for words.
-   This file is the same in Stagira, Lyceum, Telos, Kairos and Galene (docs/assets/site.css);
-   change it in all five. */
+   This file is the same in Stagira, Lyceum, Telos, Kairos and Galene (docs/assets/site.css); its
+   one source is admintoolcrate/toolcrate-family. */
 
-@font-face { font-family: "Inter"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "EB Garamond"; src: url("fonts/eb-garamond.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "EB Garamond"; src: url("fonts/eb-garamond-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("fonts/geist-mono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
   --page: #ffffff;
-  --card: #f7f7f6;
+  --card: #f7f7f7;
   --ink: #111111;
-  --ink-soft: #3c3c3b;
+  --ink-soft: #3c3c3c;
   --muted: #6e6e6e;
-  --line: #cfcfcc;
-  --rule: #eaeae8;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --serif: "EB Garamond", Georgia, "Times New Roman", serif;
-  --w: 1040px;
-  --side: 220px;
-  --accent: var(--cloth, #111111);
-  --on-accent: var(--foil, #ffffff);
-  --tint: color-mix(in srgb, var(--foil, #eeeeee) 35%, #ffffff);
-  /* The foil as it is stamped, and the white of the cover's lettering: both a little softer at night. */
-  --stamp: var(--foil, #ffffff);
-  --paper-white: #ffffff;
+  --line: #d0d0d0;
+  --rule: #eaeaea;
+  --off: #ebebeb;
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --w: 1120px;
+  --side: 240px;
+  --accent-day: #111111;
+  --accent-night: #ededed;
+  --accent: var(--accent-day);
+  --on-accent: var(--page);
+  --tint: color-mix(in srgb, var(--accent) 10%, var(--page));
   color-scheme: light;
 }
-/* Dark: from the system unless the toggle chose light; or when the toggle chose dark. Softer than
-   day: warm off-white text and the foil a little dimmed, so nothing glares on the black. */
+/* The accent themes (family-look.md, "Accent themes"). Mono is the default above. */
+:root[data-accent="slate"] { --accent-day: #3d5a73; --accent-night: #9fb3c6; }
+:root[data-accent="sage"]  { --accent-day: #4c6a55; --accent-night: #a5bfab; }
+:root[data-accent="dusk"]  { --accent-day: #5a5675; --accent-night: #b4b0cc; }
+:root[data-accent="tide"]  { --accent-day: #2e6a6c; --accent-night: #8ec3c2; }
+/* Dark: from the system unless the toggle chose light; or when the toggle chose dark. True black,
+   neutral greys and an off-white ink that doesn't glare. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #000000; --card: #0e0e0d; --ink: #ebe8e3; --ink-soft: #c6c3bd;
-    --muted: #8f8c87; --line: #363532; --rule: #1d1c1a; color-scheme: dark;
-    --stamp: color-mix(in srgb, var(--foil, #ffffff) 80%, var(--cloth, #000000)); --paper-white: #e8e5df;
-    --accent: var(--stamp); --on-accent: var(--cloth, #000000); --tint: var(--cloth, #262626);
+    --page: #000000; --card: #0e0e0e; --ink: #ededed; --ink-soft: #c4c4c4;
+    --muted: #8e8e8e; --line: #363636; --rule: #1c1c1c; --off: #1e1e1e; color-scheme: dark;
+    --accent: var(--accent-night); --tint: color-mix(in srgb, var(--accent) 16%, var(--page));
   }
 }
 :root[data-theme="dark"] {
-    --page: #000000; --card: #0e0e0d; --ink: #ebe8e3; --ink-soft: #c6c3bd;
-  --muted: #8f8c87; --line: #363532; --rule: #1d1c1a; color-scheme: dark;
-  --stamp: color-mix(in srgb, var(--foil, #ffffff) 80%, var(--cloth, #000000)); --paper-white: #e8e5df;
-  --accent: var(--stamp); --on-accent: var(--cloth, #000000); --tint: var(--cloth, #262626);
+  --page: #000000; --card: #0e0e0e; --ink: #ededed; --ink-soft: #c4c4c4;
+  --muted: #8e8e8e; --line: #363636; --rule: #1c1c1c; --off: #1e1e1e; color-scheme: dark;
+  --accent: var(--accent-night); --tint: color-mix(in srgb, var(--accent) 16%, var(--page));
 }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--page);
   color: var(--ink);
   font: 400 17px/1.6 var(--sans);
-  font-feature-settings: "cv11", "ss01";
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); text-underline-offset: 3px; }
 a:hover { text-decoration-color: currentColor; }
-em, cite { font-family: var(--serif); font-style: italic; font-size: 1.06em; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-main, .bar-inner, .foot-inner { width: min(var(--w), 100% - 48px); margin-inline: auto; }
+em { font-style: italic; }
+cite { font-style: italic; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+main, .bar-inner, .foot-inner { width: min(var(--w), 100% - 40px); margin-inline: auto; }
 
-.skip { position: absolute; left: -9999px; top: 8px; z-index: 20; padding: 8px 14px; background: var(--ink); color: var(--page); }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 20; padding: 8px 14px; border-radius: 10px; background: var(--ink); color: var(--page); }
 .skip:focus { left: 12px; }
 
-/* Header: the name, a few words of navigation, the light/dark switch, on a slim bar of the app's
-   cloth. Scrolls away with the page. */
+/* Header: the mark and name, a few links, the light/dark switch and, once the app is on Play, one
+   outlined button; a hairline under it. Scrolls away with the page. */
+.bar { border-bottom: 1px solid var(--rule); }
 .bar-inner { display: flex; align-items: center; gap: 28px; height: 64px; }
-.mark { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 400 24px/1 var(--serif); }
-.mark img { border-radius: 7px; }
-.bar .mark { color: var(--cover-ink); }
+.mark { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 600 17px/1 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+.mark img { border-radius: 6px; }
 .nav { display: flex; gap: 24px; margin-left: auto; font-size: 15px; }
-.nav a { text-decoration: none; color: var(--cover-muted); }
-.nav a:hover, .nav a[aria-current] { color: var(--cover-ink); text-decoration: underline; text-decoration-color: var(--cover-line); }
-.theme { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--cover-muted); cursor: pointer; }
-.theme:hover { color: var(--cover-ink); }
-@media (max-width: 640px) {
-  .bar-inner { gap: 16px; }
+.nav a { text-decoration: none; color: var(--muted); }
+.nav a:hover, .nav a[aria-current] { color: var(--ink); }
+.nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.bar .btn { min-height: 36px; padding: 0 14px; font-size: 14px; }
+.theme { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.theme:hover { color: var(--ink); }
+.theme svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
+@media (max-width: 760px) {
+  .bar-inner { gap: 14px; }
   .nav { gap: 16px; }
   .nav a:not([href$="/support/"]) { display: none; }
+  .bar .btn { display: none; }
 }
 
-code { font: 500 .9em/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 1px 5px; border-radius: 4px; background: var(--card); }
+code { font: 400 .88em/1 var(--mono); padding: 2px 5px; border-radius: 4px; background: var(--card); }
 
-.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 999px; font-weight: 500; font-size: 15px; text-decoration: none; }
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 10px; font: 500 15px/1 var(--sans); text-decoration: none; }
 .btn-solid { background: var(--accent); color: var(--on-accent); }
-.btn-line { border: 1px solid var(--line); }
+.btn-line { border: 1px solid var(--line); color: var(--ink); }
 .btn-line:hover { border-color: var(--ink); }
 .btn[aria-disabled] { cursor: default; }
 
-/* The app's cloth (docs/family-look.md, "The cover"): a fine weave, lettering in a pale ink and the
-   foil. It lies across the page in three places only: the bar at the top, the band with the passage,
-   and the footer. */
-body { overflow-x: clip; }
-.cloth {
-  --cover-ink: color-mix(in srgb, var(--stamp) 18%, var(--paper-white));
-  --cover-muted: color-mix(in srgb, var(--stamp) 62%, var(--cloth, #111));
-  --cover-line: color-mix(in srgb, var(--stamp) 38%, transparent);
-  background-color: var(--cloth, #111);
-  background-image: repeating-linear-gradient(45deg, #ffffff06 0 1px, transparent 1px 4px),
-                    repeating-linear-gradient(-45deg, #00000018 0 1px, transparent 1px 4px);
-  color: var(--cover-ink);
-}
-.cloth :focus-visible { outline-color: var(--stamp); }
-.hero { display: grid; grid-template-columns: 1fr 300px; gap: 72px; align-items: start; padding: 72px 0 8px; }
+/* Older pages may still carry the class of the retired cloth; it no longer draws anything. */
+.cloth { background: none; }
+
+/* The opening: a mono line naming the app, the tagline as the heading, a few sentences, a button,
+   a line of facts; the app's own screens beside it. Seven columns and four of a twelve. */
+.hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; padding: 88px 0 8px; }
 .hero > * { min-width: 0; }
-.kicker { margin: 0; font: italic 400 19px/1.3 var(--serif); color: var(--accent); }
-.hero h1 { margin: 14px 0 0; font: 400 clamp(44px, 5.4vw, 72px)/1.02 var(--serif); letter-spacing: -.015em; max-width: 11em; }
-.hero h1::after { content: ""; display: block; width: 28px; height: 1.5px; margin-top: 26px; background: var(--accent); }
-.lede { margin: 28px 0 0; font-size: 19px; line-height: 1.65; color: var(--ink-soft); max-width: 31em; }
-.get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 36px 0 0; }
-.facts { margin: 20px 0 0; font-size: 15px; color: var(--muted); max-width: 34em; }
+.hero-copy { grid-column: 1 / span 7; }
+.demo { grid-column: 9 / span 4; }
+.kicker { margin: 0; font: 400 13px/1.4 var(--mono); color: var(--muted); text-transform: lowercase; }
+.hero h1 { margin: 20px 0 0; font: 600 clamp(44px, 6.5vw, 80px)/.98 var(--sans); letter-spacing: -.05em; max-width: 10em; }
+.lede { margin: 28px 0 0; font-size: 19px; line-height: 1.6; color: var(--ink-soft); max-width: 31em; }
+.get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 36px 0 0; }
+.facts { margin: 20px 0 0; font: 400 13px/1.6 var(--mono); color: var(--muted); max-width: 44em; }
 .note-line { margin: 20px 0 0; max-width: 34em; font-size: 15px; color: var(--ink-soft); }
 
-/* The phone, showing the app's own screens (the Play screenshots, 1080 x 1920), bound in the app's
-   cloth. Flat and still. */
+/* The phone, showing the app's own screens (the Play screenshots, 1080 x 1920): a 1 px outline with
+   28 px corners. Flat and still. */
 .demo { width: 100%; display: flex; flex-direction: column; align-items: center; }
-.phone { width: 100%; padding: 8px; border-radius: 40px; background: var(--cloth, #111); }
-.screen { position: relative; border-radius: 32px; background: #fff; overflow: hidden; }
+.phone { width: 100%; padding: 7px; border: 1px solid var(--line); border-radius: 28px; background: var(--page); }
+.screen { position: relative; border-radius: 21px; background: #fff; overflow: hidden; }
 .slides { display: flex; user-select: none; -webkit-user-select: none; cursor: grab; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; outline: none; }
 .slides::-webkit-scrollbar { display: none; }
 .slides:active { cursor: grabbing; }
+.slides:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .slide { flex: 0 0 100%; margin: 0; padding: 16px 0 14px; scroll-snap-align: start; scroll-snap-stop: always; background: var(--slide-bg, #fff); }
 .slide img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; pointer-events: none; -webkit-user-drag: none; }
 .slide.dark { --slide-bg: #000; }
 .status, .home-ind { display: none; }
 .controls { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
-.arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--cover-line, var(--rule)); border-radius: 50%; background: none; color: inherit; cursor: pointer; }
-.arrow:hover { border-color: var(--line); }
-.arrow:disabled { opacity: .35; cursor: default; }
-.arrow svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.dots { display: flex; gap: 6px; }
-.dot-btn { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%; background: var(--cover-line, var(--line)); cursor: pointer; }
+.arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink); cursor: pointer; }
+.arrow:hover { border-color: var(--ink); }
+.arrow:disabled { opacity: .35; cursor: default; border-color: var(--line); }
+.arrow svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* The screens as a row of tally ticks: the one showing is the accent. */
+.dots { display: flex; gap: 3px; }
+.dot-btn { width: 14px; height: 8px; padding: 0; border: 0; border-radius: 1px; background: var(--off); cursor: pointer; }
+.dot-btn:hover { background: var(--line); }
 .dot-btn[aria-current="true"] { background: var(--accent); }
-.caption { min-height: 3em; margin: 12px 0 0; text-align: center; font-size: 14px; line-height: 1.45; color: var(--cover-muted, var(--muted)); max-width: 30ch; }
-.caption em { display: block; color: var(--cover-ink, var(--ink)); font-size: 18px; font-style: normal; }
+.caption { min-height: 3em; margin: 12px 0 0; text-align: center; font-size: 14px; line-height: 1.45; color: var(--muted); max-width: 30ch; }
+.caption em { display: block; color: var(--ink); font: 500 16px/1.4 var(--sans); font-style: normal; }
 
 /* A section: its heading on the left, its text on the right, a hairline above. */
-.part { display: grid; grid-template-columns: var(--side) 1fr; gap: 40px; margin-top: 104px; padding-top: 28px; border-top: 1px solid var(--rule); }
+.part { display: grid; grid-template-columns: var(--side) 1fr; gap: 40px; margin-top: 112px; padding-top: 28px; border-top: 1px solid var(--rule); }
 .part > * { min-width: 0; }
-.part h2 { margin: 0; font: 400 28px/1.15 var(--serif); }
-.part h2::before { content: ""; display: block; width: 20px; height: 1.5px; margin-bottom: 14px; background: var(--accent); }
+.part h2 { margin: 0; font: 600 24px/1.2 var(--sans); letter-spacing: -.025em; }
 .part-body > p:first-child { margin-top: 0; }
 .part-body > p { max-width: 36em; color: var(--ink-soft); }
 .part .more { display: inline-block; margin-top: 4px; }
@@ -154,37 +156,31 @@ body { overflow-x: clip; }
 .steps b { display: block; margin-bottom: 4px; font-weight: 600; }
 .steps span { color: var(--ink-soft); }
 
-/* A passage, quoted the way a book would quote it */
+/* A passage, with a 2 px accent line down its left side */
 .passage { margin: 0; }
-.passage blockquote { margin: 0; max-width: 26em; padding-left: 22px; border-left: 2px solid var(--accent); font: 400 clamp(23px, 2.8vw, 30px)/1.35 var(--serif); }
-.passage figcaption { padding-left: 24px; }
-.passage figcaption { margin-top: 16px; font-size: 14px; color: var(--muted); }
+.passage blockquote { margin: 0; max-width: 28em; padding-left: 20px; border-left: 2px solid var(--accent); font: 300 clamp(22px, 2.6vw, 28px)/1.4 var(--sans); letter-spacing: -.01em; }
+.passage figcaption { margin-top: 16px; padding-left: 22px; font: 400 13px/1.5 var(--mono); color: var(--muted); }
+.passage figcaption cite { font-style: normal; }
 .passage-small { margin-top: 32px; }
-.passage-small blockquote { font-size: 21px; }
+.passage-small blockquote { font-size: 20px; }
 
-/* A band: a section laid across the whole width, on the cloth, set in the middle.
-   One on the home page (its passage), and the footer. */
-.part.band { display: block; width: 100vw; margin-left: calc(50% - 50vw); padding: 96px 24px 100px; border-top: 0; text-align: center; }
-.band h2 { font: italic 400 19px/1.3 var(--serif); color: var(--stamp); }
-.band h2::before { margin: 0 auto 16px; background: var(--stamp); }
-.band .passage { margin-top: 28px; }
-.band .passage blockquote { margin: 0 auto; max-width: 22em; padding: 0; border: 0; font-size: clamp(26px, 3.4vw, 38px); }
-.band .passage figcaption { padding: 0; margin-top: 22px; color: var(--cover-muted); }
-.part.band + .part { border-top: 0; }
+/* The passage from the app was once a band on the cloth; it is now a plain section. */
+.part.band { color: inherit; }
+.band h2 { color: inherit; }
 
 /* A list of things it does (or keeps private): a name and a line or two, two columns */
 .list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin: 0; padding: 0; }
 .list > div { padding: 18px 0 20px; border-bottom: 1px solid var(--rule); }
 .list > div:nth-child(-n+2) { padding-top: 0; }
-.list dt { font-weight: 600; }
+.list dt { font-weight: 500; }
 .list dd { margin: 4px 0 0; color: var(--ink-soft); font-size: 16px; }
 
 /* Questions */
 .faq details { border-bottom: 1px solid var(--rule); }
 .faq details:first-child summary { padding-top: 0; }
-.faq summary { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 18px 0; font-weight: 600; cursor: pointer; list-style: none; }
+.faq summary { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 18px 0; font-weight: 500; cursor: pointer; list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; flex: none; font: 400 20px/1 var(--sans); color: var(--muted); }
+.faq summary::after { content: "+"; flex: none; font: 400 18px/1 var(--mono); color: var(--muted); }
 .faq details[open] summary::after { content: "\2212"; }
 .faq details p { margin: -6px 0 20px; color: var(--ink-soft); max-width: 38em; }
 
@@ -193,47 +189,46 @@ body { overflow-x: clip; }
 .family li + li { border-top: 1px solid var(--rule); }
 .family li:first-child a { padding-top: 0; }
 .family a { display: flex; gap: 16px; align-items: center; padding: 14px 0; text-decoration: none; }
-.family img { flex: none; border-radius: 8px; }
-.family b { font: 400 22px/1.1 var(--serif); min-width: 4.5em; }
+.family img { flex: none; border-radius: 6px; }
+.family b { font: 600 18px/1.2 var(--sans); letter-spacing: -.01em; min-width: 5.5em; }
 .family span { color: var(--muted); font-size: 15px; }
-.family a:hover b { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.family a:hover b { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
 
-/* Other pages (privacy policy, delete your data, support) */
-.page main { padding: 56px 0 16px; }
+/* Other pages (privacy policy, delete your data, support, guide) */
+.page main { padding: 64px 0 16px; }
 .page main > h1, .page main > h2, .page main > h3, .page main > p, .page main > ul, .page main > ol, .page main > table, .page main > blockquote { max-width: 720px; }
-.page main > h1 { font: 400 clamp(38px, 5.4vw, 52px)/1.05 var(--serif); margin: 0 0 12px; }
-.page main > h1::after, .intro h1::after { content: ""; display: block; width: 28px; height: 1.5px; margin-top: 18px; background: var(--accent); }
-.page main > h2 { font: 600 18px/1.3 var(--sans); margin: 40px 0 8px; }
+.page main > h1 { font: 600 clamp(36px, 5vw, 52px)/1.02 var(--sans); letter-spacing: -.04em; margin: 0 0 16px; }
+.page main > h2 { font: 600 20px/1.3 var(--sans); letter-spacing: -.015em; margin: 44px 0 8px; }
 .page main > h3 { font: 600 16px/1.3 var(--sans); margin: 28px 0 6px; }
-.page main > h1 + p em { color: var(--muted); font-family: var(--sans); font-size: 1em; }
+.page main > h1 + p em { color: var(--muted); font: 400 13px/1.6 var(--mono); font-style: normal; }
 .page main > blockquote { margin: 16px 0; padding: 4px 0 4px 18px; border-left: 2px solid var(--accent); color: var(--ink-soft); }
 .page main table { border-collapse: collapse; font-size: 15px; }
 .page main th, .page main td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); }
+.page main th { font-weight: 500; }
 .page main hr { max-width: 720px; margin: 32px 0; border: 0; border-top: 1px solid var(--rule); }
-.intro h1 { margin: 0; font: 400 clamp(40px, 6vw, 64px)/1.02 var(--serif); letter-spacing: -.015em; }
+.intro h1 { margin: 0; font: 600 clamp(40px, 6vw, 64px)/1 var(--sans); letter-spacing: -.045em; }
 .support { display: grid; grid-template-columns: 1fr 420px; gap: 56px; align-items: start; margin-top: 40px; }
 .support-copy p { margin: 0 0 18px; color: var(--ink-soft); }
 .support-also { padding-top: 18px; border-top: 1px solid var(--rule); font-size: 15px; }
-.donate-embed { border: 1px solid var(--rule); border-radius: 24px; overflow: hidden; line-height: 0; background: #f9f9f9; }
+.donate-embed { border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; line-height: 0; background: #f9f9f9; }
 .donate-embed iframe { display: block; width: 100%; border: 0; padding: 4px; background: #f9f9f9; }
 .notfound { min-height: 46vh; display: flex; flex-direction: column; justify-content: center; }
 
-/* Footer: a colophon, on the cloth */
-.foot { margin-top: 120px; font-size: 14px; color: var(--cover-muted); }
-.part.band + .foot, .band:last-child { margin-top: 0; }
-.foot-inner { display: grid; grid-template-columns: var(--side) 1fr; gap: 40px; padding: 56px 0 56px; }
-.foot-brand .mark { color: var(--cover-ink); font-size: 20px; }
-.foot-links { display: flex; flex-wrap: wrap; gap: 32px 56px; }
+/* Footer: three columns and a colophon, on the page colour, a hairline above */
+.foot { margin-top: 128px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); }
+.foot-inner { display: grid; grid-template-columns: var(--side) 1fr; gap: 40px; padding: 48px 0 56px; }
+.foot-brand .mark { font-size: 16px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 32px 64px; }
 .foot-links a { display: block; padding: 2px 0; text-decoration: none; }
-.foot-links a:hover { color: var(--cover-ink); text-decoration: underline; }
-.foot-head { margin: 0 0 6px; font: italic 400 17px/1.3 var(--serif); color: var(--stamp); }
+.foot-links a:hover, .foot-links a[aria-current] { color: var(--ink); text-decoration: underline; }
+.foot-head { margin: 0 0 8px; font: 500 14px/1.3 var(--sans); color: var(--ink); }
 .foot-small { grid-column: 2; margin: 0; font-size: 13px; max-width: 46em; }
-.foot a { text-decoration-color: var(--cover-line); }
+.foot a { text-decoration-color: var(--line); }
 
 /* Narrower screens */
-@media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; gap: 48px; padding-top: 48px; }
-  .demo { max-width: 300px; margin-inline: auto; }
+@media (max-width: 960px) {
+  .hero { display: block; padding-top: 56px; }
+  .demo { max-width: 300px; margin: 56px auto 0; }
   .part, .foot-inner { grid-template-columns: 1fr; gap: 20px; }
   .foot-small { grid-column: 1; }
   .support { grid-template-columns: 1fr; }
@@ -241,8 +236,11 @@ body { overflow-x: clip; }
 }
 @media (max-width: 640px) {
   body { font-size: 16px; }
-  .part { margin-top: 72px; }
+  .part { margin-top: 80px; }
   .lede { font-size: 17.5px; }
   .steps, .list { grid-template-columns: 1fr; }
   .list > div:nth-child(2) { padding-top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slides { scroll-behavior: auto; }
 }

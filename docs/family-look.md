@@ -1,133 +1,179 @@
 # The ToolCrate family look
 
-Stagira, Lyceum, Telos, Kairos and Galene are one family: quiet, private, bookish tools. This
+Stagira, Lyceum, Telos, Kairos and Galene are one family: quiet, private, exact tools. This
 page is the same in all five repositories. Its one source is the `admintoolcrate/toolcrate-family`
-repository: change it there and sync (that repo's README), never in an app's copy. Stagira is the
-reference implementation (`ui/Theme.kt`, `ui/ToneTokens.kt`).
+repository: change it there and sync (that repo's README), never in an app's copy. The look is
+"precise and quiet" (toolcrate-family's `design/precise-and-quiet.md` records why and the rollout):
+one modern sans, figures in mono, small corners, progress drawn as tally ticks.
 
-## Colour: black and white, and one colour of its own
+## Colour: black and white, with a quiet accent you can change
 
-Every app is black on white or white on true black. What tells the five apart is one colour each,
-the accent, taken from the app's cloth on the store graphics and the websites (below).
+Every app is black on white or white on true black, and nothing else by default. Colour is a
+choice the person makes: each app offers the same few calm accent themes, and starts on Mono,
+where the accent is the ink itself. No red, orange, yellow or gold anywhere.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | page | `#FFFFFF` | `#000000` | background, surface |
-| card | `#F7F7F6` | `#0E0E0D` | cards, sheets |
-| raised | `#F0F0EE` | `#171717` | pressed, selected containers |
-| high | `#F3F3F2` | `#121212` | surfaceContainerHigh |
-| ink | `#111111` | `#EBE8E3` | text, marks |
-| muted | `#6E6E6E` | `#8F8C87` | secondary text |
-| line | `#CFCFCC` | `#363532` | outlines |
-| hairline | `#EAEAE8` | `#1D1C1A` | dividers |
-| accent | per app | per app | the main button, the floating button, a chosen chip or tab, switches that are on, progress, links, a milestone |
-| tint | accent at 12 % on page | accent at 18 % on page | soft fill for a chosen or kept thing |
+| card | `#F7F7F7` | `#0E0E0E` | cards, sheets |
+| raised | `#F0F0F0` | `#171717` | pressed, selected containers |
+| high | `#F3F3F3` | `#121212` | surfaceContainerHigh |
+| ink | `#111111` | `#EDEDED` | text, marks |
+| ink-soft | `#3C3C3C` | `#C4C4C4` | body text on the websites |
+| muted | `#6E6E6E` | `#8E8E8E` | secondary text |
+| line | `#D0D0D0` | `#363636` | outlines |
+| hairline | `#EAEAEA` | `#1C1C1C` | dividers |
+| off | `#EBEBEB` | `#1E1E1E` | the empty ticks of a tick bar, an empty progress bar |
+| accent | from the theme | from the theme | the main button, the adding button, the chosen tab, switches that are on, filled ticks, a milestone |
+| tint | accent at 10 % on page | accent at 16 % on page | soft fill for a chosen or kept thing |
 
-The accent is each app's own pair from its cover, a cloth and a foil, and nothing else. By day it
-is the cloth, with the foil for text on it; at night it is the foil, softened (mixed a fifth toward
-the cloth), with the cloth for text on it.
-The soft tint is a foil wash by day (the foil at 35 % on white) and the cloth itself at night.
+The greys are neutral, with no warm or cool cast. Text on the accent is the page colour.
 
-| App | Cloth | Foil | Tint by day | Accent at night |
+### Accent themes
+
+| Theme | Accent by day | Accent at night | Tint by day | Tint at night |
 |---|---|---|---|---|
-| Stagira | `#2C1418` wine | `#DDB46C` gold | `#F3E5CC` | `#B9945B` |
-| Lyceum | `#141B30` navy | `#C9D3EA` silver | `#ECF0F8` | `#A5AEC5` |
-| Telos | `#1D2414` moss | `#C9D88A` lime | `#ECF1D6` | `#A7B472` |
-| Kairos | `#0F2628` teal | `#8FD3D3` aqua | `#D8F0F0` | `#75B0B1` |
-| Galene | `#181B21` night | `#E6D3A3` moonlight | `#F6F0DF` | `#BDAE89` |
+| Mono (default) | `#111111` | `#EDEDED` | `#E7E7E7` | `#262626` |
+| Slate | `#3D5A73` | `#9FB3C6` | `#ECEEF1` | `#191D20` |
+| Sage | `#4C6A55` | `#A5BFAB` | `#EDF0EE` | `#1A1F1B` |
+| Dusk | `#5A5675` | `#B4B0CC` | `#EEEEF1` | `#1D1C21` |
+| Tide | `#2E6A6C` | `#8EC3C2` | `#EAF0F0` | `#171F1F` |
 
+- The same five themes, with the same names, in every app. Every accent passes 6:1 against its
+  page. A new theme is added here first, and must be as quiet: muted, no warm hues.
 - Text stays ink. The accent is for things you can press or have chosen, and for a rare
-  highlight; never for whole backgrounds, headings or body text. Text on the accent is page.
-- Material roles: primary = accent, onPrimary = the other half of the pair (foil by day, cloth at night), secondary = ink, secondaryContainer = tint,
+  highlight; never for whole backgrounds, headings or body text.
+- Material roles: primary = accent, onPrimary = page, secondary = ink, secondaryContainer = tint,
   tertiary = accent, outline = line, outlineVariant = hairline, surfaceContainerLow = card.
-- **No alarm red.** Errors and warnings are said in words, in ink. Stagira's wine is a deep
-  red-brown cloth used only as its accent.
-- Dark mode is true black, and softer than day: a warm off-white ink and the softened foil, so
-  nothing glares.
+- **No alarm red.** Errors and warnings are said in words, in ink.
+- Dark mode is true black, with an off-white ink that doesn't glare.
+- The apps' old cover colours (each app's cloth and foil) are no longer used on screen, on the
+  Play graphics or on the websites.
 
-## The cover
+## Type: Geist, with Geist Mono for figures
 
-The one place an app is drawn in full colour: its cloth, with a fine diagonal weave (the only
-texture), the mark stamped in foil and the name in a pale ink (the foil at 18 % on off-white).
-It is the same by day and by night. It is laid edge to edge as a band, never boxed in a card or
-put behind the phone, and only in these places:
+One family for everything: **Geist**, with **Geist Mono** for figures and short metadata. Both are
+under the SIL Open Font License and bundled with each app and site, so nothing is fetched from the
+network. Apps keep the variable fonts in `res/font` as `geist.ttf` and `geist_mono.ttf`; the sites
+use `docs/assets/fonts/geist.woff2` and `geist-mono.woff2`. Source: the `geist` package on npm
+(`Geist-Variable` and `GeistMono-Variable`), licence in `geist-OFL.txt`. EB Garamond and Inter are
+retired.
 
-- **Apps:** a slim band (64 dp) at the top of the first page (Stagira's goals, Lyceum's Today,
-  Telos's Today, Kairos's and Galene's home), behind the status bar where the screen allows,
-  with the name beside the mark and the page's own actions on the right. `CoverBand` in
-  `Cover.kt`, the same file in every app apart from its package and the app's `CoverSpec`.
-- **Opening:** if "Cover on opening" is on (Appearance), the full cover fills the screen for
-  1.4 s when the app is started from the launcher: the label, the mark, the name, a short foil
-  rule, the line and "ToolCrate". A tap lifts it; it never shows for a widget, shortcut,
-  notification or rotation. On by default, except in Kairos, where nothing may stand between a
-  person and help (and never in its panic screens).
-- **Websites:** the slim bar at the top, one full-width band with the page's passage, and the
-  footer. The phone sits on the page, framed in the cloth.
+| Role | Font | Size / line (sp) | Weight | Tracking |
+|---|---|---|---|---|
+| Screen title (`displaySmall`) | Geist | 36 / 36 | 600 | −0.035 em |
+| Headline (`headline*`) | Geist | 28 / 32, 24 / 28 | 600 | −0.025 em |
+| Title (`title*`) | Geist | 16 / 22 | 500 | −0.01 em |
+| Body (`body*`) | Geist | 16 / 24, 14 / 20 | 400 | 0 |
+| Label (`label*`) | Geist | 13 / 18 | 500 | 0 |
+| Big figure (counts, timers) | Geist Mono | 30–64 | 500 | −0.04 em |
+| Meta (dates, "11 of 75 days", versions) | Geist Mono | 12 / 16 | 400 | 0 |
+| Passage (a quotation, a prompt) | Geist | 20 / 28 | 300 | −0.01 em |
 
-## Accent lines
-
-The accent is drawn as lines as well as fills, the same way in light and dark, echoing the short
-rule under each name on the covers:
-
-- **Under a screen's title:** a line across the page, 0.75 dp, the accent at 60 %. Where a screen
-  has no bar (Kairos's and Galene's home, Stagira's name), a short rule instead: 28 × 1.5 dp.
-- **Above a section's name:** a short rule, 20 × 1.5 dp, full accent, 8 dp above the name.
-- **Beside a passage** (a prompt, a quotation, a goal's reason): a 2 dp line down its left side,
-  14 dp from the text.
-- Progress lines, the chosen tab's underline and a focused field's underline are the accent too.
-- Dividers between items stay neutral hairlines. Never more than one accent line per element.
-  The shared `AccentRule` composable in each app draws them.
-
-## Type
-
-- **EB Garamond** for display moments only: the app name, big figures (counts, timers), quoted
-  or reflective passages, and a screen's title (`ScreenTitle`, 30/34 sp, as Stagira's top bars).
-  Material `display*` roles.
-- **Inter** for everything else: `headline*` Light/Normal, `title*` SemiBold, `body*` Normal,
-  `label*` Medium. Inter's weights come from its variable axis.
-- Big display type scales with the system font size only up to 1.25x; body text scales fully.
+- Figures are always tabular (`tnum`), so counts don't jump when they change.
+- Meta in mono is lower case and short: "sat 14 nov", "milestone today". It never stands in for a
+  heading.
+- Display sizes scale with the system font size only up to 1.25x; body text scales fully.
+- Widgets can't load fonts, so they use the system sans with tabular figures.
+- Lyceum may set long journal entries at 17 / 27 if 16 / 24 reads too tightly. That is the only
+  per-app type exception.
 
 ## Shape and space
 
-- Cards: 24 dp corners. Bottom sheets and dialogs: 28 dp. Small tiles: 14 dp. Buttons: Material's
-  pill. Other small parts keep Material's defaults (`Shapes(4, 8, 24, 24, 28)`).
-- Spacing in 4 dp steps; 24 dp page margins; hairline dividers instead of shadows; no tonal
-  elevation.
+- Corners: 4 dp for chips and ticks, 10 dp for buttons and fields, 14 dp for cards and panels,
+  20 dp for sheets and dialogs. Material `Shapes(4, 8, 10, 14, 20)`. Buttons are not pills.
+- Spacing in 4 dp steps; 20 dp page margins on phones.
+- Rows are divided by hairlines. A card (14 dp, the `card` colour or a 1 dp `line` outline, never
+  both) is used only where it groups several rows, never one card per item.
+- No shadows and no tonal elevation.
+
+## The header and the opening
+
+- **Header:** each first page (Stagira's goals, Lyceum's Today, Telos's Today, Kairos's and
+  Galene's home) starts with a header row: the mark at 18 dp in ink, the name in Geist 600 15 sp,
+  and a mono meta (a date or a state) or the page's actions on the right. Below it is the screen
+  title. `AppHeader` in each app (it replaces the old `CoverBand`).
+- **Cover on opening:** if it is on (Appearance), a full screen of true black for 1.4 s when the
+  app is started from the launcher: the mark and name in white, the tagline in Geist and
+  "ToolCrate" in mono meta. A tap lifts it; it never shows for a widget, shortcut, notification
+  or rotation. On by default, except in Kairos, where nothing may stand between a person and help
+  (and never in its panic screens).
+- There is no cloth, cover colour or woven texture anywhere.
+
+## Tally ticks, not accent lines
+
+- **Progress** is a row of ticks: 25 segments, 3 dp apart, 10 dp tall (8 px on the web), 1 dp
+  corners. Filled ticks are the accent; the rest are `off`. Progress with no natural count (a
+  timer, a download) is a 4 dp bar in the same colours. `TickBar` in each app.
+- **A passage** (a prompt, a quotation, a goal's reason) keeps a 2 dp accent line down its left
+  side, 14 dp from the text. `PassageLine`.
+- The chosen tab, a focused field and a switch that is on are the accent.
+- No rule under a screen title and none above a section's name: the title's size and weight carry
+  it. Dividers between items stay neutral hairlines.
+- Galene and Kairos have little to count; their ticks appear only where there is progress
+  (Galene's sleep timer, Kairos's breathing rounds).
+
+## Components
+
+- **Buttons:** primary is filled with the accent, text in `onPrimary`, 48 dp tall, 10 dp corners,
+  Geist 500 15 sp. Secondary is a 1 dp `line` outline with ink text. One primary per screen.
+- **Adding:** a full-width primary button at the foot of a list ("New goal") instead of a floating
+  button where the screen has room; otherwise a 56 dp square button with 14 dp corners.
+- **Navigation bar:** labels in Geist 500 13 sp under a line icon. The chosen item is ink with a
+  2 dp accent bar under its label; the others are muted. No pill indicator.
+- **List row:** title on the left, mono meta under it, a mono figure on the right, and a tick bar
+  across the foot if the item has progress. A hairline below.
+- **Chips:** 4 dp corners, 1 dp `line` outline; when chosen, the tint fill with ink text.
+- **Icons:** line icons at 1.5 dp stroke, never filled, always beside a word.
+
+## Motion
+
+Feedback only, quick and flat: 150 ms standard easing for state changes and 200 ms for screens, no
+springs or bounce. A tick bar fills its new ticks once, left to right, when a count changes.
+Everything follows the phone's animation setting. Kairos's breathing circle is the one exception:
+it is the feature.
+
+## Dark first
+
+Both themes stay, and the app follows the phone until you choose. Dark is designed first: store
+screenshots lead with dark, and the Play graphics are dark.
 
 ## Icons and store graphics
 
 - Launcher icon: the mark in `#FAFAF8` on ink `#111111`, stroke 3 on the 108-unit canvas, one
   simple idea per app (Stagira: tally, Lyceum: open book, Telos: open ring around a point,
-  Kairos: wave in a circle, Galene: a low moon over a level sea line). No accent colour in the mark. Monochrome themed icon provided.
+  Kairos: wave in a circle, Galene: a low moon over a level sea line). No accent colour in the
+  mark. Monochrome themed icon provided.
 - Play icon (512) and feature graphic (1024x500): drawn from the launcher vector by
-  `tools/family_graphics.py` (the same script in every repo, from toolcrate-family), on `#0F0F0F`: mark on the left,
-  name in EB Garamond `#F2F2F0`, a letter-spaced Inter label in grey `#9A9A97`
-  ("THE HABIT LEDGER"), then one sentence in Inter, same grey. For example:
-  `python3 tools/family_graphics.py Kairos "THE CALM KIT" "Calm tools for hard moments." app/src/main/res/font docs/play-store/graphics app/src/main/res/drawable/ic_launcher_foreground.xml`
-  Add the app's cloth and foil after those arguments (Kairos: `0F2628 8FD3D3`) to draw them like
-  the cover instead: the cloth as the ground, the mark and name in foil, the label and tagline in
-  foil softened towards the cloth. Kairos uses its cover colours; the others are still on `#0F0F0F`.
+  `tools/family_graphics.py` (the same script in every repo, from toolcrate-family), on true
+  black `#000000`: the mark on the left, the name in Geist 600 `#EDEDED`, the label in Geist Mono
+  lower case and the tagline in Geist 400, both `#8A8A8A`. For example:
+  `python3 tools/family_graphics.py Stagira "the habit ledger" "Count the days you keep." app/src/main/res/font docs/play-store/graphics app/src/main/res/drawable/ic_launcher_foreground.xml`
+  (the font folder holds `geist.ttf` and `geist_mono.ttf`). All five are white on black; the
+  script's optional cover-colour arguments are no longer used.
 - Store name: `Name – Descriptor` with an en dash (`Stagira – Habit Tracker`).
 - Tagline: one short sentence ending in a full stop.
 
 | App | Store name | Label | Tagline |
 |---|---|---|---|
-| Stagira | Stagira – Habit Tracker | THE HABIT LEDGER | Count the days you keep. |
-| Lyceum | Lyceum – Daily Journal | THE DAILY JOURNAL | One quiet page a day. |
-| Telos | Telos – Tasks & Goals | THE TASK BOOK | Tasks with a reason. |
-| Kairos | Kairos – Calm Tools | THE CALM KIT | Calm tools for hard moments. |
-| Galene | Galene – Calm Noise | THE NOISE MACHINE | Steady noise for focus and sleep. |
+| Stagira | Stagira – Habit Tracker | the habit ledger | Count the days you keep. |
+| Lyceum | Lyceum – Daily Journal | the daily journal | One quiet page a day. |
+| Telos | Telos – Tasks & Goals | the task book | Tasks with a reason. |
+| Kairos | Kairos – Calm Tools | the calm kit | Calm tools for hard moments. |
+| Galene | Galene – Calm Noise | the noise machine | Steady noise for focus and sleep. |
 
 ## Plain, not a template
 
-The family should look made by a person who reads books, not generated. In the apps, the store
+The family should look made by a careful person, not generated. In the apps, the store
 graphics and the websites, leave these out:
 
-- Small letter-spaced capitals over a heading ("THE DAILY JOURNAL · FOR ANDROID"), and pulsing
-  or glowing dots. The one letter-spaced label is the one on the Play graphics.
+- Letter-spaced capitals anywhere ("THE DAILY JOURNAL · FOR ANDROID"), the Play graphics
+  included, and pulsing or glowing dots. Short metadata in lower-case mono is allowed
+  ("stagira · the habit ledger", "sat 14 nov"); it never stands in for a heading.
 - Headlines that turn grey or italic halfway through ("One quiet page *a day.*"). Say the
   sentence once, in one colour.
-- Rows of ticks ("✓ Free ✓ No ads"), emoji, arrows after links ("Read more →").
+- Rows of check marks ("✓ Free ✓ No ads"), emoji, arrows after links ("Read more →"). (Tally
+  ticks for progress are a different thing: see above.)
 - Grids of identical cards with an icon on top; cards that lift, glow or tilt on hover.
 - Things that float, drift in on scroll, or animate for decoration. Motion is for feedback only
   (Kairos's breathing circle is the exception: it is the feature).
@@ -150,11 +196,13 @@ Galene's Sound) goes after Appearance.
 
 1. **Appearance**
    - Theme: `Light · Dark`. Until you choose, the app follows the phone. Dark is true black.
-   - Cover on opening: a switch, on by default (off in Kairos). See "The cover".
+   - Accent: `Mono · Slate · Sage · Dusk · Tide`, each shown as a small swatch beside its name;
+     Mono until you choose. See "Accent themes". Widgets follow it.
+   - Cover on opening: a switch, on by default (off in Kairos). See "The header and the opening".
    - Widget transparency: a slider from 0 % to 100 %, in steps of 10 %, with a small preview
      (apps with widgets). The widget's background is the theme's page colour at that opacity;
      text stays ink.
-   - Nothing else: no accent picker and no motion switch. Animations follow the phone's
+   - Nothing else: no motion switch. Animations follow the phone's
      animation setting. Where a feature itself vibrates or moves, its switch lives with the
      feature: Stagira's Vibration (Personalise), Kairos's Gentle taps and Still circle (Breathing).
 2. **The app's own section(s)**
@@ -174,14 +222,15 @@ Galene's Sound) goes after Appearance.
 
 Rows look the same everywhere: title in `titleMedium`, one line of detail in `bodyMedium` muted,
 a switch or the current value on the right, hairlines between groups, section names in
-`titleSmall` ink (not letter-spaced capitals).
+`titleSmall` ink (not letter-spaced capitals). All in Geist; versions in mono meta.
 
 ## Widgets and quick ways in
 
 - Every app has at least one home-screen widget, drawn the same way: the theme's page colour at the
-  opacity the widget transparency slider leaves, ink text, the accent for its one button, 24 dp corners (or the launcher's own radius on Android 12+),
-  the app's name or the widget's subject in the first line, Inter only (widgets can't load EB
-  Garamond), no icons standing in for words, tapping it opens the matching screen.
+  opacity the widget transparency slider leaves, ink text, the accent for its one button at 10 dp
+  corners, 14 dp widget corners (or the launcher's own radius on Android 12+), the app's name or
+  the widget's subject in the first line, the system sans with tabular figures (widgets can't
+  load Geist), no icons standing in for words, tapping it opens the matching screen.
   - Stagira: a goal, your week, your ledger, a passage.
   - Lyceum: today's prompt; tap to write.
   - Telos: today's tasks; add a task.
@@ -196,13 +245,23 @@ a switch or the current value on the right, hairlines between groups, section na
 
 The five sites share `docs/assets/site.css`, `site.js` and `_layouts/default.html` (and the fonts
 and family marks under `docs/assets/`); change them in toolcrate-family and sync, never in one app.
-A home page is: the header on a slim bar of the cloth, an opening (a line naming the
-app, in italic Garamond in the accent, the tagline as the heading, two or three sentences, one
-button, one line of facts), the app's own screens in a phone framed in the cloth, then sections
-with the heading on the left: How it works, a passage or line from the app (a full-width band on
-the cloth, set in the middle), What it does, Privacy, Questions, The family, and the footer on the
-cloth. The footer's first column links a Guide when the site has a `/guide/` page (Telos and
-Galene do); add one to an app and the link appears. No closing banner. Each site's colours come only from `cloth` and `foil` in `_config.yml`.
+The sites are black and white: their accent is Mono, and `cloth` and `foil` in `_config.yml` no
+longer colour them. `play_url`, when set, adds the "Get it on Google Play" button to the header.
+
+- **Page:** true black or white. The header is a 64 px bar with a hairline under it: the mark and
+  name, a few links, the light/dark switch and, once the app is on Play, one outlined "Get it on
+  Google Play" button. No cloth bar, band or footer.
+- **Opening:** on wide screens a 12-column grid with 80 px side margins and 24 px gutters. On the
+  left (7 columns): a mono meta line naming the app (`.kicker`, lower case), the tagline as the
+  heading (Geist 600, `clamp(44px, 6.5vw, 80px)`, −0.05 em), two or three sentences, a primary
+  button and perhaps an outlined second, and one line of facts. On the right (4 columns): the
+  app's screens in a phone drawn as a 1 px `line` outline with 28 px corners.
+- **Sections** keep the heading on the left (Geist 600 24 px) and the text on the right, divided
+  by hairlines: How it works, a passage from the app (a plain section with a passage line), What
+  it does, Privacy, Questions, The family, then the footer.
+- **Footer:** three columns on the page colour with a hairline above. The first links a Guide
+  when the site has a `/guide/` page (Telos and Galene do). The colophon says "Set in Geist and
+  Geist Mono". No closing banner.
 
 ## Quotations
 
