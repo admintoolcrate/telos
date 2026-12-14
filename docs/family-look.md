@@ -1,8 +1,9 @@
 # The ToolCrate family look
 
 Stagira, Lyceum, Telos, Kairos and Galene are one family: quiet, private, bookish tools. This
-page is the same in all five repositories; change it in all five together. Stagira is the reference
-implementation (`ui/Theme.kt`, `ui/ToneTokens.kt`).
+page is the same in all five repositories. Its one source is the `admintoolcrate/toolcrate-family`
+repository: change it there and sync (that repo's README), never in an app's copy. Stagira is the
+reference implementation (`ui/Theme.kt`, `ui/ToneTokens.kt`).
 
 ## Colour: black and white, and one colour of its own
 
@@ -40,8 +41,7 @@ The soft tint is a foil wash by day (the foil at 35 % on white) and the cloth it
 - Material roles: primary = accent, onPrimary = the other half of the pair (foil by day, cloth at night), secondary = ink, secondaryContainer = tint,
   tertiary = accent, outline = line, outlineVariant = hairline, surfaceContainerLow = card.
 - **No alarm red.** Errors and warnings are said in words, in ink. Stagira's wine is a deep
-  red-brown cloth used only as its accent. (Telos's priority colours are the one other exception, and
-  always come with a text or shape cue.)
+  red-brown cloth used only as its accent.
 - Dark mode is true black, and softer than day: a warm off-white ink and the softened foil, so
   nothing glares.
 
@@ -100,10 +100,13 @@ rule under each name on the covers:
   simple idea per app (Stagira: tally, Lyceum: open book, Telos: open ring around a point,
   Kairos: wave in a circle, Galene: a low moon over a level sea line). No accent colour in the mark. Monochrome themed icon provided.
 - Play icon (512) and feature graphic (1024x500): drawn from the launcher vector by
-  `tools/family_graphics.py` (the same script in every repo), on `#0F0F0F`: mark on the left,
+  `tools/family_graphics.py` (the same script in every repo, from toolcrate-family), on `#0F0F0F`: mark on the left,
   name in EB Garamond `#F2F2F0`, a letter-spaced Inter label in grey `#9A9A97`
   ("THE HABIT LEDGER"), then one sentence in Inter, same grey. For example:
   `python3 tools/family_graphics.py Kairos "THE CALM KIT" "Calm tools for hard moments." app/src/main/res/font docs/play-store/graphics app/src/main/res/drawable/ic_launcher_foreground.xml`
+  Add the app's cloth and foil after those arguments (Kairos: `0F2628 8FD3D3`) to draw them like
+  the cover instead: the cloth as the ground, the mark and name in foil, the label and tagline in
+  foil softened towards the cloth. Kairos uses its cover colours; the others are still on `#0F0F0F`.
 - Store name: `Name – Descriptor` with an en dash (`Stagira – Habit Tracker`).
 - Tagline: one short sentence ending in a full stop.
 
@@ -161,7 +164,8 @@ Galene's Sound) goes after Appearance.
    - Lock after: `Immediately · 1 minute · 5 minutes`.
    - Hide in recent apps: blanks the app switcher preview and blocks screenshots (always on
      while the app lock is on).
-   - Hide widgets while locked: widgets say "Locked" and nothing else.
+   - Hide widgets while locked: widgets say "Locked" and nothing else. Kairos leaves this out:
+     its widget shows only its two buttons, and panic help is never hidden.
    - A short line saying what leaves the phone, in the words under Voice.
 5. **Your data**: Export (plain JSON), Import (merges, never deletes), Backup to Google Drive
    (optional; your own Drive, encrypted with your passphrase).
@@ -190,8 +194,9 @@ a switch or the current value on the right, hairlines between groups, section na
 
 ## Websites
 
-The five sites share `docs/assets/site.css`, `site.js` and `_layouts/default.html`; change them in
-all five. A home page is: the header on a slim bar of the cloth, an opening (a line naming the
+The five sites share `docs/assets/site.css`, `site.js` and `_layouts/default.html` (and the fonts
+and family marks under `docs/assets/`); change them in toolcrate-family and sync, never in one app.
+A home page is: the header on a slim bar of the cloth, an opening (a line naming the
 app, in italic Garamond in the accent, the tagline as the heading, two or three sentences, one
 button, one line of facts), the app's own screens in a phone framed in the cloth, then sections
 with the heading on the left: How it works, a passage or line from the app (a full-width band on
