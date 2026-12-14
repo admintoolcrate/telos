@@ -69,6 +69,8 @@
           <p class="foot-head">{{ site.title }}</p>
           <a href="{{ '/#features' | relative_url }}">What it does</a>
           <a href="{{ '/#faq' | relative_url }}">Questions</a>
+          {%- assign guide_page = site.pages | where: "url", "/guide/" | first %}{% if guide_page %}
+          <a href="{{ '/guide/' | relative_url }}"{% if page.url == '/guide/' %} aria-current="page"{% endif %}>Guide</a>{% endif %}
           <a href="{{ site.repo }}">Source code</a>
           <a href="{{ site.repo }}/issues/new">Report a problem</a>
         </div>

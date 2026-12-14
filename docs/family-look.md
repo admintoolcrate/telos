@@ -201,7 +201,8 @@ app, in italic Garamond in the accent, the tagline as the heading, two or three 
 button, one line of facts), the app's own screens in a phone framed in the cloth, then sections
 with the heading on the left: How it works, a passage or line from the app (a full-width band on
 the cloth, set in the middle), What it does, Privacy, Questions, The family, and the footer on the
-cloth. No closing banner. Each site's colours come only from `cloth` and `foil` in `_config.yml`.
+cloth. The footer's first column links a Guide when the site has a `/guide/` page (Telos and
+Galene do); add one to an app and the link appears. No closing banner. Each site's colours come only from `cloth` and `foil` in `_config.yml`.
 
 ## Quotations
 
