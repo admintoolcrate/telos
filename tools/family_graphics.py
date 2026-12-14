@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
 Draws a ToolCrate app's Play icon (512x512) and feature graphic (1024x500) in the family
-look (docs/family-look.md): the launcher mark in white on #0F0F0F, the name in EB Garamond,
-a letter-spaced Inter label and a one-sentence Inter tagline, laid out as Stagira's.
+look (docs/family-look.md): the launcher mark in white on true black, the name in Geist 600,
+a lower-case label in Geist Mono and a one-sentence tagline in Geist.
 
-    python3 tools/family_graphics.py APP_NAME "LABEL" "Tagline." FONT_DIR OUT_DIR MARK.xml [CLOTH FOIL]
+    python3 tools/family_graphics.py APP_NAME "label" "Tagline." FONT_DIR OUT_DIR MARK.xml [CLOTH FOIL]
+
+FONT_DIR holds the variable fonts geist.ttf and geist_mono.ttf (an app's res/font).
 
 With CLOTH and FOIL (hex, e.g. 0F2628 8FD3D3), the graphics are drawn like the app's cover:
 the cloth as the ground, the mark and name in foil, the label and tagline in foil softened
-towards the cloth. Without them, the original white-on-#0F0F0F look.
+towards the cloth. Without them, white on true black.
 
 MARK.xml is the app's launcher foreground vector (108x108 viewport). Only M/L/C/S/A/Z path
 commands (absolute or relative) are understood, which is all the family marks use.
@@ -17,10 +19,10 @@ import math, re, sys
 from PIL import Image, ImageDraw, ImageFont
 import xml.etree.ElementTree as ET
 
-GROUND = (15, 15, 15)
+GROUND = (0, 0, 0)
 MARK = (250, 250, 248)
-NAME = (242, 242, 240)
-GREY = (154, 154, 151)
+NAME = (237, 237, 237)
+GREY = (138, 138, 138)
 SS = 4  # supersampling
 
 def tokens(d):
@@ -115,24 +117,32 @@ def icon(mark, out):
     draw_mark(d, mark, 256 * SS, 256 * SS, 6.85 * SS)
     im.resize((512, 512), Image.LANCZOS).save(out)
 
-def spaced(draw, xy, text, font, fill, tracking):
+def font(path, size, weight):
+    f = ImageFont.truetype(path, int(size))
+    try:
+        f.set_variation_by_axes([weight])
+    except (OSError, ValueError):
+        pass  # a static font: use it as it is
+    return f
+
+def tracked(draw, xy, text, f, fill, tracking):
+    # Negative tracking for the name, as on screen (-0.035 em).
     x, y = xy
     for ch in text:
-        draw.text((x, y), ch, font=font, fill=fill)
-        x += font.getlength(ch) + tracking
+        draw.text((x, y), ch, font=f, fill=fill)
+        x += f.getlength(ch) + tracking
 
 def feature(mark, name, label, tagline, fonts, out):
     W, H = 1024 * SS, 500 * SS
     im = Image.new('RGB', (W, H), GROUND); d = ImageDraw.Draw(im)
     draw_mark(d, mark, 186 * SS, 250 * SS, 4.3 * SS)
-    g = ImageFont.truetype(fonts + '/eb_garamond_regular.ttf', int(116 * SS))
-    d.text((474 * SS - g.getbbox(name)[0], 149 * SS - g.getbbox('S')[1]), name, font=g, fill=NAME)
-    lab = ImageFont.truetype(fonts + '/inter.ttf', int(18 * SS))
-    lab.set_variation_by_axes([18, 500])
-    spaced(d, (477 * SS, 289 * SS - lab.getbbox('T')[1]), label, lab, GREY, 0.3 * 18 * SS)
-    tag = ImageFont.truetype(fonts + '/inter.ttf', int(27.5 * SS))
-    tag.set_variation_by_axes([26, 400])
-    d.text((478 * SS - tag.getbbox(tagline)[0], 326 * SS - tag.getbbox('C')[1] + 1 * SS), tagline, font=tag, fill=GREY)
+    x = 474 * SS
+    g = font(fonts + '/geist.ttf', 104 * SS, 600)
+    tracked(d, (x - g.getbbox(name)[0], 160 * SS - g.getbbox('S')[1]), name, g, NAME, -0.035 * 104 * SS)
+    lab = font(fonts + '/geist_mono.ttf', 19 * SS, 400)
+    d.text((x + 2 * SS, 290 * SS - lab.getbbox('h')[1]), label.lower(), font=lab, fill=GREY)
+    tag = font(fonts + '/geist.ttf', 27 * SS, 400)
+    d.text((x + 2 * SS - tag.getbbox(tagline)[0], 326 * SS - tag.getbbox('C')[1]), tagline, font=tag, fill=GREY)
     im.resize((1024, 500), Image.LANCZOS).save(out)
 
 def hex_rgb(h):
