@@ -13,7 +13,11 @@ commands or tests updates `DEVELOPING.md`.
 ## Design language (ToolCrate family)
 - One design language covers this app **and its website**: `docs/family-look.md`, the same file in
   Stagira, Lyceum, Telos, Kairos and Galene. Read it before any UI, widget, store graphic or website
-  change, and change it in all five repos together.
+  change.
+- **Shared files have one source: `admintoolcrate/toolcrate-family`.** `docs/family-look.md`,
+  `docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`, the fonts and family marks under
+  `docs/assets/`, and `tools/family_graphics.py` are copied from its `files/`. Change them there and
+  run its `tools/sync.py pr`, which opens a pull request in each app; never edit them here.
 - In short: black on white, or white on true black; Telos's own colours are its cover's, moss cloth
   `#1D2414` and lime foil `#C9D88A`, and nothing else. By day the accent is the cloth with foil on it, at night
   the foil with cloth on it; text stays ink. Accent lines under titles, above section names and
@@ -22,7 +26,7 @@ commands or tests updates `DEVELOPING.md`.
 - Settings and widgets are the same in every app: Theme `Light · Dark` (follows the phone until
   chosen), a widget transparency slider (0–100 %), no accent picker or motion switch, the shared
   section order (Appearance, the app's own, Reminders, Privacy, Your data, About).
-- Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are identical in all five;
+- Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are shared (from toolcrate-family);
   the app's colours come only from `cloth` and `foil` in `docs/_config.yml`.
 
 ## Commands
@@ -67,7 +71,7 @@ commands or tests updates `DEVELOPING.md`.
 
 ## Tone and look
 - Telos follows the ToolCrate family look shared with Stagira, Lyceum, Kairos and Galene:
-  **read `docs/family-look.md`** (the same file in all five repos; change it in all five).
+  **read `docs/family-look.md`** (the same file in all five repos; change it in toolcrate-family).
   Palette (`ui/theme/Theme.kt`: black on white, true black at night; `accent` is the cover's moss cloth
   #1D2414 by day and lime foil #C9D88A at night),
   EB Garamond only for display moments and `ScreenTitle`, Inter for everything else, 24 dp
@@ -123,5 +127,5 @@ commands or tests updates `DEVELOPING.md`.
 - Follow the family look and voice (docs/family-look.md; no gamification or guilt copy). Quote only built-in copy or
   verified passages (Lyceum's `quotes/Quotes.kt`, word for word); no claims the app doesn't back up.
 - `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Stagira, Lyceum, Telos,
-  Kairos and Galene; change them in all five. Preview: `cd docs && jekyll build` (or `jekyll serve`), then
+  Kairos and Galene; change them in toolcrate-family and sync. Preview: `cd docs && jekyll build` (or `jekyll serve`), then
   look at the home page in light, dark and at phone width.
