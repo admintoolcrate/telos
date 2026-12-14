@@ -65,9 +65,8 @@ class Repository @Inject constructor(
     suspend fun addTask(draft: TaskDraft): Task = db.withTransaction {
         val s = stamp
         val now = s.now()
-        val siblings = tasks.all().filter {
-            it.projectId == draft.projectId && it.parentId == draft.parentId && it.sectionId == draft.sectionId
-        }
+        // Not tasks.all(): with thousands of tasks, an import of hundreds would read them all for each one.
+        val lastKey = tasks.lastOrderKey(draft.projectId, draft.parentId, draft.sectionId)
         val task = Task(
             id = s.newId(), title = draft.title.trim(), notes = draft.notes, projectId = draft.projectId,
             sectionId = draft.sectionId, parentId = draft.parentId, goalId = draft.goalId,
@@ -75,7 +74,7 @@ class Repository @Inject constructor(
             dueDate = draft.dueDate, dueMinute = draft.dueMinute,
             startDate = draft.startDate, waitingOn = draft.waitingOn?.trim()?.takeIf { it.isNotEmpty() },
             waitingUntil = draft.waitingUntil.takeIf { draft.waitingOn != null },
-            recurrence = draft.recurrence, orderKey = OrderKeys.between(siblings.maxOfOrNull { it.orderKey }, null),
+            recurrence = draft.recurrence, orderKey = OrderKeys.between(lastKey, null),
             createdAt = now, updatedAt = now, deviceId = s.deviceId,
         )
         tasks.upsert(task)
