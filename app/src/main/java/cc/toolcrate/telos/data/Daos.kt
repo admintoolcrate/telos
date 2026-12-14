@@ -80,6 +80,10 @@ interface TaskDao {
     @Query("SELECT * FROM tasks")
     suspend fun everything(): List<Task>
 
+    /** The last order key among a task's would-be siblings: one indexed query, not every task. */
+    @Query("SELECT MAX(orderKey) FROM tasks WHERE projectId = :projectId AND parentId IS :parentId AND sectionId IS :sectionId AND deletedAt IS NULL")
+    suspend fun lastOrderKey(projectId: String, parentId: String?, sectionId: String?): String?
+
     @Query("SELECT * FROM tasks WHERE trashedAt IS NOT NULL AND trashedAt < :before AND deletedAt IS NULL")
     suspend fun trashedBefore(before: Long): List<Task>
 

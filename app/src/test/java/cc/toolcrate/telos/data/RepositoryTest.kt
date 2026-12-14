@@ -146,6 +146,33 @@ class RepositoryTest {
     }
 
     @Test
+    fun `new tasks go last among their own siblings only`() = runTest {
+        val p = repo.addProject("Garden")
+        val sec = repo.addSection(p.id, "Beds")
+        val a = repo.addTask(TaskDraft("A", projectId = p.id))
+        val parent = repo.addTask(TaskDraft("B", projectId = p.id))
+        val sub1 = repo.addTask(TaskDraft("B1", projectId = p.id, parentId = parent.id))
+        val inSection = repo.addTask(TaskDraft("S1", projectId = p.id, sectionId = sec.id))
+        val c = repo.addTask(TaskDraft("C", projectId = p.id))
+        val sub2 = repo.addTask(TaskDraft("B2", projectId = p.id, parentId = parent.id))
+        assertTrue(a.orderKey < parent.orderKey && parent.orderKey < c.orderKey)
+        assertTrue(sub1.orderKey < sub2.orderKey)
+        // The first in an empty section or under a new parent starts fresh.
+        assertEquals(cc.toolcrate.telos.domain.model.OrderKeys.FIRST, inSection.orderKey)
+        assertEquals(cc.toolcrate.telos.domain.model.OrderKeys.FIRST, sub1.orderKey)
+        // Deleted rows don't count; trashed ones do, so a restored task keeps its place.
+        repo.trash(listOf(c.id))
+        assertTrue(repo.addTask(TaskDraft("D", projectId = p.id)).orderKey > c.orderKey)
+    }
+
+    @Test
+    fun `adding a thousand tasks keeps them in order`() = runTest {
+        val keys = (1..1000).map { repo.addTask(TaskDraft("Task $it")).orderKey }
+        assertEquals(keys.sorted(), keys)
+        assertEquals(keys.size, keys.toSet().size)
+    }
+
+    @Test
     fun `full-text search finds titles and notes`() = runTest {
         repo.addTask(TaskDraft("Renew passport", notes = "Photos at the chemist"))
         repo.addTask(TaskDraft("Buy milk"))
