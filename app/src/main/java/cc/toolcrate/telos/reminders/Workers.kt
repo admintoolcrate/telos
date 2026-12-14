@@ -20,7 +20,8 @@ class ReconcileWorker @AssistedInject constructor(
     private val scheduler: ReminderScheduler,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        scheduler.reconcile()
+        // A safety net in earnest: register every alarm again, in case the system lost any.
+        scheduler.reconcile(reRegister = true)
         return Result.success()
     }
 }
