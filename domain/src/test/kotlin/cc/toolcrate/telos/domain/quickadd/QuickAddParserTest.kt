@@ -674,4 +674,59 @@ class QuickAddParserTest {
             assertEquals(d("2028-02-29"), parse("Leap day party start 29 Feb").startDate)
         }
     }
+
+    @Nested
+    inner class EdgeCases {
+        @Test
+        fun `a repeat can end on a date`() {
+            val p = parse("Stretch every day until dec 1")
+            assertEquals("Stretch", p.title)
+            assertEquals(d("2026-11-19"), p.dueDate)
+            assertEquals(d("2026-12-01"), p.recurrence?.until)
+            assertTrue(p.spans.any { it.kind == TokenKind.RECURRENCE && it.text == "until dec 1" }, p.spans.toString())
+        }
+
+        @Test
+        fun `the end date stops the repeats after it`() {
+            val r = parse("Pills every day till 21 nov").recurrence!!
+            assertEquals(listOf(d("2026-11-19"), d("2026-11-20"), d("2026-11-21")), r.occurrences().toList())
+        }
+
+        @Test
+        fun `until without a repeat or without a date stays as it was`() {
+            assertEquals("Read until done", parse("Read every day until done").title)
+            // Waiting keeps its own "until", the check-back date.
+            val w = parse("Invoice every mon waiting on Sam until fri")
+            assertEquals(d("2026-11-20"), w.waitingUntil)
+            assertNull(w.recurrence?.until)
+        }
+
+        @Test
+        fun `an end date before the first occurrence is dropped`() {
+            assertNull(parse("Gym every day until 2026-11-01").recurrence?.until)
+        }
+
+        @Test
+        fun `a slash date that only fits the other way round still reads`() {
+            assertEquals(d("2026-12-25"), parse("Cards 12/25").dueDate)
+            assertEquals(d("2026-12-25"), parse("Cards 25/12").dueDate)
+            // Ambiguous: the phone's order decides.
+            assertEquals(d("2027-02-01"), parse("Review 1/2").dueDate)
+            assertEquals(d("2027-01-02"), parse("Review 1/2", CTX.copy(dayFirst = false)).dueDate)
+            assertEquals("Bake 13/13", parse("Bake 13/13").title)
+        }
+
+        @Test
+        fun `a number after # is an issue, not a new project`() {
+            val p = parse("Fix bug #123 tomorrow")
+            assertEquals("Fix bug #123", p.title)
+            assertNull(p.project)
+            assertEquals(d("2026-11-20"), p.dueDate)
+            // A project named with digits and letters is still new.
+            assertEquals("Q4", (parse("Plan #Q4").project as Ref.New).name)
+            // And an existing project named 2027 still matches.
+            val ctx = CTX.copy(projects = CTX.projects + Named("p-2027", "2027"))
+            assertEquals("p-2027", (parse("Plan #2027", ctx).project as Ref.Existing).id)
+        }
+    }
 }
