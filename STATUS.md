@@ -1,25 +1,25 @@
 # Telos: status and next steps
 
-Handoff notes for the next session (9 December 2026). Read `CLAUDE.md` first for the rules; this
+Handoff notes for the next session (14 December 2026). Read `CLAUDE.md` first for the rules; this
 file says where things stand. Update it when you finish a piece of work.
 
 ## Where the code is
 
-- Repo `admintoolcrate/telos`. Everything up to the Focus redesign is on `main` (PR #6). This
-  session's work is on **`claude/ecstatic-pasteur-f6wzwa`**, ahead of `main`
-  (quotations, Settings order, store screenshots, clock and lock fixes); it needs a pull request.
-- Shared design work happens in other sessions on **`claude/intelligent-bohr-hgyu1x`** (the
-  "Visual Style" session). Merge that branch before any UI, widget, store-graphic or website
-  work; it has been merged up to `beae6eb`, and `docs/family-look.md` matches it exactly.
+- Repo `admintoolcrate/telos`. Everything is on `main`; there are no open pull requests from the
+  app sessions. Each change is its own branch and pull request, merged once CI is green.
+- **Design is on hold.** The family look is being reworked in `admintoolcrate/toolcrate-family`
+  (black-and-white with switchable accent themes). Until that lands, make no colour, font or
+  layout changes here, and never edit the shared files (`docs/family-look.md`,
+  `docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`, fonts, family marks,
+  `tools/family_graphics.py`); they arrive by `family/sync` pull requests.
+- **No Play release yet**: no uploads, releases or `v*` tags until Jon says so.
 - App id `cc.toolcrate.telos`, version 0.1.0, min SDK 26, target 36, Room schema **v2**.
-- `./gradlew assembleDebug test` passes: the `:domain` (JUnit 5) and `:app` (Robolectric) suites.
-  `python3 tools/verify_quotes.py` passes (it checks Quotes.kt and the website's quotations).
-  `./gradlew bundleRelease` built with R8 earlier; release signing reads `keystore.properties` or
-  CI secrets (`docs/play-store/RELEASE.md`).
-- Build environment: the Android SDK is installed outside the repo (`local.properties`, ignored:
-  `sdk.dir=/root/android-sdk`). In a fresh cloud container, `dl.google.com` must be reachable: the
-  **toolcrate Android** environment allows it, the Default one doesn't. Install with
-  `sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"`.
+- CI (`.github/workflows/build.yml`) runs the quotation check, `lintDebug test assembleDebug` on
+  every push and pull request.
+- Build environment: the Android SDK is installed outside the repo (`local.properties`, ignored).
+  In a cloud container `dl.google.com` must be reachable (the **toolcrate Android** environment);
+  without it neither `:app` nor `:domain` builds (Room's annotations come from Google's Maven), so
+  rely on CI.
 
 ## What's built
 
@@ -45,77 +45,59 @@ file says where things stand. Update it when you finish a piece of work.
   appDataFolder with merge. Only `backup/NetworkGate.kt` may touch the network.
 - Website in `docs/` (telos.toolcrate.cc), Play listing, privacy policy, data-safety answers.
 
-## Done on 9 December
+## Done on 14 December
 
-- **Quotations** follow the whole-sentence rule. Goals: Ethics I.1, 1094a, ending on a full stop.
-  Quarterly review: Ethics I.7, 1098a ("To be happy takes a complete lifetime; for one swallow
-  does not make spring, nor does one fine day."), replacing the Apology fragment. The website's
-  band now carries the Goals line; the support page quotes whole sentences (III.5, 1114a).
-  `QuotesTest` and `verify_quotes.py` allow only the family's edits.
-- **Settings** in the family order: Appearance, Tasks, Reminders, Privacy, Your data, About.
-- **Priority colours** `p1`–`p3` removed from `Theme.kt`.
-- **Store screenshots** redrawn in the Focus design by `ui/StoreScreenshots` (writes to
-  `app/build/store-screenshots/`; copy to `docs/play-store/screenshots/`), alt text updated.
-- **No wall-clock reads in `:app`**: screens use `AppViewModel.now()`/`zone()` or `state.today`,
-  the notifier and quick add use the injected `TimeSource`.
-- **Lock after** offers Immediately, 1 minute and 5 minutes, as the family list does; a stored
-  30 minutes reads as 5.
-- **Quick add** understands `start mon` and `waiting on Alex until fri`.
-- **Morning plan**: an optional notification at a chosen time (Settings, Reminders), only on days
-  Focus is still empty; `PlanNudge` in `:domain` decides.
-- **Boards**: drag cards within and between columns (with Move up/down/Move to actions).
-- **Review before device testing** fixed:
-  - a stale reminder's Complete button could complete a repeating task's next occurrence; notes
-    are now taken back when their task is completed, trashed or moved, and the morning note once
-    Focus is chosen
-  - notification taps while the app is open (Plan, the same task twice)
-  - capture while locked showing which project names exist
-  - the missing "Hide widgets while locked" setting; recent-apps hiding is on with the lock
-  - "Immediately" locking on rotation, and being locked out with no PIN and no phone lock
-  - goals that couldn't be restored from the trash; projects and goals never purged; a task
-    restored from a trashed project now lands in the Inbox
-  - a Search focus crash; screens reading the phone's zone directly; typed text lost on rotation
-  - `AccessibilityTest` now covers every screen, the board included
-- **Old phones**: `LocalDate.ofInstant` (Android 14+) was used in the scheduler, the morning
-  note and five screens, so on Android 8–13 they would have crashed. Core library desugaring now
-  back-ports `java.time`; lint (warnings as errors) runs in CI and before every commit; the
-  `:app` tests run on API 26 and 35. `assembleRelease` (R8) builds cleanly.
-- **Deep review of the risky code** (10 December):
-  - reminders ringing on time were posted silently, as if missed (and snoozes too); up to 15
-    minutes late now counts as on time; a reminder never rings for a moment before it was set
-  - an unknown pinned zone or a damaged minute no longer stops every reminder being planned
-  - `~0m` was a zero-minute estimate
-  - merging was not order-independent on a full tie; a rung reminder now stamps `updatedAt`
-  - seeded random tests for quick add, repeat rules and merging
-- **Documentation**: the user guide `docs/guide.md` (telos.toolcrate.cc/guide/, linked from the
-  home page and README) and `DEVELOPING.md` for working on the code. Both are kept up with every
-  change (rule in `CLAUDE.md`).
+- **Reminders came back after a reboot** (PR #12). The alarms table outlived the system's alarms,
+  so after a restart or force stop no future reminder was registered again until its task was
+  edited. The first reconcile in each process, the boot/time/zone receiver and the six-hourly
+  worker now register every alarm.
+- **Quick add** (PR #13): `every day until 1 Dec` ends the repeat; `12/25` reads on a day-first
+  phone; `#123` stays in the title.
+- **Search** (PR #14): "or", "not", "near" are words, not FTS operators; "don't" is found.
+- **Backups** (PR #15): a backup header asking for more than 256 MiB, 10 passes or 8 lanes is
+  refused; a damaged Telos export says so instead of importing its JSON as tasks; unknown enum
+  values from a newer version fall back to defaults.
+- **Unused code removed** (PR #16).
+- **Adding tasks with thousands already there** (PR #17): one indexed query for the last sibling's
+  order key instead of reading every task, so imports stay quick.
+- **Play steps** (`docs/play-store/RELEASE.md`) now open with Jon's part as a short list.
+
+## Earlier (9 and 10 December)
+
+Quotations, Settings order, store screenshots, no wall-clock reads in `:app`, Lock after,
+`start` and `waiting on` in quick add, the morning Plan note, board dragging, a review before
+device testing, Android 8 to 13 support (desugaring and lint), a deep review of reminders, quick
+add and merging, and the user guide and `DEVELOPING.md`. See the git history for details.
 
 ## Open items, in rough order
 
-1. **`docs/family-look.md`** still says "Telos's priority colours are the one other exception" (under
-   colour). Telos has none now. The file is shared by all five apps, so make the change in all five
-   or ask the Visual Style session; this repo's session can't reach the others.
-2. **Pull request** #8 from `claude/ecstatic-pasteur-f6wzwa` into `main`: review and merge.
-3. **Try it on a phone.** Nothing has run on a device yet. Install a release build and check:
-   - reminders fire, Complete and Snooze work from the notification, and they survive a reboot
-   - the lock screen hides the content
-   - both widgets, the tile, the shortcut and sharing a link
-   - app lock and FLAG_SECURE
-   - TalkBack and 200 % text
-   - Plan, Waiting, Later and the weekly review on a real screen
-4. **Play internal testing** (`docs/play-store/RELEASE.md`):
-   - create an upload key and the CI secrets
-   - create the app in Play Console
-   - fill in the store listing, data safety and content rating
-   - upload the bundle to Internal testing
-5. **A "Guide" link in the site footer** needs `_layouts/default.html`, which is shared by all five
-   repos; for now the home page and its FAQ link the guide.
-6. **Google Drive backup** needs an OAuth client in Google Cloud: Android type, package name,
-   and the SHA-1 of the app-signing and upload keys, with the `drive.appdata` scope. Until then,
-   backup to a file works and Drive backup shows an error.
+1. **Try it on a phone.** Nothing has run on a device yet. The checklist is step 8 of
+   `docs/play-store/RELEASE.md` (reminders after a restart and a zone change, lock screen,
+   widgets, tile, sharing, app lock, TalkBack and 200 % text).
+2. **Play internal testing**, when Jon decides: "Your part, in short" in
+   `docs/play-store/RELEASE.md`.
+3. **Google Drive backup** needs the OAuth client (step 7 of RELEASE.md). Until then, backup to a
+   file works and Drive backup shows an error.
+4. **`docs/family-look.md`** still says "Telos's priority colours are the one other exception"
+   (under colour). Telos has none now. Fix it in toolcrate-family with the redesign.
+5. **A "Guide" link in the site footer** needs `_layouts/default.html` (toolcrate-family).
+6. **Stale branches** (Jon to delete when convenient; all are merged or superseded by
+   toolcrate-family): `claude/admiring-tesla-cjy5sl`, `claude/awesome-keller-2ax1go`,
+   `claude/ecstatic-pasteur-f6wzwa`, `claude/intelligent-bohr-hgyu1x`,
+   `claude/kairos-android-architecture-ap2l0b`, `claude/laughing-davinci-f7bafy` (merged);
+   `ccr-b8a48d60-dtjtr9`, `claude/exciting-euler-mjnfev`, `claude/lyceum-android-journal-rwvg9x`,
+   `claude/zen-goodall-2wl491` (unmerged shared-file or README edits, now owned by
+   toolcrate-family); and this session's merged branches `claude/project-thread-mclxph`,
+   `claude/quick-add-edges-*`, `claude/search-words-*`, `claude/backup-safety-*`,
+   `claude/repo-health-*`, `claude/fast-add-*`. Keep `family/sync`: the sync tool reuses it.
 
-## Known limits and ideas (not bugs)
+## Ideas, not started
+
+- The scheduler reads every task on each reconcile (to take back stale notes and check Focus).
+  Fine at thousands; a query for only tasks with reminders would scale further.
+- `ReminderPlanner.LIMIT` is 64 alarms; the soonest are kept and the six-hourly worker tops up.
+
+## Known limits (not bugs)
 
 - **The database** isn't encrypted at rest beyond Android's own storage encryption. The "What
   leaves this device" page says so.

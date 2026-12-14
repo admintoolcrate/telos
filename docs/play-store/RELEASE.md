@@ -14,6 +14,20 @@ What's ready in the repo:
 - Target SDK 36, which Play requires for new apps from 31 August 2026.
 - Privacy policy, data-safety answers, store text, icon, feature graphic and screenshots in this folder.
 
+## Your part, in short
+
+Everything below that isn't one of these is done in the repo. Skip any step already done.
+
+1. Make the upload key on your computer and add its four secrets to the repo (step 2, 10 minutes).
+2. Run **Actions → Build → Run workflow** with **release** ticked, and download `telos-play-bundle`.
+3. In Play Console, create the app and upload that bundle to Internal testing by hand (step 3).
+4. Fill in App content by copying the table in step 4 and [`data-safety.md`](data-safety.md) (20 minutes).
+5. Paste the store listing from [`store-listing.md`](store-listing.md) and upload `graphics/` and `screenshots/` (step 5).
+6. Add yourself as an internal tester, install from Play, and run the checks in step 8.
+7. Optional, any time: give the Play service account access to Telos and add its JSON as a secret
+   (step 10), so later release runs upload by themselves.
+8. Optional, for Drive backup only: the Google Cloud OAuth client (step 7).
+
 ---
 
 ## 1. Developer account (you)
