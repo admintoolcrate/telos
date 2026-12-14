@@ -26,6 +26,8 @@ data class Export(
 object Codec {
     val json = Json {
         ignoreUnknownKeys = true
+        // A value from a newer version (a view mode this one doesn't know) falls back to the default.
+        coerceInputValues = true
         encodeDefaults = true
         prettyPrint = false
         explicitNulls = false

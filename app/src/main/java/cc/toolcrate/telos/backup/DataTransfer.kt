@@ -72,6 +72,8 @@ class DataTransfer @Inject constructor(
     fun identify(text: String, fileName: String?): Incoming {
         if (cc.toolcrate.telos.domain.backup.Envelope.looksLike(text)) return Incoming.EncryptedBackup
         Codec.decode(text)?.let { return Incoming.TelosExport(it.snapshot) }
+        // A Telos export that doesn't decode mustn't fall through and be imported as lines of text.
+        require(!Codec.looksLikeExport(text)) { UNREADABLE_EXPORT }
         val name = fileName?.substringBeforeLast('.')?.takeIf { it.isNotBlank() }
         val now = LocalDateTime.now(time.clock())
         return if (TodoistCsv.looksLike(text)) Incoming.Plan(TodoistCsv.read(text, now, name)) else Incoming.Plan(PlainTextList.read(text, now, projectName = name))
@@ -102,4 +104,7 @@ class DataTransfer @Inject constructor(
         project
     }
 
+    companion object {
+        const val UNREADABLE_EXPORT = "This Telos export couldn't be read. It may be damaged, or from a newer version of Telos."
+    }
 }

@@ -46,6 +46,14 @@ class IoTest {
     }
 
     @Test
+    fun `a value a newer version added falls back instead of failing the whole file`() {
+        val text = """{"format":"telos","version":2,"exportedAt":1,"snapshot":{"projects":[{"id":"p","name":"Home","viewMode":"TIMELINE","orderKey":"V","createdAt":0,"updatedAt":0,"deviceId":"a"}]}}"""
+        val p = Codec.decode(text)!!.snapshot.projects.single()
+        assertEquals("Home", p.name)
+        assertEquals(cc.toolcrate.telos.domain.model.ViewMode.LIST, p.viewMode)
+    }
+
+    @Test
     fun `csv escapes and parses back`() {
         val s = Snapshot(projects = listOf(inbox), tasks = listOf(task("t", "Buy milk, eggs and \"good\" bread\nsoon")))
         val csv = CsvExport.write(s, ZoneOffset.UTC)
