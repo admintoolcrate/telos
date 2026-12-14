@@ -37,10 +37,21 @@ class ReminderScheduler @Inject constructor(
     private val lock = Mutex()
     private val planLock = Mutex()
 
+    /**
+     * Whether this process has registered every wanted alarm with the system yet. The alarms
+     * table outlives the system's own alarms, which a reboot or a force stop clears; both start a
+     * new process, so the first reconcile in each process registers everything again.
+     */
+    @Volatile private var registered = false
+
     /** Whether exact alarms are allowed; without them reminders may arrive a few minutes late. */
     fun exactAllowed(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
 
-    suspend fun reconcile() = lock.withLock {
+    /**
+     * [reRegister]: register every wanted alarm again, even ones the table says are set (exact
+     * alarms were just allowed, so inexact ones should become exact; or they may have been lost).
+     */
+    suspend fun reconcile(reRegister: Boolean = false) = lock.withLock {
         val now = Instant.ofEpochMilli(time.now())
         val tasks = db.tasks().all()
         val plan = ReminderPlanner.plan(tasks, db.reminders().all(), now, time.zone())
@@ -55,9 +66,11 @@ class ReminderScheduler @Inject constructor(
         stale.forEach { alarms.cancel(pending(it.reminderId, it.requestCode, 0)) }
         db.alarms().delete(stale.map { it.reminderId })
 
-        val added = later.filter { p -> previous[p.reminderId]?.triggerAt != p.fireAt.toEpochMilli() }
+        val all = reRegister || !registered
+        val added = if (all) later else later.filter { p -> previous[p.reminderId]?.triggerAt != p.fireAt.toEpochMilli() }
         added.forEach { p -> set(p) }
         db.alarms().upsertAll(added.map { ScheduledAlarm(it.reminderId, requestCode(it.reminderId), it.fireAt.toEpochMilli()) })
+        registered = true
 
         dueNow.forEach { deliver(it) }
     }.also { reconcilePlan() }

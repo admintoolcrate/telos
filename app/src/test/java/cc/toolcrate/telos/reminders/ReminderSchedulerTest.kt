@@ -65,6 +65,43 @@ class ReminderSchedulerTest {
         assertEquals(1, db.alarms().all().size)
     }
 
+    private fun newProcess() =
+        ReminderScheduler(app, db, time, Notifier(app, Prefs(app), time), Prefs(app), cc.toolcrate.telos.data.DeviceIdentity(app, time))
+
+    private fun clearSystemAlarms() = alarms.scheduledAlarms.toList().forEach { alarms.scheduledAlarms.remove(it) }
+
+    private fun reminderAlarms() = alarms.scheduledAlarms.filter {
+        shadowOf(it.operation).savedIntent.action == ReminderReceiver.ACTION_FIRE
+    }
+
+    @Test
+    fun `a reboot clears the system's alarms, and the next process sets them again`() = runTest {
+        repo.addTask(TaskDraft("Dentist", dueDate = day("2026-11-20"), dueMinute = 15 * 60, reminders = listOf(ReminderSpec.Before(30))))
+        scheduler.reconcile()
+        assertEquals(1, reminderAlarms().size)
+        // The phone restarts: the system forgets every alarm, but the alarms table remembers them.
+        clearSystemAlarms()
+        assertEquals(1, db.alarms().all().size)
+        val afterBoot = newProcess()
+        afterBoot.reconcile()
+        assertEquals(Instant.parse("2026-11-20T19:30:00Z").toEpochMilli(), reminderAlarms().single().triggerAtTime)
+        // Later reconciles in the same process leave a set alarm alone.
+        afterBoot.reconcile()
+        assertEquals(1, reminderAlarms().size)
+    }
+
+    @Test
+    fun `the boot receiver path registers every alarm again`() = runTest {
+        repo.addTask(TaskDraft("Dentist", dueDate = day("2026-11-20"), dueMinute = 15 * 60, reminders = listOf(ReminderSpec.Before(30))))
+        repo.addTask(TaskDraft("Pills", dueDate = day("2026-11-21"), dueMinute = 8 * 60, reminders = listOf(ReminderSpec.Before(0))))
+        scheduler.reconcile()
+        clearSystemAlarms()
+        // Same process (exact alarms were just allowed, or the system dropped them): reRegister.
+        scheduler.reconcile(reRegister = true)
+        assertEquals(2, reminderAlarms().size)
+        assertEquals(2, db.alarms().all().size)
+    }
+
     @Test
     fun `moving the task moves the alarm, completing it cancels`() = runTest {
         val t = repo.addTask(TaskDraft("Call", dueDate = day("2026-11-20"), dueMinute = 9 * 60, reminders = listOf(ReminderSpec.Before(0))))
