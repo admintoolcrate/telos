@@ -14,11 +14,25 @@ object OrderKeys {
     /** The first key in an empty list. */
     const val FIRST = "V"
 
-    /** A key strictly between [before] and [after]; either may be null for an open end. */
+    /**
+     * A key strictly between [before] and [after]; either may be null for an open end. Never
+     * throws: a malformed key counts as an open end, and if [before] isn't below [after] (two
+     * phones that each added a task at the end, then merged, hold the same key) the result goes
+     * after [before] and the tie is left to the id, as it was; likewise when no key fits between.
+     */
     fun between(before: String?, after: String?): String {
-        require(before == null || after == null || before < after) { "Keys out of order: $before >= $after" }
-        before?.let { validate(it) }
-        after?.let { validate(it) }
+        val lowKey = before?.takeIf(::isValid)
+        val highKey = after?.takeIf(::isValid)?.takeIf { (lowKey == null || lowKey < it) && hasRoom(lowKey, it) }
+        return between0(lowKey, highKey)
+    }
+
+    fun isValid(key: String): Boolean =
+        key.isNotEmpty() && key.length <= 512 && key.all { DIGITS.indexOf(it) >= 0 }
+
+    /** False when no key fits strictly between: "V" and "V0", or nothing and "0". */
+    fun hasRoom(before: String?, after: String): Boolean = after.trimEnd(DIGITS[0]) != (before ?: "")
+
+    private fun between0(before: String?, after: String?): String {
         val sb = StringBuilder()
         var i = 0
         while (true) {
@@ -36,7 +50,7 @@ object OrderKeys {
             // No room at this position: copy the lower digit and go one deeper.
             sb.append(DIGITS[lo])
             i++
-            if (i > 512) error("Order key too long")
+            if (i > 600) return (before ?: "") + DIGITS[BASE / 2]
         }
     }
 
@@ -52,7 +66,4 @@ object OrderKeys {
         return out
     }
 
-    private fun validate(key: String) {
-        require(key.isNotEmpty() && key.all { DIGITS.indexOf(it) >= 0 }) { "Bad order key: $key" }
-    }
 }

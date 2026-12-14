@@ -61,6 +61,12 @@ file says where things stand. Update it when you finish a piece of work.
 - **Adding tasks with thousands already there** (PR #17): one indexed query for the last sibling's
   order key instead of reading every task, so imports stay quick.
 - **Play steps** (`docs/play-store/RELEASE.md`) now open with Jon's part as a short list.
+- **Hardening** (this branch): a saved view with more than 32 nested brackets is refused with a
+  message instead of overflowing the stack; an imported or restored file with out-of-range
+  values (a due minute of 5000, the year 40000, an unknown time zone, a broken repeat rule or
+  order key) has those values cleared, the rest kept; order keys never throw, whatever their
+  neighbours. `##project` in a saved view works out the subprojects once, not once per task.
+  `ScaleTest`: every view over 20,000 tasks in about 0.3 s.
 
 ## Earlier (9 and 10 December)
 
