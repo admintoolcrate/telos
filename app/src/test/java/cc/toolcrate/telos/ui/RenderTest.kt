@@ -74,7 +74,7 @@ class RenderTest {
     private val nav = Nav({}, {}, {}, {}, {}, {}, {}, {})
     private val sel = SelectionHandle(emptySet()) {}
 
-    private fun draw(name: String, dark: Boolean, accent: Accent = Accent.Mono, content: @Composable () -> Unit) {
+    private fun draw(name: String, dark: Boolean, accent: Accent = Accent.HOME, content: @Composable () -> Unit) {
         compose.setContent {
             TelosTheme(mode = if (dark) ThemeMode.Dark else ThemeMode.Light, accent = accent) {
                 // As MainActivity does: a Surface in the page colour, which also sets ink as content colour.

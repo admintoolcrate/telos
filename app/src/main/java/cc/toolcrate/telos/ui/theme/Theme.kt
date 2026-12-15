@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 /**
  * The palette: the ToolCrate family look (docs/family-look.md, "Colour"). Black on white, or white
  * on true black, with neutral greys; colour comes only from the accent theme the person chooses
- * (Mono, where the accent is the ink itself, until they do). Text stays ink.
+ * (Telos's home accent, Slate, until they do). Text stays ink.
  */
 @Immutable
 data class Paper(
@@ -57,12 +57,15 @@ enum class Accent(val label: String, val day: Long, val night: Long, val tintDay
     fun tint(dark: Boolean) = Color(if (dark) tintNight else tintDay)
 
     companion object {
-        /** The stored name, or Mono when there is none (or it is one we no longer have). */
-        fun of(name: String?): Accent = entries.firstOrNull { it.name == name } ?: Mono
+        /** Telos's home accent (docs/family-look.md, "Each app's own"): the one it starts on. */
+        val HOME = Slate
+
+        /** The stored name, or [HOME] when there is none (or it is one we no longer have). */
+        fun of(name: String?): Accent = entries.firstOrNull { it.name == name } ?: HOME
     }
 }
 
-fun paper(dark: Boolean, accent: Accent = Accent.Mono): Paper =
+fun paper(dark: Boolean, accent: Accent = Accent.HOME): Paper =
     if (dark) {
         Paper(
             page = Color(0xFF000000), card = Color(0xFF0E0E0E), raised = Color(0xFF171717),
@@ -124,7 +127,7 @@ enum class ThemeMode { System, Light, Dark }
 @Composable
 fun TelosTheme(
     mode: ThemeMode = ThemeMode.System,
-    accent: Accent = Accent.Mono,
+    accent: Accent = Accent.HOME,
     reduceMotionOverride: Boolean = false,
     content: @Composable () -> Unit,
 ) {

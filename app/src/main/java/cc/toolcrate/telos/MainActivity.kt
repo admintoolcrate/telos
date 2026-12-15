@@ -39,7 +39,7 @@ class MainActivity : FragmentActivity() {
             val state by vm.state.collectAsState()
             TelosTheme(
                 mode = state?.settings?.theme ?: cc.toolcrate.telos.ui.theme.ThemeMode.System,
-                accent = state?.settings?.accent ?: cc.toolcrate.telos.ui.theme.Accent.Mono,
+                accent = state?.settings?.accent ?: cc.toolcrate.telos.ui.theme.Accent.HOME,
             ) {
                 val locked by vm.lock.locked.collectAsState()
                 val lockOn = state?.settings?.appLock == true

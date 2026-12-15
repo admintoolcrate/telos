@@ -27,7 +27,7 @@ class AccentTest {
 
     @Test fun storedNamesReadBack() {
         Accent.entries.forEach { assertEquals(it, Accent.of(it.name)) }
-        assertEquals(Accent.Mono, Accent.of(null))
-        assertEquals(Accent.Mono, Accent.of("Moss"))
+        assertEquals(Accent.Slate, Accent.of(null))
+        assertEquals(Accent.Slate, Accent.of("Moss"))
     }
 }

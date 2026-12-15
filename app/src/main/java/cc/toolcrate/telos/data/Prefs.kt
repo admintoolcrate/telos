@@ -23,8 +23,8 @@ private val Context.store: DataStore<Preferences> by preferencesDataStore("setti
 /** Device settings. Not synced, and not part of backups. */
 data class Settings(
     val theme: ThemeMode = ThemeMode.System,
-    /** The accent theme (docs/family-look.md): Mono until chosen. */
-    val accent: Accent = Accent.Mono,
+    /** The accent theme (docs/family-look.md): Slate, Telos's home accent, until chosen. */
+    val accent: Accent = Accent.HOME,
     val weekStart: DayOfWeek = DayOfWeek.MONDAY,
     val startTab: String = "today",
     /** Minutes before the due time for new timed tasks; null = none. */

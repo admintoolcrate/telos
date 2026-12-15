@@ -68,7 +68,7 @@ class QuickAddActivity : FragmentActivity() {
             val settings by prefs.settings.collectAsState(initial = null)
             val snapshot by repo.snapshot.collectAsState(initial = Snapshot())
             val index = remember(snapshot) { Index(snapshot) }
-            TelosTheme(mode = settings?.theme ?: cc.toolcrate.telos.ui.theme.ThemeMode.System, accent = settings?.accent ?: cc.toolcrate.telos.ui.theme.Accent.Mono) {
+            TelosTheme(mode = settings?.theme ?: cc.toolcrate.telos.ui.theme.ThemeMode.System, accent = settings?.accent ?: cc.toolcrate.telos.ui.theme.Accent.HOME) {
                 val paper = LocalPaper.current
                 // Tapping outside the card closes it.
                 Box(
