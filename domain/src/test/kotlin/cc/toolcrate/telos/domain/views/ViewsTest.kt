@@ -29,6 +29,19 @@ class ViewsTest {
     private val projects = listOf(project(Project.INBOX_ID, inbox = true), project("work"), project("old", archived = true), project("sub", parent = "work"))
 
     @Test
+    fun `focus time distinguishes missing estimates and an unset allowance from a full day`() {
+        val picks = listOf(TaskItem(task("a").copy(estimateMinutes = 75)), TaskItem(task("b")))
+        val plan = FocusTime.of(picks, 60)
+        assertEquals(1, plan.missing)
+        assertEquals(15, plan.over)
+        assertEquals(1f, plan.fraction)
+        assertEquals(0, FocusTime.of(picks, 75).over)
+        assertEquals(null, FocusTime.of(picks, null).fraction)
+        assertEquals(null, FocusTime.of(picks, 0).fraction)
+        assertEquals(0f, FocusTime.of(emptyList(), 60).fraction)
+    }
+
+    @Test
     fun `today separates earlier from today and sorts by time then Important`() {
         val idx = Index(Snapshot(projects = projects, tasks = listOf(
             task("late", due = day(-3)),
@@ -129,7 +142,10 @@ class ViewsTest {
         assertEquals(listOf("due"), v.today.map { it.id })
         assertEquals(listOf("waiting-due"), v.waiting.map { it.id })
         assertTrue(v.earlier.isEmpty())
-        assertEquals(90, v.plannedMinutes)
+        val plan = FocusTime.of(v.focus, 60)
+        assertEquals(30, plan.minutes)
+        assertEquals(0.5f, plan.fraction)
+        assertEquals(0, plan.over)
         assertEquals(listOf("parked"), idx.later().map { it.id })
         assertEquals(listOf("waiting-due", "waiting-later"), idx.waiting().map { it.id })
         assertTrue(idx.upcoming(today, 7).flatMap { it.second }.none { it.id in setOf("parked", "waiting-due") })

@@ -81,7 +81,7 @@ class StoreScreenshots {
             ),
             tasks = listOf(
                 t("a", "Reply to Sam", day - 1),
-                t("b", "Draft chapter three", day, project = "w", goal = "g", focus = true, estimate = 90),
+                t("b", "Draft chapter three", day, project = "w", goal = "g", focus = true, estimate = 120),
                 t("c", "Call the plumber", day, project = "h", important = true, focus = true, estimate = 15, minute = 9 * 60 + 30),
                 t("d", "Walk before work", day, estimate = 30),
                 t("e", "Quote for the kitchen", project = "h", waitingOn = "Alex", waitingUntil = day),
@@ -96,7 +96,7 @@ class StoreScreenshots {
                 Completion("run$ago", "run", completedAt = ms(today.minusDays(ago)), createdAt = 0, updatedAt = 0, deviceId = "d")
             },
         )),
-        today, Settings(),
+        today, Settings(focusDay = day, focusMinutes = 150),
     )
     private val nav = Nav({}, {}, {}, {}, {}, {}, {}, {})
     private val sel = SelectionHandle(emptySet()) {}

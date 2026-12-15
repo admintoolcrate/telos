@@ -1,5 +1,12 @@
 package cc.toolcrate.telos.ui.screens
 
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.input.KeyboardType
+import cc.toolcrate.telos.domain.views.FocusTime
+import cc.toolcrate.telos.ui.components.TickBar
+import cc.toolcrate.telos.ui.theme.Meta
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -66,6 +73,24 @@ import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
 @Composable
+private fun TimeSummary(time: FocusTime, modifier: Modifier = Modifier) {
+    fun label(duration: (Int) -> String) = buildList {
+        add("${duration(time.minutes)} planned")
+        time.available?.let { add("${duration(it)} available") }
+        if (time.over > 0) add("${duration(time.over)} over")
+        if (time.missing > 0) add("${time.missing} without estimates")
+    }.joinToString(" · ")
+
+    Column(modifier.clearAndSetSemantics {
+        contentDescription = label(Format::estimateSpoken)
+        liveRegion = LiveRegionMode.Polite
+    }) {
+        Text(label(Format::estimate), style = Meta, color = LocalPaper.current.muted)
+        time.fraction?.let { TickBar(it, Modifier.padding(top = 8.dp)) }
+    }
+}
+
+@Composable
 fun TodayScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: SelectionHandle) {
     val view = state.index.today(state.today)
     val paper = LocalPaper.current
@@ -73,31 +98,29 @@ fun TodayScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selectio
         // Today opens with the header row (docs/family-look.md, "The header and the opening").
         item("header") { cc.toolcrate.telos.ui.components.AppHeader(cc.toolcrate.telos.ui.components.TelosIdentity) }
         item("title") { PageTitle("Today", subtitle = Format.longDay(state.today, state.today)) }
+        // A single card, drawn in lazy pieces so even a long Focus list can scroll.
+        val card = Modifier.padding(horizontal = 12.dp).fillMaxWidth()
         item("focus-h") {
-            GroupHeader("Focus") {
-                if (view.plannedMinutes > 0) {
-                    Text(
-                        Format.estimate(view.plannedMinutes) + " planned",
-                        style = MaterialTheme.typography.labelMedium, color = paper.muted,
-                        modifier = Modifier.semantics { contentDescription = Format.estimateSpoken(view.plannedMinutes) + " planned" },
-                    )
+            Column(card.background(paper.card, RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))) {
+                GroupHeader("The few") {
+                    TextButton(onClick = { nav.go("plan") }) { Text("Plan") }
                 }
-                TextButton(onClick = { nav.go("plan") }) { Text("Plan") }
+                if (view.focus.isEmpty()) {
+                    Text("Choose a few tasks in Plan.", color = paper.muted,
+                        modifier = Modifier.padding(horizontal = 20.dp))
+                }
             }
         }
-        if (view.focus.isEmpty()) {
-            item("focus-empty") {
-                Text(
-                    "Pick a few things that matter today.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = paper.muted, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-                )
+        taskRows(view.focus, state, vm, nav, selection, keyPrefix = "f", rowModifier = card.background(paper.card))
+        item("focus-time") {
+            val minutes = state.settings.availableOn(state.today.toEpochDay())
+            Box(card.background(paper.card, RoundedCornerShape(bottomStart = 14.dp, bottomEnd = 14.dp))
+                .padding(horizontal = 20.dp, vertical = 10.dp)) {
+                if (view.focus.isNotEmpty() || minutes != null) TimeSummary(FocusTime.of(view.focus, minutes))
             }
-        } else {
-            taskRows(view.focus, state, vm, nav, selection, keyPrefix = "f")
         }
         if (view.today.isNotEmpty()) {
-            header("Also today", "today")
+            header("Everything else", "today")
             taskRows(view.today, state, vm, nav, selection, keyPrefix = "t")
         }
         if (view.waiting.isNotEmpty()) {
@@ -138,8 +161,12 @@ fun PlanScreen(state: AppState, vm: AppViewModel, nav: Nav) {
     val dueIds = due.map { it.id }.toSet()
     val important = idx.openTasks.filter { it.important && it.id !in stepIds && it.id !in dueIds && idx.available(it, day) }
         .sortedWith(idx.dueOrder).take(8).map { idx.item(it) }
-    var chosen by remember { mutableStateOf(view.focus.map { it.id }.toSet()) }
-    val planned = (steps.map { it.first } + due + important).filter { it.id in chosen }.sumOf { it.task.estimateMinutes ?: 0 }
+    var chosen by remember(day) { mutableStateOf(view.focus.map { it.id }.toSet()) }
+    var input by rememberSaveable(day) { mutableStateOf(state.settings.availableOn(day)?.toString().orEmpty()) }
+    val minutes = input.toIntOrNull()
+    val invalid = input.isNotEmpty() && (minutes == null || minutes !in 1..FocusTime.MAX_MINUTES)
+    val picks = (steps.map { it.first } + due + important).filter { it.id in chosen }
+    val time = FocusTime.of(picks, minutes)
 
     @Composable
     fun Candidate(item: TaskItem, why: String?) {
@@ -174,8 +201,9 @@ fun PlanScreen(state: AppState, vm: AppViewModel, nav: Nav) {
                 ).joinToString(" · ")
                 if (why != null && why.isNotBlank()) {
                     Text(why, style = MaterialTheme.typography.bodyMedium, color = paper.muted)
-                } else if (meta.isNotEmpty()) {
-                    Text(meta, style = MaterialTheme.typography.bodySmall, color = paper.muted)
+                }
+                if (meta.isNotEmpty()) {
+                    Text(meta, style = Meta, color = paper.muted)
                 }
             }
         }
@@ -187,6 +215,16 @@ fun PlanScreen(state: AppState, vm: AppViewModel, nav: Nav) {
             Text(
                 "Pick up to $limit for Focus. The rest stays where it is.",
                 color = paper.muted, modifier = Modifier.padding(horizontal = 20.dp),
+            )
+            OutlinedTextField(
+                value = input,
+                onValueChange = { input = it },
+                label = { Text("Minutes available") },
+                supportingText = { Text(if (invalid) "Enter 1 to 1440 minutes or leave blank." else "Optional, just for today.") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                isError = invalid,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
             )
             if (steps.isNotEmpty()) {
                 GroupHeader("Next steps")
@@ -208,13 +246,13 @@ fun PlanScreen(state: AppState, vm: AppViewModel, nav: Nav) {
             Modifier.fillMaxWidth().background(paper.card).padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                "${chosen.size} of $limit" + if (planned > 0) " · ${Format.estimate(planned)}" else "",
-                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                color = paper.muted,
-            )
-            Button(onClick = {
+            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                Text("${chosen.size} of $limit", color = paper.muted)
+                TimeSummary(time)
+            }
+            Button(enabled = !invalid, onClick = {
                 scope.launch {
+                    vm.prefs.update { copy(focusDay = day, focusMinutes = minutes) }
                     val undo = vm.repo.planFocus(chosen, day)
                     vm.notify("Focus set", undo)
                     nav.back()

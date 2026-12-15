@@ -60,7 +60,7 @@ All the logic worth testing lives here, with JUnit 5 tests beside it.
 | Package | Job |
 |---|---|
 | `model` | The records (`Task`, `Project`, `Section`, `Label`, `Goal`, `Reminder`, `Completion`, …), `Snapshot` (everything at once), `OrderKeys` (fractional ordering), drafts. |
-| `views` | `Index` over a snapshot: Today, Ahead, Inbox, Waiting, Later, project groups, due order. `Drop`: where a dragged card lands. |
+| `views` | `Index` over a snapshot: Today, Focus time (selected estimates, missing estimates and available minutes), Ahead, Inbox, Waiting, Later, project groups, due order. `Drop`: where a dragged card lands. |
 | `quickadd` | `QuickAddParser`: one line of text to a `ParsedTask`, in passes that claim characters. |
 | `recurrence` | `Recurrence` rules (schedule or after completion), their text codec and plain-English description. |
 | `reminders` | `ReminderPlanner`: which reminders ring when (snoozes, missed ones, DST). `PlanNudge`: the morning Plan note. |
@@ -129,7 +129,7 @@ Only `backup/NetworkGate.kt` may open a connection, and only while backup is on.
   - `RepositoryTest`, `MigrationTest` (one test per schema version), `DataTransferTest`,
     `ReminderSchedulerTest` (alarms, notifications, the morning note), `AppLockTest`,
     `CaptureTest`, `QuickAddSaveTest`, `NetworkIsolationTest`.
-  - UI: `TodayScreenTest`, `GoalScreensTest` (including goal headings and quick add at 2× text), `FilterEditorTest`, `BoardDragTest` (real drags),
+  - UI: `TodayScreenTest` (including Plan totals, validation and 2× text), `GoalScreensTest` (including goal headings and quick add at 2× text), `FilterEditorTest`, `BoardDragTest` (real drags),
     `AccessibilityTest` (main screens at 1× and 2× text; fails on unlabelled controls and on
     writing state during composition).
   - `RenderTest` and `StoreScreenshots` draw screens and assert nothing: look at the images after

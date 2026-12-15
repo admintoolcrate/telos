@@ -37,15 +37,29 @@ data class ProjectGroup(val section: Section?, val items: List<TaskItem>)
 
 /**
  * Today, top to bottom: Focus (chosen for today), what's due today, waiting items due a check,
- * and anything from earlier. [plannedMinutes] adds up the estimates of Focus and today.
+ * and anything from earlier.
  */
 data class TodayView(
     val focus: List<TaskItem>,
     val today: List<TaskItem>,
     val waiting: List<TaskItem>,
     val earlier: List<TaskItem>,
-    val plannedMinutes: Int,
 )
+
+/** Only work picked for Focus counts against the time set aside for it. */
+data class FocusTime(val minutes: Int, val missing: Int, val available: Int?) {
+    val fraction: Float? get() = available?.let { (minutes.toFloat() / it).coerceAtMost(1f) }
+    val over: Int get() = available?.let { (minutes - it).coerceAtLeast(0) } ?: 0
+
+    companion object {
+        const val MAX_MINUTES = 24 * 60
+
+        fun of(picks: List<TaskItem>, available: Int?): FocusTime {
+            val estimates = picks.mapNotNull { it.task.estimateMinutes }
+            return FocusTime(estimates.sum(), picks.size - estimates.size, available?.takeIf { it in 1..MAX_MINUTES })
+        }
+    }
+}
 
 /** How often a repeating task has been done, and when last. */
 data class RepeatHistory(val count: Int, val last: Long?)
@@ -116,7 +130,6 @@ class Index(val snapshot: Snapshot) {
             today = todays.sortedWith(dayOrder).map { item(it) },
             waiting = waiting.sortedBy { it.waitingUntil }.map { item(it) },
             earlier = due.filter { it.dueDate!! < day }.sortedWith(dayOrder).map { item(it) },
-            plannedMinutes = (focus + todays).sumOf { it.estimateMinutes ?: 0 },
         )
     }
 

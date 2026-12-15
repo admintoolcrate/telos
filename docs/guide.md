@@ -95,9 +95,17 @@ to the Inbox.
 
 ## Focus and Plan
 
-Focus is the few tasks you mean to do today. **Plan**, at the top of Today, helps you choose
-them: it suggests each goal's next step and today's Important tasks, and shows the time they'll
-take. You choose how many tasks Focus holds in **Settings → Tasks → Tasks in Focus**.
+**The few** groups your Focus tasks at the top of Today. Tap **Plan** to choose from goal
+next steps, tasks due and Important tasks. You can set the limit in **Settings → Tasks →
+Tasks in Focus**.
+
+If you know how much time you have today, enter **Minutes available**. For an hour and a
+half, enter 90. The ticks compare your picks with that time. Telos tells you how far over
+you are and how many tasks still need an estimate. You can keep your picks either way.
+
+Tap **Done** to save. The time you set applies only to today on this phone. Clear the
+field to remove it. Only open tasks in Focus count towards the total. Other tasks due
+today stay under **Everything else**.
 
 If you like, a quiet note can remind you each morning: **Settings → Reminders → Morning plan**,
 then choose the time. It doesn't come on days you've already chosen your Focus, and it never
