@@ -1,7 +1,6 @@
 package cc.toolcrate.telos.ui.screens
 
 import androidx.compose.runtime.saveable.rememberSaveable
-import cc.toolcrate.telos.ui.theme.ScreenTitle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,10 +54,9 @@ fun BackTitle(title: String, nav: Nav, actions: @Composable () -> Unit = {}) {
     androidx.compose.foundation.layout.Column {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp)) {
             IconButton(onClick = nav.back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
-            Text(title, style = ScreenTitle, modifier = Modifier.weight(1f).semantics { heading() })
+            Text(title, style = cc.toolcrate.telos.ui.theme.BarTitle, modifier = Modifier.weight(1f).semantics { heading() })
             actions()
         }
-        cc.toolcrate.telos.ui.components.AccentRule(Modifier.fillMaxWidth())
     }
 }
 

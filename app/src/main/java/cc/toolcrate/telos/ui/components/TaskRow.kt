@@ -63,7 +63,7 @@ class RowActions(
 )
 
 /**
- * The row's mark: a short ink dash, or the sepia point for important work (marked by hand, or
+ * The row's mark: a short ink dash, or an accent point for important work (marked by hand, or
  * serving an active goal). Shape as well as colour, so it reads without colour too.
  */
 @Composable
@@ -175,11 +175,11 @@ fun TaskRow(
             ) {
                 if (selectionMode) {
                     Box(
-                        Modifier.size(20.dp).border(1.5.dp, paper.ink, RoundedCornerShape(5.dp))
-                            .background(if (selected) paper.ink else Color.Transparent, RoundedCornerShape(5.dp)),
+                        Modifier.size(20.dp).border(1.5.dp, if (selected) paper.accent else paper.ink, RoundedCornerShape(4.dp))
+                            .background(if (selected) paper.accent else Color.Transparent, RoundedCornerShape(4.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (selected) Icon(Icons.Default.Check, null, tint = paper.page, modifier = Modifier.size(14.dp))
+                        if (selected) Icon(Icons.Default.Check, null, tint = paper.onAccent, modifier = Modifier.size(14.dp))
                     }
                 } else {
                     TaskMark(item.important, done)
@@ -203,13 +203,13 @@ fun TaskRow(
                 if (meta.isNotEmpty()) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 2.dp)) {
                         meta.forEach { (m, isGoal) ->
-                            Text(m, style = MaterialTheme.typography.labelMedium, color = if (isGoal) paper.accent else paper.muted)
+                            Text(m, style = cc.toolcrate.telos.ui.theme.Meta, color = if (isGoal) paper.accent else paper.muted)
                         }
                     }
                 }
             }
             trailing?.invoke()
         }
-        HorizontalDivider(color = paper.rule, thickness = 0.5.dp, modifier = Modifier.padding(start = (56 + 20 * item.depth).dp))
+        HorizontalDivider(color = paper.hairline, thickness = 1.dp, modifier = Modifier.padding(start = (56 + 20 * item.depth).dp))
     }
 }

@@ -57,7 +57,6 @@ import cc.toolcrate.telos.ui.Format
 import cc.toolcrate.telos.ui.components.EmptyNote
 import cc.toolcrate.telos.ui.components.GroupHeader
 import cc.toolcrate.telos.ui.components.PageTitle
-import cc.toolcrate.telos.ui.theme.Garamond
 import cc.toolcrate.telos.ui.theme.LocalPaper
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -71,8 +70,8 @@ fun TodayScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selectio
     val view = state.index.today(state.today)
     val paper = LocalPaper.current
     ListBody {
-        // Today opens under Telos's cover, a slim band of its cloth (docs/family-look.md, "The cover").
-        item("cover") { cc.toolcrate.telos.ui.components.CoverBand(cc.toolcrate.telos.ui.components.TelosCover, underStatusBar = false) }
+        // Today opens with the header row (docs/family-look.md, "The header and the opening").
+        item("header") { cc.toolcrate.telos.ui.components.AppHeader(cc.toolcrate.telos.ui.components.TelosIdentity) }
         item("title") { PageTitle("Today", subtitle = Format.longDay(state.today, state.today)) }
         item("focus-h") {
             GroupHeader("Focus") {
@@ -90,7 +89,7 @@ fun TodayScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selectio
             item("focus-empty") {
                 Text(
                     "Pick a few things that matter today.",
-                    fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = paper.muted, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                 )
             }
@@ -161,11 +160,11 @@ fun PlanScreen(state: AppState, vm: AppViewModel, nav: Nav) {
         ) {
             Box(
                 Modifier.size(22.dp)
-                    .border(1.5.dp, if (full) paper.rule else paper.ink, RoundedCornerShape(6.dp))
-                    .background(if (on) paper.ink else Color.Transparent, RoundedCornerShape(6.dp)),
+                    .border(1.5.dp, if (full) paper.line else paper.ink, RoundedCornerShape(4.dp))
+                    .background(if (on) paper.accent else Color.Transparent, RoundedCornerShape(4.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (on) Icon(Icons.Default.Check, null, tint = paper.page, modifier = Modifier.size(16.dp))
+                if (on) Icon(Icons.Default.Check, null, tint = paper.onAccent, modifier = Modifier.size(16.dp))
             }
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(vm.titleFor(item.task, state), style = MaterialTheme.typography.bodyLarge, color = if (full) paper.muted else paper.ink)
@@ -174,7 +173,7 @@ fun PlanScreen(state: AppState, vm: AppViewModel, nav: Nav) {
                     item.task.estimateMinutes?.let(Format::estimate),
                 ).joinToString(" · ")
                 if (why != null && why.isNotBlank()) {
-                    Text(why, fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleSmall, color = paper.muted)
+                    Text(why, style = MaterialTheme.typography.bodyMedium, color = paper.muted)
                 } else if (meta.isNotEmpty()) {
                     Text(meta, style = MaterialTheme.typography.bodySmall, color = paper.muted)
                 }
@@ -287,7 +286,7 @@ fun UpcomingScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selec
                             Column(
                                 Modifier
                                     .heightIn(min = 56.dp)
-                                    .background(if (isSel) paper.accentSoft else Color.Transparent, RoundedCornerShape(14.dp))
+                                    .background(if (isSel) paper.accentSoft else Color.Transparent, MaterialTheme.shapes.medium)
                                     .clickable { selectedEpoch = date.toEpochDay() }
                                     .semantics {
                                         role = Role.Tab
@@ -309,8 +308,8 @@ fun UpcomingScreen(state: AppState, vm: AppViewModel, nav: Nav, selection: Selec
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     SingleChoiceSegmentedButtonRow {
-                        SegmentedButton(selected = !weekMode, onClick = { weekMode = false }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Day") }
-                        SegmentedButton(selected = weekMode, onClick = { weekMode = true }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("Week") }
+                        SegmentedButton(selected = !weekMode, onClick = { weekMode = false }, shape = SegmentedButtonDefaults.itemShape(0, 2, MaterialTheme.shapes.medium)) { Text("Day") }
+                        SegmentedButton(selected = weekMode, onClick = { weekMode = true }, shape = SegmentedButtonDefaults.itemShape(1, 2, MaterialTheme.shapes.medium)) { Text("Week") }
                     }
                     if (selected != state.today) {
                         TextButton(onClick = { selectedEpoch = state.today.toEpochDay() }) { Text("Today") }

@@ -7,11 +7,10 @@ file says where things stand. Update it when you finish a piece of work.
 
 - Repo `admintoolcrate/telos`. Everything is on `main`; there are no open pull requests from the
   app sessions. Each change is its own branch and pull request, merged once CI is green.
-- **Design is on hold.** The family look is being reworked in `admintoolcrate/toolcrate-family`
-  (black-and-white with switchable accent themes). Until that lands, make no colour, font or
-  layout changes here, and never edit the shared files (`docs/family-look.md`,
-  `docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`, fonts, family marks,
-  `tools/family_graphics.py`); they arrive by `family/sync` pull requests.
+- **The new family look** (Geist, mono neutrals, a chosen accent, the app header) is on
+  `claude/new-look-telos`, waiting for Jon to merge (it publishes the site). Never edit the shared
+  files (`docs/family-look.md`, `docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`,
+  fonts, family marks, `tools/family_graphics.py`); they arrive by `family/sync` pull requests.
 - **No Play release yet**: no uploads, releases or `v*` tags until Jon says so.
 - App id `cc.toolcrate.telos`, version 0.1.0, min SDK 26, target 36, Room schema **v2**.
 - CI (`.github/workflows/build.yml`) runs the quotation check, `lintDebug test assembleDebug` on
@@ -23,7 +22,7 @@ file says where things stand. Update it when you finish a piece of work.
 
 ## What's built
 
-- Today (cover band, Focus with Plan and planned time, Also today, Check back, Earlier), Ahead
+- Today (header, Focus with Plan and planned time, Also today, Check back, Earlier), Ahead
   (week strip, day/week), Goals, Notebook (Inbox, Search, Waiting, Later, Weekly review,
   projects, labels, saved views, Completed, Archive, Trash, data, privacy, settings).
 - Tasks: projects and subprojects, sections, list and board views, drag to reorder (and across board columns), unlimited
@@ -36,7 +35,7 @@ file says where things stand. Update it when you finish a piece of work.
   `^Goal`, `!` Important, `*` Focus, `~30m`, `!30m` reminders, with dismissible chips. Also
   from the share sheet, selected text, the quick-settings tile, the launcher shortcut and widgets.
 - Saved views with a query language (`today & important`, `due before: +3d`, `waiting`, …).
-- Goals: Finish (progress ring, can be achieved) or Ongoing (recent activity); why; target
+- Goals: Finish (tally ticks, can be achieved) or Ongoing (recent activity); why; target
   date; next step; linked projects; quarterly review; weekly review.
 - Widgets (Today list, Add), app lock (biometric/device credential or Argon2id PIN with
   backoff), FLAG_SECURE option, lock-screen-private notifications.
@@ -44,6 +43,15 @@ file says where things stand. Update it when you finish a piece of work.
   preview, passphrase-encrypted backup (Argon2id + AES-256-GCM) to a file or Google Drive
   appDataFolder with merge. Only `backup/NetworkGate.kt` may touch the network.
 - Website in `docs/` (telos.toolcrate.cc), Play listing, privacy policy, data-safety answers.
+
+## Done on 15 December
+
+- **The new family look** (`claude/new-look-telos`): Geist and Geist Mono instead of EB Garamond
+  and Inter; mono neutrals and a choice of accent (Settings → Appearance → Accent; Mono until
+  chosen; the widgets follow it); the header row on Today instead of the cover band; the cover on
+  opening is true black; goals as rows with tally ticks instead of cards with rings; mono meta on
+  task rows; no rules under titles; the nav bar's chosen tab has an accent bar under its label;
+  store screenshots dark first.
 
 ## Done on 14 December
 
@@ -87,10 +95,8 @@ add and merging, and the user guide and `DEVELOPING.md`. See the git history for
    `docs/play-store/RELEASE.md`.
 3. **Google Drive backup** needs the OAuth client (step 7 of RELEASE.md). Until then, backup to a
    file works and Drive backup shows an error.
-4. **`docs/family-look.md`** still says "Telos's priority colours are the one other exception"
-   (under colour). Telos has none now. Fix it in toolcrate-family with the redesign.
-5. **A "Guide" link in the site footer** needs `_layouts/default.html` (toolcrate-family).
-6. **Stale branches** (Jon to delete when convenient; all are merged or superseded by
+4. **A "Guide" link in the site footer** needs `_layouts/default.html` (toolcrate-family).
+5. **Stale branches** (Jon to delete when convenient; all are merged or superseded by
    toolcrate-family): `claude/admiring-tesla-cjy5sl`, `claude/awesome-keller-2ax1go`,
    `claude/ecstatic-pasteur-f6wzwa`, `claude/intelligent-bohr-hgyu1x`,
    `claude/kairos-android-architecture-ap2l0b`, `claude/laughing-davinci-f7bafy` (merged);

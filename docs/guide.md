@@ -210,8 +210,9 @@ To delete everything, see [Delete your data]({{ '/delete-data/' | relative_url }
 
 In the order they appear:
 
-- **Appearance**: Theme (Light or Dark; follows the phone until you choose), Cover on opening,
-  Widget transparency.
+- **Appearance**: Theme (Light or Dark; follows the phone until you choose), Accent (Mono, Slate,
+  Sage, Dusk or Tide: the colour of what you press or have chosen; the widgets follow it), Cover on
+  opening, Widget transparency.
 - **Tasks**: Week starts on, Open on, Tasks in Focus, Quotations (a few short passages from
   Aristotle on Goals and the quarterly review).
 - **Reminders**: Default reminder, Morning plan, Hide on the lock screen.

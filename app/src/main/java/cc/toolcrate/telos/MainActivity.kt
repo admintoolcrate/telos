@@ -39,6 +39,7 @@ class MainActivity : FragmentActivity() {
             val state by vm.state.collectAsState()
             TelosTheme(
                 mode = state?.settings?.theme ?: cc.toolcrate.telos.ui.theme.ThemeMode.System,
+                accent = state?.settings?.accent ?: cc.toolcrate.telos.ui.theme.Accent.Mono,
             ) {
                 val locked by vm.lock.locked.collectAsState()
                 val lockOn = state?.settings?.appLock == true
@@ -50,7 +51,7 @@ class MainActivity : FragmentActivity() {
                 }
                 androidx.compose.material3.Surface(color = cc.toolcrate.telos.ui.theme.LocalPaper.current.page) {
                   cc.toolcrate.telos.ui.components.CoverGate(
-                    cc.toolcrate.telos.ui.components.TelosCover, launched, state?.settings?.coverAtStart,
+                    cc.toolcrate.telos.ui.components.TelosIdentity, launched, state?.settings?.coverAtStart,
                     cc.toolcrate.telos.ui.theme.LocalPaper.current.page,
                   ) {
                     when {

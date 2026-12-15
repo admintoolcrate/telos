@@ -286,7 +286,7 @@ private fun ProjectList(
                                     },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(Icons.Default.Menu, contentDescription = null, tint = LocalPaper.current.rule)
+                                Icon(Icons.Default.Menu, contentDescription = null, tint = LocalPaper.current.line)
                             }
                         }) else null,
                     )
@@ -407,7 +407,7 @@ private fun Board(
                 Column(
                     Modifier.width(290.dp).fillMaxHeight()
                         .onGloballyPositioned { columnBounds[key] = it.boundsInRoot() }
-                        .background(if (isTarget) paper.accentSoft else Color.Transparent, RoundedCornerShape(24.dp)),
+                        .background(if (isTarget) paper.accentSoft else Color.Transparent, MaterialTheme.shapes.large),
                 ) {
                     GroupHeader(g.section?.name ?: "No section") {
                         Text(g.items.size.toString(), color = paper.muted, style = MaterialTheme.typography.labelMedium)
@@ -462,7 +462,7 @@ private fun Board(
             val topLeft = pointer - grab - boardBounds.topLeft
             Card(
                 colors = CardDefaults.cardColors(containerColor = paper.card),
-                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, paper.line),
                 modifier = Modifier
                     .offset { IntOffset(topLeft.x.roundToInt(), topLeft.y.roundToInt()) }
                     .width(with(density) { ghostWidth.toDp() })
@@ -546,7 +546,7 @@ private fun BoardCard(
                             },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Default.Menu, contentDescription = null, tint = paper.rule)
+                        Icon(Icons.Default.Menu, contentDescription = null, tint = paper.line)
                     }
                 },
             )

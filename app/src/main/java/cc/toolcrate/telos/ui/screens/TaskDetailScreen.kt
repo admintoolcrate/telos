@@ -304,7 +304,7 @@ fun TaskDetailScreen(taskId: String, state: AppState, vm: AppViewModel, nav: Nav
                 supportingText = { Text("Shown instead of the title in widgets and notifications.") },
                 modifier = Modifier.fillMaxWidth(), singleLine = true,
             )
-            HorizontalDivider(Modifier.padding(vertical = 24.dp), color = paper.rule)
+            HorizontalDivider(Modifier.padding(vertical = 24.dp), color = paper.hairline)
             Text(
                 "Created " + Format.day(LocalDate.ofInstant(Instant.ofEpochMilli(task.createdAt), state.zone), state.today),
                 style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(bottom = 48.dp),

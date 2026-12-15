@@ -25,6 +25,7 @@ import cc.toolcrate.telos.ui.screens.SelectionHandle
 import cc.toolcrate.telos.ui.screens.SettingsScreen
 import cc.toolcrate.telos.ui.screens.TodayScreen
 import cc.toolcrate.telos.ui.theme.LocalPaper
+import cc.toolcrate.telos.ui.theme.Accent
 import cc.toolcrate.telos.ui.theme.TelosTheme
 import cc.toolcrate.telos.ui.theme.ThemeMode
 import org.junit.Rule
@@ -73,9 +74,9 @@ class RenderTest {
     private val nav = Nav({}, {}, {}, {}, {}, {}, {}, {})
     private val sel = SelectionHandle(emptySet()) {}
 
-    private fun draw(name: String, dark: Boolean, content: @Composable () -> Unit) {
+    private fun draw(name: String, dark: Boolean, accent: Accent = Accent.Mono, content: @Composable () -> Unit) {
         compose.setContent {
-            TelosTheme(mode = if (dark) ThemeMode.Dark else ThemeMode.Light) {
+            TelosTheme(mode = if (dark) ThemeMode.Dark else ThemeMode.Light, accent = accent) {
                 // As MainActivity does: a Surface in the page colour, which also sets ink as content colour.
                 Surface(Modifier.fillMaxSize(), color = LocalPaper.current.page) { content() }
             }
@@ -99,5 +100,7 @@ class RenderTest {
     @Config(qualifiers = "w393dp-h2400dp-xxhdpi")
     @Test fun settingsFull() { val vm = testAppViewModel(); draw("settings-full", false) { SettingsScreen(state, vm, nav, vm.lock) } }
     @Test fun settingsDark() { val vm = testAppViewModel(); draw("settings", true) { SettingsScreen(state, vm, nav, vm.lock) } }
-    @Test fun cover() = draw("cover", false) { cc.toolcrate.telos.ui.components.CoverPage(cc.toolcrate.telos.ui.components.TelosCover) }
+    @Test fun goalsSlate() = draw("goals-slate", false, Accent.Slate) { GoalsScreen(state, testAppViewModel(), nav) }
+    @Test fun todayTide() = draw("today-tide", true, Accent.Tide) { TodayScreen(state, testAppViewModel(), nav, sel) }
+    @Test fun cover() = draw("cover", false) { cc.toolcrate.telos.ui.components.CoverPage(cc.toolcrate.telos.ui.components.TelosIdentity) }
 }

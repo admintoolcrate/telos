@@ -18,16 +18,17 @@ commands or tests updates `DEVELOPING.md`.
   `docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`, the fonts and family marks under
   `docs/assets/`, and `tools/family_graphics.py` are copied from its `files/`. Change them there and
   run its `tools/sync.py pr`, which opens a pull request in each app; never edit them here.
-- In short: black on white, or white on true black; Telos's own colours are its cover's, moss cloth
-  `#1D2414` and lime foil `#C9D88A`, and nothing else. By day the accent is the cloth with foil on it, at night
-  the foil with cloth on it; text stays ink. Accent lines under titles, above section names and
-  beside passages. EB Garamond for display moments, Inter for the rest. No spaced capitals,
-  gradients, glows, red or exclamation marks.
+- In short ("precise and quiet"): black on white, or white on true black, with neutral greys; colour
+  only from the accent theme the person picks (Mono, Slate, Sage, Dusk, Tide; Mono until they do).
+  Text stays ink. Geist for everything, Geist Mono for figures and short metadata. Small corners
+  (4, 10, 14, 20 dp), progress as tally ticks (`TickBar`), an accent line beside a passage
+  (`PassageLine`), no rules under titles or above section names. No cloth or cover colour. No
+  spaced capitals, gradients, glows, red or exclamation marks.
 - Settings and widgets are the same in every app: Theme `Light · Dark` (follows the phone until
-  chosen), a widget transparency slider (0–100 %), no accent picker or motion switch, the shared
+  chosen), Accent, Cover on opening, a widget transparency slider (0–100 %), no motion switch, the shared
   section order (Appearance, the app's own, Reminders, Privacy, Your data, About).
 - Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are shared (from toolcrate-family);
-  the app's colours come only from `cloth` and `foil` in `docs/_config.yml`.
+  the sites are black and white (`cloth` and `foil` in `docs/_config.yml` no longer colour them).
 
 ## Commands
 - `./gradlew assembleDebug lintDebug test` must pass before every commit. (`test` runs the
@@ -72,10 +73,9 @@ commands or tests updates `DEVELOPING.md`.
 ## Tone and look
 - Telos follows the ToolCrate family look shared with Stagira, Lyceum, Kairos and Galene:
   **read `docs/family-look.md`** (the same file in all five repos; change it in toolcrate-family).
-  Palette (`ui/theme/Theme.kt`: black on white, true black at night; `accent` is the cover's moss cloth
-  #1D2414 by day and lime foil #C9D88A at night),
-  EB Garamond only for display moments and `ScreenTitle`, Inter for everything else, 24 dp
-  cards, pill buttons. Play icon and feature graphic: `tools/family_graphics.py`.
+  Palette and accents in `ui/theme/Theme.kt` (`paper(dark, accent)`), type in `ui/theme/Type.kt`
+  (Geist, Geist Mono for `Meta`), 14 dp cards only where they group rows, 10 dp buttons. Today
+  starts with `AppHeader`. Play icon and feature graphic: `tools/family_graphics.py`.
 - `ui/RenderTest` draws real screens in light and dark to `app/build/screens/`; look at them
   after UI changes.
 - No gamification, streaks, karma or guilt copy. Overdue items sit under a neutral "Earlier"
