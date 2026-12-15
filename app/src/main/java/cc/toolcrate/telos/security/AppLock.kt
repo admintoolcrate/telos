@@ -52,7 +52,8 @@ open class AppLock @Inject constructor(
         // never lock someone out of their own tasks.
         if (!s.appLock || !canUnlock()) { _locked.value = false; firstStart = false; return }
         val away = backgroundedAt?.let { time.now() - it }
-        if (firstStart || away == null || away >= s.lockTimeoutSeconds * 1000L) _locked.value = true
+        // A negative time away means the clock was set back meanwhile: lock rather than trust it.
+        if (firstStart || away == null || away < 0 || away >= s.lockTimeoutSeconds * 1000L) _locked.value = true
         firstStart = false
     }
 

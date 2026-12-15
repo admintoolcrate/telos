@@ -92,6 +92,17 @@ class AppLockTest {
     }
 
     @Test
+    fun `setting the clock back while away locks instead of skipping the timeout`() = runTest {
+        prefs.update { copy(appLock = true, lockTimeoutSeconds = 60) }
+        val lock = object : AppLock(ctx, prefs, time) { override fun deviceCanAuthenticate() = true }
+        lock.onForeground(); lock.unlock()
+        lock.onBackground()
+        time.instant = time.instant.minusSeconds(24 * 60 * 60)
+        lock.onForeground()
+        assertTrue(lock.locked.value)
+    }
+
+    @Test
     fun `setting the clock back never stretches the pause`() = runTest {
         val lock = AppLock(ctx, prefs, time)
         lock.setPin("2468")
