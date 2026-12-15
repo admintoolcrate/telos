@@ -91,7 +91,9 @@ open class AppLock @Inject constructor(
     fun clearPin() = store.edit().remove("pin").remove("kdf").putInt("fails", 0).apply()
 
     suspend fun checkPin(pin: String): PinResult = withContext(Dispatchers.Default) {
-        val wait = store.getLong("until", 0) - time.now()
+        // Never longer than the pause itself: if the phone's clock was set back, "until" would
+        // otherwise lie far in the future and lock someone out of their own tasks.
+        val wait = (store.getLong("until", 0) - time.now()).coerceAtMost(pinBackoffMillis(store.getInt("fails", 0)))
         if (wait > 0) return@withContext PinResult.Wait(wait)
         val record = PinRecord(store.getString("pin", null) ?: return@withContext PinResult.Wrong,
             Json.decodeFromString(KdfParams.serializer(), store.getString("kdf", null) ?: return@withContext PinResult.Wrong))

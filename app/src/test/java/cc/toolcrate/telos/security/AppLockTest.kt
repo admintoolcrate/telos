@@ -90,4 +90,15 @@ class AppLockTest {
         assertEquals(PinResult.Ok, lock.checkPin("2468"))
         assertFalse(lock.locked.value)
     }
+
+    @Test
+    fun `setting the clock back never stretches the pause`() = runTest {
+        val lock = AppLock(ctx, prefs, time)
+        lock.setPin("2468")
+        repeat(5) { lock.checkPin("0000") }
+        // The phone's clock jumps back a year: the pause stays at most its own length.
+        time.instant = time.instant.minusSeconds(365L * 24 * 60 * 60)
+        val wait = lock.checkPin("2468")
+        assertTrue(wait is PinResult.Wait && wait.millis <= 30_000)
+    }
 }
