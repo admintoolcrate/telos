@@ -189,7 +189,7 @@ fun isLauncherStart(intent: android.content.Intent?, savedInstanceState: android
 /** Telos: its mark, in ink. */
 val TelosIdentity = Identity(
     name = "Telos",
-    tagline = "Tasks with a reason.",
+    tagline = "The to-do list that remembers why.",
     mark = cc.toolcrate.telos.R.drawable.ic_launcher_foreground,
     markSpan = 48f,
 )

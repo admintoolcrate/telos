@@ -3,12 +3,12 @@
 **App name** (max 30): `Telos – Tasks & Goals` (family format, docs/family-look.md)
 
 **Short description** (max 80):
-`Tasks with a reason. Private, offline, free: no ads, no accounts.`
+`Fewer tasks, each with a reason: goals, next steps, a calm plan. No ads.`
 
 **Full description** (max 4000):
 
-> Telos is a quiet task manager that remembers why. Keep your tasks and projects, and above them
-> the goals they serve: one next step for each, and a calm review each quarter.
+> The to-do list that remembers why. Keep your tasks and projects, and above them the goals they
+> serve: one next step for each, and a calm review each quarter.
 >
 > **Tasks**
 > Today, Ahead, Goals and Notebook, with projects, sections, boards, labels and subtasks.
