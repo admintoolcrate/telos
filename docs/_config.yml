@@ -21,6 +21,8 @@ defaults:
       layout: default
 # Set to the Ko-fi page to show a link in the footer and on /support/.
 kofi: "https://ko-fi.com/toolcratetips"
+# The home accent (docs/family-look.md, "Each app's own"): Telos starts on Slate.
+accent: slate
 # Remembers the light/dark choice made with the toggle.
 # The app's cover colours (docs/family-look.md): the accent is the cloth by day, the foil at night.
 cloth: "#1D2414"

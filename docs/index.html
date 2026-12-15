@@ -3,8 +3,8 @@ title: Telos
 body_class: home
 description: Telos is a private task manager and goal tracker for Android. Tasks, projects and the goals they serve, quick add in plain words, recurring tasks and reminders. Free, offline, no ads, no account.
 ---
-<section class="hero">
-  <div class="hero-copy">
+<section class="opening thread">
+  <div class="thread-copy">
     <p class="kicker">telos, tasks and goals for android</p>
     <h1>The to-do list that remembers why.</h1>
     <p class="lede">Every project hangs from a goal, and every goal keeps one next step in view. Each morning, Plan picks a few tasks. No priority levels, no red.</p>
@@ -14,36 +14,55 @@ description: Telos is a private task manager and goal tracker for Android. Tasks
     <p class="facts">Free. No ads, no account. Quick add understood on your phone, never sent. Android 8.0 and later.</p>
   </div>
 
-  <div class="demo" aria-roledescription="carousel" aria-label="The app's screens">
-    <div class="phone">
-      <div class="screen">
-        <div class="slides" id="slides" tabindex="0" aria-live="polite">
-          <figure class="slide dark" role="group" aria-roledescription="slide" aria-label="1 of 4" data-name="Today" data-desc="A few tasks in Focus, with the time they'll take.">
-            <img src="{{ '/play-store/screenshots/1-today.png' | relative_url }}" alt="Telos's Today screen, dark: two Important tasks in Focus with 2h 15m planned, one more for today, and a task waiting on Alex to check back on." width="1080" height="1920">
-          </figure>
-          <figure class="slide" role="group" aria-roledescription="slide" aria-label="2 of 4" data-name="Inbox" data-desc="Everything you've written down and not yet put away.">
-            <img src="{{ '/play-store/screenshots/2-inbox.png' | relative_url }}" alt="The Inbox: five tasks, two of them dated." width="1080" height="1920" loading="lazy">
-          </figure>
-          <figure class="slide" role="group" aria-roledescription="slide" aria-label="3 of 4" data-name="Goals" data-desc="The why behind the work, with one next step for each.">
-            <img src="{{ '/play-store/screenshots/3-goals.png' | relative_url }}" alt="Goals, under a line from Aristotle: Finish the book, because it matters to me, next Draft chapter three; and Run twice a week, to sleep better, four done in the last 30 days." width="1080" height="1920" loading="lazy">
-          </figure>
-          <figure class="slide" role="group" aria-roledescription="slide" aria-label="4 of 4" data-name="By day" data-desc="Black on white, with the same quiet type.">
-            <img src="{{ '/play-store/screenshots/4-today-light.png' | relative_url }}" alt="The Today screen in light mode: black on white." width="1080" height="1920" loading="lazy">
-          </figure>
+  <div class="quick-add">
+    <label for="qa">Try quick add. Read in your browser, sent nowhere.</label>
+    <input id="qa" autocomplete="off" value="Run 5 km tomorrow 7am #health ~40m !">
+    <ul class="chips" aria-live="polite"></ul>
+    <p class="qa-title"></p>
+  </div>
+
+  <ol class="knots">
+    <li><span class="kicker">why</span><b>To sleep better and think clearly</b></li>
+    <li><span class="kicker">goal</span><b>Run a half marathon</b></li>
+    <li><span class="kicker">next step</span><b>Buy proper running shoes</b></li>
+    <li><span class="kicker">today</span><b>Run 5 km before work</b></li>
+  </ol>
+</section>
+
+<section class="part" aria-labelledby="screens-h">
+  <h2 id="screens-h">The app</h2>
+  <div class="part-body" style="max-width: 320px">
+    <div class="demo" aria-roledescription="carousel" aria-label="The app's screens">
+      <div class="phone">
+        <div class="screen">
+          <div class="slides" id="slides" tabindex="0" aria-live="polite">
+            <figure class="slide dark" role="group" aria-roledescription="slide" aria-label="1 of 4" data-name="Today" data-desc="A few tasks in Focus, with the time they'll take.">
+              <img src="{{ '/play-store/screenshots/1-today.png' | relative_url }}" alt="Telos's Today screen, dark: two Important tasks in Focus with 2h 15m planned, one more for today, and a task waiting on Alex to check back on." width="1080" height="1920">
+            </figure>
+            <figure class="slide" role="group" aria-roledescription="slide" aria-label="2 of 4" data-name="Inbox" data-desc="Everything you've written down and not yet put away.">
+              <img src="{{ '/play-store/screenshots/2-inbox.png' | relative_url }}" alt="The Inbox: five tasks, two of them dated." width="1080" height="1920" loading="lazy">
+            </figure>
+            <figure class="slide" role="group" aria-roledescription="slide" aria-label="3 of 4" data-name="Goals" data-desc="The why behind the work, with one next step for each.">
+              <img src="{{ '/play-store/screenshots/3-goals.png' | relative_url }}" alt="Goals, under a line from Aristotle: Finish the book, because it matters to me, next Draft chapter three; and Run twice a week, to sleep better, four done in the last 30 days." width="1080" height="1920" loading="lazy">
+            </figure>
+            <figure class="slide" role="group" aria-roledescription="slide" aria-label="4 of 4" data-name="By day" data-desc="Black on white, with the same quiet type.">
+              <img src="{{ '/play-store/screenshots/4-today-light.png' | relative_url }}" alt="The Today screen in light mode: black on white." width="1080" height="1920" loading="lazy">
+            </figure>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="controls">
-      <button type="button" class="arrow" id="prev" aria-label="Previous screen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="dots" role="group" aria-label="Screens">
-        <button type="button" class="dot-btn" aria-label="Today" aria-current="true"></button>
-        <button type="button" class="dot-btn" aria-label="Inbox"></button>
-        <button type="button" class="dot-btn" aria-label="Goals"></button>
-        <button type="button" class="dot-btn" aria-label="By day"></button>
+      <div class="controls">
+        <button type="button" class="arrow" id="prev" aria-label="Previous screen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="dots" role="group" aria-label="Screens">
+          <button type="button" class="dot-btn" aria-label="Today" aria-current="true"></button>
+          <button type="button" class="dot-btn" aria-label="Inbox"></button>
+          <button type="button" class="dot-btn" aria-label="Goals"></button>
+          <button type="button" class="dot-btn" aria-label="By day"></button>
+        </div>
+        <button type="button" class="arrow" id="next" aria-label="Next screen"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
-      <button type="button" class="arrow" id="next" aria-label="Next screen"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <p class="caption"><em id="caption-name">Today</em><span id="caption-desc">What's due, with anything from earlier under a quiet heading.</span></p>
     </div>
-    <p class="caption"><em id="caption-name">Today</em><span id="caption-desc">What's due, with anything from earlier under a quiet heading.</span></p>
   </div>
 </section>
 
