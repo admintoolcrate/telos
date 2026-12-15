@@ -62,14 +62,14 @@ class RenderTest {
             labels = listOf(Label("l", "phone", orderKey = "a", createdAt = 0, updatedAt = 0, deviceId = "d")),
             tasks = listOf(
                 t("a", "Reply to Sam", today.minusDays(1).toEpochDay(), p = 2),
-                t("b", "Draft chapter three", today.toEpochDay(), project = "w", goal = "g", p = 1),
+                t("b", "Draft chapter three", today.toEpochDay(), project = "w", goal = "g", p = 1).copy(focusOn = today.toEpochDay(), estimateMinutes = 45),
                 t("c", "Walk before work", today.toEpochDay()),
                 t("d", "Buy stamps"),
                 t("e", "Read the edits", today.plusDays(2).toEpochDay(), project = "w"),
             ),
         )),
         // The morning note on, so Settings shows its time row.
-        today, Settings(morningPlan = true),
+        today, Settings(morningPlan = true, focusDay = today.toEpochDay(), focusMinutes = 60),
     )
     private val nav = Nav({}, {}, {}, {}, {}, {}, {}, {})
     private val sel = SelectionHandle(emptySet()) {}
@@ -91,6 +91,12 @@ class RenderTest {
     }
 
     // One screen per test: the rule allows a single setContent.
+    @Test fun planLight() = draw("plan", false) {
+        cc.toolcrate.telos.ui.screens.PlanScreen(state, testAppViewModel(), nav)
+    }
+    @Test fun planDark() = draw("plan", true, Accent.Slate) {
+        cc.toolcrate.telos.ui.screens.PlanScreen(state, testAppViewModel(), nav)
+    }
     @Test fun todayLight() = draw("today", false) { TodayScreen(state, testAppViewModel(), nav, sel) }
     @Test fun todayDark() = draw("today", true) { TodayScreen(state, testAppViewModel(), nav, sel) }
     @Test fun inbox() = draw("inbox", false) { InboxScreen(state, testAppViewModel(), nav, sel) }

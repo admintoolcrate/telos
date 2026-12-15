@@ -5,8 +5,8 @@ file says where things stand. Update it when you finish a piece of work.
 
 ## Where the code is
 
-- Repo `admintoolcrate/telos`. The goal thread branches from `main` at `6287980`
-  (specialist instructions, #30). Merging to main publishes the site.
+- Repo `admintoolcrate/telos`. Daily planning branches from `main` at `24e28ca`
+  (goal thread, #31). Merging to main publishes the site.
 - **The new family look** landed in #23. Never edit the shared
   files (`docs/family-look.md`, `docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`,
   fonts, family marks, `tools/family_graphics.py`); they arrive by `family/sync` pull requests.
@@ -21,7 +21,7 @@ file says where things stand. Update it when you finish a piece of work.
 
 ## What's built
 
-- Today (header, Focus with Plan and planned time, Also today, Check back, Earlier), Ahead
+- Today (header, The few, Plan, Everything else, Check back, Earlier), Ahead
   (week strip, day/week), Goals, Notebook (Inbox, Search, Waiting, Later, Weekly review,
   projects, labels, saved views, Completed, Archive, Trash, data, privacy, settings).
 - Tasks: projects and subprojects, sections, list and board views, drag to reorder (and across board columns), unlimited
@@ -43,7 +43,23 @@ file says where things stand. Update it when you finish a piece of work.
   appDataFolder with merge. Only `backup/NetworkGate.kt` may touch the network.
 - Website in `docs/` (telos.toolcrate.cc), Play listing, privacy policy, data-safety answers.
 
-## Goal thread for review
+## Daily planning for review
+
+- Today groups Focus tasks under The few. The optional Minutes available field in Plan
+  sets a device-local allowance for the current epoch day. The ticks show the estimated
+  share of that time. Plan and Today count open Focus tasks only, flag missing estimates
+  and show the amount over the allowance. Tasks due outside Focus stay under Everything else.
+- The allowance lives in Prefs, outside synced tasks and backups. Focus still uses
+  `planFocus` and its existing undo. Quick add, reminders and scheduling are unchanged.
+- The website opening remains separate on `claude/thread-opening`. The Today screenshots
+  and feature text can be reviewed alongside this change.
+- Debug build, lint and all 567 tests passed locally (327 domain, 240 app). Checked
+  light and dark Today and Plan renders and 200% text in Robolectric. On a phone,
+  verify TalkBack announcements while editing the minutes with the keyboard open.
+- Next for `telos-identity`, review the existing website opening against the approved
+  copy and the Android quick-add parser before proposing a separate site PR.
+
+## Goal thread (#31)
 
 - Goal detail connects Why, Next step, This week and Today with the Telos ring and accent line.
   It uses the existing next step and task links. This week runs from tomorrow to the end of
@@ -52,8 +68,6 @@ file says where things stand. Update it when you finish a piece of work.
 - With no available step, quick add opens for the goal. The live chips and offline capture
   are unchanged. The guide, homepage feature list and store listing describe the thread.
   The separate website opening stays on `claude/thread-opening` at `fe7f132`.
-- Next native milestone for `telos-identity` is Today. Group the few tasks selected in Plan,
-  showing their goals and estimates with planned time against available time.
 - Local checks passed with one Gradle worker (326 domain and 230 app tests, debug APK, lint).
   Reviewed light and dark goal renders and checked heading order at 200% in Robolectric.
 - On a phone, check TalkBack from Why through Today at 200% text with an empty goal

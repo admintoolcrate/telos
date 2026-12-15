@@ -63,6 +63,7 @@ fun LazyListScope.taskRows(
             selectionMode = selection.active,
             selected = item.id in selection.selected,
             displayTitle = vm.titleFor(item.task, state),
+            displayGoal = item.goal?.let { vm.goalTitle(it, state) },
             actions = RowActions(
                 open = { if (selection.active) selection.toggle(item.id) else nav.openTask(item.id) },
                 complete = {

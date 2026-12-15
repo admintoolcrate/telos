@@ -43,8 +43,9 @@ object Format {
 
     /** Spoken form of [estimate]. */
     fun estimateSpoken(minutes: Int): String = when {
+        minutes == 1 -> "1 minute"
         minutes < 60 -> "$minutes minutes"
         minutes % 60 == 0 -> if (minutes == 60) "1 hour" else "${minutes / 60} hours"
-        else -> "${minutes / 60} hours ${minutes % 60} minutes"
+        else -> estimateSpoken(minutes - minutes % 60) + " " + estimateSpoken(minutes % 60)
     }
 }

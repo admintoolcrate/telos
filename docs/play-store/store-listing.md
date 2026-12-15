@@ -12,7 +12,7 @@
 >
 > **Tasks**
 > Today, Ahead, Goals and Notebook, with projects, sections, boards, labels and subtasks.
-> No priority levels: mark what's important, and each morning Plan picks a few tasks to focus on.
+> Mark what's important. In Plan, choose a few tasks and see how they fit the time you have today.
 > Type it the way you'd say it: "Call dentist tomorrow 3pm #Health !", understood on your phone.
 > Waiting with a check-back date, Later for maybes, start dates and time estimates.
 > Recurring tasks ("every weekday", "3 days after completion") and reminders that come back after

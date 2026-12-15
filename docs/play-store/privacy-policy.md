@@ -19,7 +19,7 @@ Telos stores the following **only on your phone**, in storage only this app can 
 - your tasks, projects, sections, labels, due dates, notes, subtasks, time estimates and the Important, Focus, Waiting and Later marks;
 - reminders, recurring rules and a record of completed tasks;
 - your goals, their next steps and your quarterly reviews;
-- saved views and your settings.
+- saved views and your settings, including the optional time you set aside for Focus today.
 
 This data is excluded from Android's own cloud backup and device-to-device transfer. There are no
 accounts. Telos has no servers, and we (the developer) never receive any of it.

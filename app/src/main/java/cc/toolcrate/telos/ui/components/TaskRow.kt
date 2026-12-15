@@ -90,6 +90,7 @@ fun TaskRow(
     selected: Boolean = false,
     /** Shown in place of the title (private titles). */
     displayTitle: String = item.task.title,
+    displayGoal: String? = item.goal?.title,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val paper = LocalPaper.current
@@ -98,11 +99,11 @@ fun TaskRow(
     val done = t.completedAt != null
     val due = Format.due(t.dueDate, t.dueMinute, today)
     val rule = t.recurrence?.let(RecurrenceCodec::decode)
-    val goalName = item.goal?.title
+    val goalName = displayGoal
     val starts = t.startDate?.takeIf { it > day }?.let { "From " + Format.day(LocalDate.ofEpochDay(it), today) }
     val waiting = t.waitingOn?.let { who -> "Waiting on $who" + (t.waitingUntil?.let { " · " + Format.day(LocalDate.ofEpochDay(it), today) } ?: "") }
     val meta = buildList {
-        goalName?.let { add(it to true) }
+        goalName?.let { add((if (t.focusOn == day) "for · $it" else it) to true) }
         waiting?.let { add(it to false) }
         due?.let { add(it to false) }
         starts?.let { add(it to false) }

@@ -59,7 +59,11 @@ data class Settings(
     val morningPlanMinute: Int = 8 * 60,
     /** Epoch day the morning note was last shown (or skipped on purpose), so it comes once a day. */
     val lastPlanNudge: Long? = null,
-)
+    val focusDay: Long? = null,
+    val focusMinutes: Int? = null,
+) {
+    fun availableOn(day: Long): Int? = focusMinutes?.takeIf { focusDay == day }
+}
 
 @Singleton
 class Prefs @Inject constructor(@ApplicationContext private val context: Context) {
@@ -80,6 +84,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         val driveEnabled = booleanPreferencesKey("driveEnabled")
         val lastBackupAt = stringPreferencesKey("lastBackupAt")
         val lastReviewQuarter = stringPreferencesKey("lastReviewQuarter")
+        val focusDay = androidx.datastore.preferences.core.longPreferencesKey("focusDay")
+        val focusMinutes = intPreferencesKey("focusMinutes")
         val focusSize = intPreferencesKey("focusSize")
         val quotes = booleanPreferencesKey("quotes")
         val lastWeeklyReview = stringPreferencesKey("lastWeeklyReview")
@@ -118,6 +124,13 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
             p[K.driveEnabled] = s.driveEnabled
             if (s.lastBackupAt != null) p[K.lastBackupAt] = s.lastBackupAt.toString() else p.remove(K.lastBackupAt)
             if (s.lastReviewQuarter != null) p[K.lastReviewQuarter] = s.lastReviewQuarter else p.remove(K.lastReviewQuarter)
+            if (s.focusDay != null && s.focusMinutes != null) {
+                p[K.focusDay] = s.focusDay
+                p[K.focusMinutes] = s.focusMinutes
+            } else {
+                p.remove(K.focusDay)
+                p.remove(K.focusMinutes)
+            }
             p[K.focusSize] = s.focusSize.coerceIn(1, 9)
             p[K.quotes] = s.quotes
             if (s.lastWeeklyReview != null) p[K.lastWeeklyReview] = s.lastWeeklyReview.toString() else p.remove(K.lastWeeklyReview)
@@ -142,6 +155,8 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         driveEnabled = this[K.driveEnabled] ?: false,
         lastBackupAt = this[K.lastBackupAt]?.toLongOrNull(),
         lastReviewQuarter = this[K.lastReviewQuarter],
+        focusDay = this[K.focusDay],
+        focusMinutes = this[K.focusMinutes],
         focusSize = this[K.focusSize] ?: 3,
         quotes = this[K.quotes] ?: true,
         lastWeeklyReview = this[K.lastWeeklyReview]?.toLongOrNull(),

@@ -7,6 +7,13 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import cc.toolcrate.telos.ui.screens.PlanScreen
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -70,9 +77,57 @@ class TodayScreenTest {
     }
 
     @Test
+    fun `daily time survives a settings edit and can be cleared`() = kotlinx.coroutines.runBlocking {
+        val day = today.toEpochDay()
+        vm.prefs.update { copy(focusDay = day, focusMinutes = 90) }
+        vm.prefs.update { copy(focusSize = 4) }
+        val saved = vm.prefs.current()
+        assertTrue(saved.availableOn(day) == 90)
+        assertTrue(saved.availableOn(day + 1) == null)
+        vm.prefs.update { copy(focusMinutes = null) }
+        assertTrue(vm.prefs.current().availableOn(day) == null)
+    }
+
+    @Test
+    fun `Plan counts only selected tasks and explains an overrun`() {
+        val tasks = listOf(task("a", "Read", today).copy(estimateMinutes = 75), task("b", "Write", today))
+        val plan = state.copy(index = Index(state.index.snapshot.copy(tasks = tasks)))
+        compose.setContent { TelosTheme { PlanScreen(plan, vm, nav) } }
+        val field = compose.onNode(hasSetTextAction())
+        field.performTextReplacement("1441")
+        compose.onNodeWithText("Done").assertIsNotEnabled()
+        field.performTextReplacement("60")
+        compose.onNodeWithText("Read").performClick()
+        compose.onNodeWithContentDescription("1 hour 15 minutes planned · 1 hour available · 15 minutes over").assertIsDisplayed()
+        compose.onNodeWithText("Write").performClick()
+        compose.onNodeWithContentDescription("1 without estimates", substring = true).assertIsDisplayed()
+        field.performTextReplacement("")
+        compose.onNodeWithText("Done").assertIsEnabled()
+        compose.onNodeWithContentDescription("1 hour 15 minutes planned · 1 without estimates").assertIsDisplayed()
+    }
+
+    @Test
+    fun `Today counts Focus once and only uses this day's time`() {
+        val d = today.toEpochDay()
+        val settings = Settings(focusDay = d, focusMinutes = 90)
+        assertTrue(settings.availableOn(d + 1) == null)
+        val tasks = listOf(
+            task("a", "Read", today).copy(focusOn = d, estimateMinutes = 60),
+            task("b", "Write", today).copy(estimateMinutes = 30),
+        )
+        val planned = state.copy(index = Index(state.index.snapshot.copy(tasks = tasks)), settings = settings)
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                TelosTheme { TodayScreen(planned, vm, nav, SelectionHandle(emptySet()) {}) }
+            }
+        }
+        compose.onNodeWithContentDescription("1 hour planned · 1 hour 30 minutes available").assertIsDisplayed()
+    }
+
+    @Test
     fun `overdue work sits under a neutral Earlier heading`() {
         show()
-        compose.onNodeWithText("Focus").assertIsDisplayed()
+        compose.onNodeWithText("The few").assertIsDisplayed()
         compose.onNodeWithText("Plan").assertIsDisplayed()
         compose.onNodeWithText("Earlier").assertIsDisplayed()
         compose.onNodeWithText("Move to today").assertIsDisplayed()
@@ -96,7 +151,7 @@ class TodayScreenTest {
     @Test
     fun `large text still shows the day`() {
         show(fontScale = 2f)
-        compose.onNodeWithText("Focus").assertIsDisplayed()
+        compose.onNodeWithText("The few").assertIsDisplayed()
         // Rows further down are reached by scrolling; at least the first must be laid out.
         assertTrue(compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions)).fetchSemanticsNodes().isNotEmpty())
     }
