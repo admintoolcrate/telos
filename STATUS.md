@@ -53,6 +53,12 @@ file says where things stand. Update it when you finish a piece of work.
   task rows; no rules under titles; the nav bar's chosen tab has an accent bar under its label;
   store screenshots dark first.
 
+- **Reminders are never lost to notifications being off** (PR #26): a reminder that couldn't be
+  shown stays undelivered and arrives, quietly, once notifications are allowed (within a day);
+  quick add asks for the notification permission when the text sets a reminder.
+- **Undo of a repeating task's completion** restores its reminders' dates and "already rang"
+  state (PR #27).
+
 ## Done on 14 December
 
 - **Reminders came back after a reboot** (PR #12). The alarms table outlived the system's alarms,
