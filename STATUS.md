@@ -109,6 +109,14 @@ add and merging, and the user guide and `DEVELOPING.md`. See the git history for
 ## Ideas, not started
 
 - `ReminderPlanner.LIMIT` is 64 alarms; the soonest are kept and the six-hourly worker tops up.
+- **Telos on a desktop (parked, undecided; nothing built).** Seeing and editing tasks on a
+  computer, with nothing hosted by Jon and no data collected. Two options:
+  1. **Animated QR codes both ways**: the phone shows its data as moving QR codes for a webcam on
+     the website, and reads the desktop's changes back the same way. No network at all; the app
+     needs camera permission.
+  2. **The website reads the existing encrypted Drive backup** from the person's own Google Drive,
+     with the key handed over by a QR code. No new network access in the app, but the website
+     starts using the network (Google sign-in and Drive).
 
 ## Known limits (not bugs)
 
