@@ -5,8 +5,9 @@ file says where things stand. Update it when you finish a piece of work.
 
 ## Where the code is
 
-- Repo `admintoolcrate/telos`. Daily planning branches from `main` at `24e28ca`
-  (goal thread, #31). Merging to main publishes the site.
+- Repo `admintoolcrate/telos`. Everything below is on `main`; each change is its own branch and
+  pull request, merged once CI is green. Merging to main publishes the site. Several sessions
+  (Claude and Codex) work in parallel: start from the latest `main` and keep pull requests small.
 - **The new family look** landed in #23. Never edit the shared
   files (`docs/family-look.md`, `docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`,
   fonts, family marks, `tools/family_graphics.py`); they arrive by `family/sync` pull requests.
@@ -43,21 +44,16 @@ file says where things stand. Update it when you finish a piece of work.
   appDataFolder with merge. Only `backup/NetworkGate.kt` may touch the network.
 - Website in `docs/` (telos.toolcrate.cc), Play listing, privacy policy, data-safety answers.
 
-## Daily planning for review
+## Daily planning (#32)
 
 - Today groups Focus tasks under The few. The optional Minutes available field in Plan
-  sets a device-local allowance for the current epoch day. The ticks show the estimated
-  share of that time. Plan and Today count open Focus tasks only, flag missing estimates
-  and show the amount over the allowance. Tasks due outside Focus stay under Everything else.
+  sets a device-local allowance for the current day. The ticks show the estimated share of that
+  time. Plan and Today count open Focus tasks only, flag missing estimates and show the amount
+  over the allowance. Tasks due outside Focus stay under Everything else.
 - The allowance lives in Prefs, outside synced tasks and backups. Focus still uses
-  `planFocus` and its existing undo. Quick add, reminders and scheduling are unchanged.
-- The website opening remains separate on `claude/thread-opening`. The Today screenshots
-  and feature text can be reviewed alongside this change.
-- Debug build, lint and all 567 tests passed locally (327 domain, 240 app). Checked
-  light and dark Today and Plan renders and 200% text in Robolectric. On a phone,
-  verify TalkBack announcements while editing the minutes with the keyboard open.
-- Next for `telos-identity`, review the existing website opening against the approved
-  copy and the Android quick-add parser before proposing a separate site PR.
+  `planFocus` and its existing undo.
+- On a phone, check TalkBack while editing the minutes with the keyboard open.
+- The website opening is still separate, on `claude/thread-opening` (one commit ahead of main).
 
 ## Goal thread (#31)
 
@@ -75,7 +71,7 @@ file says where things stand. Update it when you finish a piece of work.
 
 ## Done on 15 December
 
-- **The new family look** (`claude/new-look-telos`): Geist and Geist Mono instead of EB Garamond
+- **The new family look** (#23): Geist and Geist Mono instead of EB Garamond
   and Inter; mono neutrals and a choice of accent (Settings → Appearance → Accent; Mono until
   chosen; the widgets follow it); the header row on Today instead of the cover band; the cover on
   opening is true black; goals as rows with tally ticks instead of cards with rings; mono meta on
@@ -104,13 +100,13 @@ file says where things stand. Update it when you finish a piece of work.
 - **Adding tasks with thousands already there** (PR #17): one indexed query for the last sibling's
   order key instead of reading every task, so imports stay quick.
 - **Play steps** (`docs/play-store/RELEASE.md`) now open with Jon's part as a short list.
-- **Hardening** (this branch): a saved view with more than 32 nested brackets is refused with a
+- **Hardening** (#20): a saved view with more than 32 nested brackets is refused with a
   message instead of overflowing the stack; an imported or restored file with out-of-range
   values (a due minute of 5000, the year 40000, an unknown time zone, a broken repeat rule or
   order key) has those values cleared, the rest kept; order keys never throw, whatever their
   neighbours. `##project` in a saved view works out the subprojects once, not once per task.
   `ScaleTest`: every view over 20,000 tasks in about 0.3 s.
-- **Reminders read less**: each reconcile, each alarm and the morning Plan check read only the
+- **Reminders read less** (#22): each reconcile, each alarm and the morning Plan check read only the
   tasks that have a reminder, and ask the database whether a Focus is chosen, instead of loading
   every task.
 
@@ -131,15 +127,23 @@ add and merging, and the user guide and `DEVELOPING.md`. See the git history for
 3. **Google Drive backup** needs the OAuth client (step 7 of RELEASE.md). Until then, backup to a
    file works and Drive backup shows an error.
 4. **A "Guide" link in the site footer** needs `_layouts/default.html` (toolcrate-family).
-5. **Stale branches** (Jon to delete when convenient; all are merged or superseded by
-   toolcrate-family): `claude/admiring-tesla-cjy5sl`, `claude/awesome-keller-2ax1go`,
-   `claude/ecstatic-pasteur-f6wzwa`, `claude/intelligent-bohr-hgyu1x`,
-   `claude/kairos-android-architecture-ap2l0b`, `claude/laughing-davinci-f7bafy` (merged);
-   `ccr-b8a48d60-dtjtr9`, `claude/exciting-euler-mjnfev`, `claude/lyceum-android-journal-rwvg9x`,
-   `claude/zen-goodall-2wl491` (unmerged shared-file or README edits, now owned by
-   toolcrate-family); and this session's merged branches `claude/project-thread-mclxph`,
-   `claude/quick-add-edges-*`, `claude/search-words-*`, `claude/backup-safety-*`,
-   `claude/repo-health-*`, `claude/fast-add-*`. Keep `family/sync`: the sync tool reuses it.
+5. **Stale branches** (Jon to delete when convenient; nothing here deletes them):
+   - Merged into main, safe to delete: `claude/admiring-tesla-cjy5sl`, `claude/approved-copy`,
+     `claude/awesome-keller-2ax1go`, `claude/backup-safety-179728244630239`,
+     `claude/desktop-idea-179730473423121`, `claude/ecstatic-pasteur-f6wzwa`,
+     `claude/fast-add-17972826014813`, `claude/intelligent-bohr-hgyu1x`,
+     `claude/kairos-android-architecture-ap2l0b`, `claude/laughing-davinci-f7bafy`,
+     `claude/new-look-telos`, `claude/plainer-site-copy`, `claude/project-thread-mclxph`,
+     `claude/quick-add-edges-17972824148430`, `claude/reminders-never-lost-179731947827761`,
+     `claude/repo-health-179728253018547`, `claude/search-words-17972824233464`,
+     `claude/status-15dec-179731991910539`, `claude/status-and-play-steps-179728263810843`,
+     `claude/undo-keeps-reminders-179731954526570`, `codex/daily-plan`, `codex/goal-thread`,
+     `docs/specialist-framework`, `family/new-look`.
+   - Unmerged, superseded by toolcrate-family (shared-file or README edits): `ccr-b8a48d60-dtjtr9`,
+     `claude/exciting-euler-mjnfev`, `claude/lyceum-android-journal-rwvg9x`,
+     `claude/zen-goodall-2wl491`.
+   - Keep: `family/sync` (the sync tool reuses it) and `claude/thread-opening` (unmerged website
+     opening, still under review).
 
 ## Ideas, not started
 
