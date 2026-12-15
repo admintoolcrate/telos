@@ -28,6 +28,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -132,6 +133,37 @@ class ReminderSchedulerTest {
         scheduler.reconcile()
         assertEquals(1, notifications.allNotifications.size)
         assertEquals(t.id, db.tasks().get(t.id)!!.id)
+    }
+
+    @Test
+    fun `a reminder that couldn't be shown isn't lost, it arrives once notifications are allowed`() = runTest {
+        notifications.setNotificationsEnabled(false)
+        repo.addTask(TaskDraft("Call the bank", dueDate = day("2026-11-19"), dueMinute = 6 * 60, reminders = listOf(ReminderSpec.Before(0))))
+        val r = db.reminders().all().single()
+        time.instant = Instant.parse("2026-11-19T11:00:00Z") // 06:00 in New York, on time
+        scheduler.fire(r.id)
+        assertTrue(notifications.allNotifications.isEmpty())
+        assertNull(repo.reminder(r.id)!!.lastFiredFor)
+
+        // Allowed twenty minutes later: it arrives then, quietly, as a missed one, and only once.
+        notifications.setNotificationsEnabled(true)
+        time.advanceMinutes(20)
+        scheduler.reconcile()
+        assertEquals(Notification.PRIORITY_LOW, notifications.allNotifications.single().priority)
+        assertNotNull(repo.reminder(r.id)!!.lastFiredFor)
+        scheduler.reconcile()
+        assertEquals(1, notifications.allNotifications.size)
+    }
+
+    @Test
+    @Config(sdk = [35])
+    fun `without the notification permission a reminder isn't marked as rung`() = runTest {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        repo.addTask(TaskDraft("Stretch", dueDate = day("2026-11-19"), dueMinute = 6 * 60, reminders = listOf(ReminderSpec.Before(0))))
+        time.instant = Instant.parse("2026-11-19T11:00:00Z")
+        scheduler.fire(db.reminders().all().single().id)
+        assertNull(db.reminders().all().single().lastFiredFor)
+        assertTrue(notifications.allNotifications.isEmpty())
     }
 
     @Test

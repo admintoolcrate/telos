@@ -111,7 +111,9 @@ class ReminderScheduler @Inject constructor(
 
     private suspend fun deliver(p: PlannedAlarm) {
         val task = db.tasks().get(p.taskId) ?: return
-        notifier.show(task, p.reminderId, quiet = p.missed)
+        // Notifications off or not yet allowed: leave it undelivered, so it still arrives (quietly,
+        // within a day) once they're allowed, instead of being marked as rung and lost.
+        if (!notifier.show(task, p.reminderId, quiet = p.missed)) return
         val r = db.reminders().get(p.reminderId) ?: return
         // A write like any other: stamped, so a backup merge carries it (and the other phone
         // doesn't ring again for the same moment).
