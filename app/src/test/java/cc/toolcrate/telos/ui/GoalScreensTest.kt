@@ -1,6 +1,11 @@
 package cc.toolcrate.telos.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -43,6 +48,30 @@ class GoalScreensTest {
         today, Settings(),
     )
     private val nav = Nav({}, {}, {}, {}, {}, {}, {}, {})
+
+    @org.robolectric.annotation.Config(qualifiers = "w320dp-h2400dp-mdpi")
+    @Test
+    fun `empty goal at double text has ordered headings and adds to this goal`() {
+        val empty = state.copy(index = Index(Snapshot(goals = state.index.goals.values.toList())))
+        val vm = testAppViewModel()
+        var target: String? = null
+        val capture = Nav({}, {}, {}, {}, {}, {}, {}) { target = it.goalId }
+        val selection = cc.toolcrate.telos.ui.screens.SelectionHandle(emptySet()) {}
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                TelosTheme { cc.toolcrate.telos.ui.goals.GoalDetailScreen("g", empty, vm, capture, selection) }
+            }
+        }
+        val headings = listOf("Why", "Next step", "This week", "Today").map {
+            compose.onNodeWithText(it).assertIsDisplayed().fetchSemanticsNode()
+        }
+        assertTrue(headings.all { SemanticsProperties.Heading in it.config })
+        assertTrue(headings.zipWithNext().all { (a, b) -> a.boundsInRoot.bottom <= b.boundsInRoot.top })
+        compose.onNodeWithText("Nothing due later this week.").assertIsDisplayed()
+        compose.onNodeWithText("Nothing planned for today.").assertIsDisplayed()
+        compose.onNodeWithText("Add a first step").performClick()
+        org.junit.Assert.assertEquals("g", target)
+    }
 
     @Test
     fun `goal card shows the why, the next step and a described ring`() {

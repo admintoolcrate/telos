@@ -65,7 +65,7 @@ All the logic worth testing lives here, with JUnit 5 tests beside it.
 | `recurrence` | `Recurrence` rules (schedule or after completion), their text codec and plain-English description. |
 | `reminders` | `ReminderPlanner`: which reminders ring when (snoozes, missed ones, DST). `PlanNudge`: the morning Plan note. |
 | `filter` | The saved-view query language (`FilterQuery`). |
-| `goals`, `review` | Goal summaries, next steps, stalled goals; the weekly and quarterly reviews. |
+| `goals`, `review` | Goal summaries, next steps, linked tasks for this week and today, stalled goals; the weekly and quarterly reviews. |
 | `ops` | Completing tasks (repeat history, the next occurrence). |
 | `io` | Codecs (JSON, CSV), importers (Todoist, plain text), last-writer-wins `Merge`, `Sanitize` (clears imported values no screen can show). |
 | `backup` | The encrypted backup envelope (Argon2id + AES-256-GCM). |
@@ -129,7 +129,7 @@ Only `backup/NetworkGate.kt` may open a connection, and only while backup is on.
   - `RepositoryTest`, `MigrationTest` (one test per schema version), `DataTransferTest`,
     `ReminderSchedulerTest` (alarms, notifications, the morning note), `AppLockTest`,
     `CaptureTest`, `QuickAddSaveTest`, `NetworkIsolationTest`.
-  - UI: `TodayScreenTest`, `GoalScreensTest`, `FilterEditorTest`, `BoardDragTest` (real drags),
+  - UI: `TodayScreenTest`, `GoalScreensTest` (including goal headings and quick add at 2× text), `FilterEditorTest`, `BoardDragTest` (real drags),
     `AccessibilityTest` (main screens at 1× and 2× text; fails on unlabelled controls and on
     writing state during composition).
   - `RenderTest` and `StoreScreenshots` draw screens and assert nothing: look at the images after

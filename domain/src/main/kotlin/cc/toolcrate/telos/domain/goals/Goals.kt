@@ -7,6 +7,8 @@ import cc.toolcrate.telos.domain.model.Project
 import cc.toolcrate.telos.domain.model.Task
 import cc.toolcrate.telos.domain.views.Index
 import cc.toolcrate.telos.domain.views.TaskItem
+import java.time.DayOfWeek
+import java.time.temporal.TemporalAdjusters
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -59,6 +61,21 @@ data class Review(
 
 class Goals(private val index: Index, private val now: Long, private val zone: ZoneId) {
     private val served: Map<String, List<Task>> = index.liveTasks.groupBy { index.goalOf(it) ?: "" }
+
+    data class ThreadTasks(val week: List<TaskItem>, val today: List<TaskItem>)
+
+    /** Follow Ahead for the rest of the week and Today for Focus, due tasks and check-backs. */
+    fun threadTasks(goal: Goal, today: LocalDate, weekStart: DayOfWeek): ThreadTasks {
+        fun linked(item: TaskItem) = item.goal?.id == goal.id
+        val day = index.today(today)
+        val current = (day.focus + day.today + day.waiting).filter(::linked)
+        val currentIds = current.mapTo(mutableSetOf()) { it.id }
+        val end = today.with(TemporalAdjusters.next(weekStart))
+        val days = (end.toEpochDay() - today.toEpochDay() - 1).toInt()
+        val week = index.upcoming(today.plusDays(1), days).flatMap { it.second }
+            .filter { linked(it) && it.id !in currentIds }
+        return ThreadTasks(week, current)
+    }
 
     fun summary(goal: Goal): GoalSummary {
         val tasks = served[goal.id].orEmpty()

@@ -50,11 +50,13 @@ fun LazyListScope.taskRows(
     showProject: Boolean = true,
     tree: Boolean = false,
     keyPrefix: String = "",
+    rowModifier: Modifier = Modifier,
     extra: (TaskItem) -> List<Pair<String, () -> Unit>> = { emptyList() },
 ) {
     val rows = if (tree) items.flatMap { it.flatten() } else items
     items(rows, key = { keyPrefix + it.id }) { item ->
         TaskRow(
+            modifier = rowModifier,
             item = item,
             today = state.today,
             showProject = showProject,

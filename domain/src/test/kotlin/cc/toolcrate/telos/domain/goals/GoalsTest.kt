@@ -38,6 +38,40 @@ class GoalsTest {
         Goals(Index(Snapshot(projects = projects, goals = goalList, tasks = tasks.toList(), completions = completions)), now, ZoneOffset.UTC)
 
     @Test
+    fun `thread respects week start, inherited links and today's focus`() {
+        val d = today.toEpochDay() // Thursday
+        val g = goals(
+            task("today", project = "ch1", due = d),
+            task("focus", "g", due = d + 1).copy(focusOn = d),
+            task("tomorrow", "g", due = d + 1),
+            task("saturday", "g", due = d + 2),
+            task("other", due = d),
+            task("done", "g", done = true, due = d),
+            task("later", "g", due = d + 1).copy(later = true),
+        )
+        val tasks = g.threadTasks(goal("g"), today, java.time.DayOfWeek.SATURDAY)
+        assertEquals(listOf("focus", "today"), tasks.today.map { it.id })
+        assertEquals(listOf("tomorrow"), tasks.week.map { it.id })
+        assertTrue(g.threadTasks(goal("g"), today, java.time.DayOfWeek.FRIDAY).week.isEmpty())
+    }
+
+    @Test
+    fun `a future start can be on the schedule without being a next step`() {
+        val tomorrow = today.plusDays(1).toEpochDay()
+        val g = goals(task("prep", "g", due = tomorrow).copy(startDate = tomorrow))
+        assertNull(g.summary(goal("g")).nextStep)
+        assertEquals("prep", g.threadTasks(goal("g"), today, java.time.DayOfWeek.MONDAY).week.single().id)
+    }
+
+    @Test
+    fun `empty goal has no scheduled tasks or step`() {
+        val g = goals()
+        val tasks = g.threadTasks(goal("g"), today, java.time.DayOfWeek.MONDAY)
+        assertTrue(tasks.today.isEmpty() && tasks.week.isEmpty())
+        assertNull(g.summary(goal("g")).nextStep)
+    }
+
+    @Test
     fun `progress counts one-off tasks from the goal, its projects and subprojects`() {
         val g = goals(
             task("direct", goal = "g", done = true),

@@ -119,10 +119,16 @@ With TalkBack, the same moves are in each task's actions.
 
 A goal has a title, **why it matters**, and optionally a target date and linked projects.
 
-- **Finish** goals end: a thin ring shows how much is done, and you mark them **Achieved**.
+- **Finish** goals end: a row of ticks shows how much is done, and you mark them **Achieved**.
 - **Ongoing** goals don't end: Telos shows how much you've done for them lately.
 
-Each goal shows one **next step**: the task you pinned, or else the soonest, then the most
+Open a goal to follow the thread from **Why** to **Next step**, **This week** and **Today**.
+This week shows tasks due after today through the end of your week. Today shows Focus,
+tasks due today and check-backs. A task in Focus today appears there even if it's due later.
+Tasks can link directly to the goal or through a parent task or project. If there's no next
+step, you can add one right here. Quick add links it to this goal.
+
+Telos picks the **next step** from available tasks: the task you pinned, or else the soonest, then the most
 important. **Next steps** lists them all. A goal with nothing done for 30 days is listed under
 **Quiet for 30 days or more** in the quarterly review, with no fuss.
 
