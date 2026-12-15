@@ -14,4 +14,4 @@ family Todoist coordination with the lead.
 
 ## First assignment
 
-Expose the existing parser result as live, accessible quick-add chips. Cover ambiguous dates, estimates and goals and verify that the preview and saved task agree.
+Build the approved goal thread in `ui/goals/GoalScreens.kt`, using the existing goal summary and task links. Check goals with no next step, large text and TalkBack reading order. Preserve the live quick-add chips already in `QuickAddPanel.kt`.
