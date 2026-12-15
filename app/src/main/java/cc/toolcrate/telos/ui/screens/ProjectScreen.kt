@@ -219,7 +219,7 @@ private fun ProjectList(
     }
 
     if (working.none { it is PRow.TaskR } && groups.all { it.section == null }) {
-        EmptyNote("No tasks here yet. Add one with the + button.")
+        EmptyNote("Nothing here yet. Tap + and type it the way you'd say it.")
     }
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)) {
         items(working.toList(), key = { it.key }) { row ->
@@ -583,7 +583,7 @@ fun GoalPickerDialog(state: AppState, current: String?, onDismiss: () -> Unit, o
         title = { Text("Towards which goal?") },
         text = {
             Column {
-                if (goals.isEmpty()) Text("No goals yet. Add one from the Goals tab.")
+                if (goals.isEmpty()) Text("No goals yet. A goal is the why behind your projects. Add one from the Goals tab.")
                 goals.forEach { g ->
                     LinkRow(g.title + if (g.id == current) "  ✓" else "") { onPick(g.id) }
                 }

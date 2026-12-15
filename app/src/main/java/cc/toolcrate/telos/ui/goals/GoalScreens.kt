@@ -203,7 +203,7 @@ fun NextStepsScreen(state: AppState, vm: AppViewModel, nav: Nav) {
                     val step = s.nextStep
                     if (step == null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("No next step yet.", color = paper.muted, modifier = Modifier.weight(1f))
+                            Text("No next step yet. What's the smallest thing that would move it?", color = paper.muted, modifier = Modifier.weight(1f))
                             TextButton(onClick = { nav.quickAdd(QuickAddTarget(goalId = s.goal.id)) }) { Text("Add one") }
                         }
                     } else {
