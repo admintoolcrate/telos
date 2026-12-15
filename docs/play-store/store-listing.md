@@ -19,8 +19,8 @@
 > a restart. Saved views, search and bulk edits.
 >
 > **Goals**
-> The reason behind your projects: one to finish, or one to keep up. Each goal keeps one next
-> step in view; a five-minute weekly review and a short quarterly one ask what moved.
+> The reason behind your projects: one to finish, or one to keep up. Follow the thread from why to your next
+> step, this week and today. A five-minute weekly review and a short quarterly one ask what moved.
 >
 > **Quick to reach**
 > Home-screen widgets, a Quick Settings tile, app shortcuts, and "Add to Telos" from any app's

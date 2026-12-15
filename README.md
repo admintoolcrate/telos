@@ -13,7 +13,7 @@ Website: https://telos.toolcrate.cc (source in `docs/`). How to use it: the
 - Recurring tasks ("every weekday", "3 days after completion") and reminders that survive reboot
 - Natural-language quick add, parsed on the device: `Call dentist tomorrow 3pm #Health @phone ! ~20m`
 - Saved views, search and bulk edits
-- Goals to finish or to keep up: the *why* behind your projects, one next step per goal, a
+- Goals to finish or to keep up: the *why* behind your projects, a next step, this week and today, a
   five-minute weekly review and a quiet quarterly one
 - Optional backup to your own Google Drive, encrypted on the phone with your passphrase
 

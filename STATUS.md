@@ -1,14 +1,13 @@
 # Telos: status and next steps
 
-Handoff notes for the next session (14 December 2026). Read `CLAUDE.md` first for the rules; this
+Handoff notes for the next session (15 December 2026). Read `CLAUDE.md` first for the rules; this
 file says where things stand. Update it when you finish a piece of work.
 
 ## Where the code is
 
-- Repo `admintoolcrate/telos`. Everything is on `main`; there are no open pull requests from the
-  app sessions. Each change is its own branch and pull request, merged once CI is green.
-- **The new family look** (Geist, mono neutrals, a chosen accent, the app header) is on
-  `claude/new-look-telos`, waiting for Jon to merge (it publishes the site). Never edit the shared
+- Repo `admintoolcrate/telos`. The goal thread branches from `main` at `6287980`
+  (specialist instructions, #30). Merging to main publishes the site.
+- **The new family look** landed in #23. Never edit the shared
   files (`docs/family-look.md`, `docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`,
   fonts, family marks, `tools/family_graphics.py`); they arrive by `family/sync` pull requests.
 - **No Play release yet**: no uploads, releases or `v*` tags until Jon says so.
@@ -43,6 +42,22 @@ file says where things stand. Update it when you finish a piece of work.
   preview, passphrase-encrypted backup (Argon2id + AES-256-GCM) to a file or Google Drive
   appDataFolder with merge. Only `backup/NetworkGate.kt` may touch the network.
 - Website in `docs/` (telos.toolcrate.cc), Play listing, privacy policy, data-safety answers.
+
+## Goal thread for review
+
+- Goal detail connects Why, Next step, This week and Today with the Telos ring and accent line.
+  It uses the existing next step and task links. This week runs from tomorrow to the end of
+  the configured week. Today includes Focus, tasks due today and check-backs. Focus takes
+  precedence if a task is due later this week. Open tasks still shows the whole tree.
+- With no available step, quick add opens for the goal. The live chips and offline capture
+  are unchanged. The guide, homepage feature list and store listing describe the thread.
+  The separate website opening stays on `claude/thread-opening` at `fe7f132`.
+- Next native milestone for `telos-identity` is Today. Group the few tasks selected in Plan,
+  showing their goals and estimates with planned time against available time.
+- Local checks passed with one Gradle worker (326 domain and 230 app tests, debug APK, lint).
+  Reviewed light and dark goal renders and checked heading order at 200% in Robolectric.
+- On a phone, check TalkBack from Why through Today at 200% text with an empty goal
+  and a goal with long task titles. Check that the marks are silent and task actions work.
 
 ## Done on 15 December
 

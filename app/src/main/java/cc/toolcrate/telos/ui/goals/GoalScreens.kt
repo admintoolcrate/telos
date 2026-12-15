@@ -1,5 +1,12 @@
 package cc.toolcrate.telos.ui.goals
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.unit.LayoutDirection
+import cc.toolcrate.telos.ui.components.Mark
+import cc.toolcrate.telos.ui.components.TelosIdentity
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -229,10 +236,45 @@ fun NextStepsScreen(state: AppState, vm: AppViewModel, nav: Nav) {
     }
 }
 
+// Draw through each lazy row so the line follows wrapped text and stops at the last ring.
+private fun Modifier.threadLine(
+    color: androidx.compose.ui.graphics.Color,
+    knot: Boolean = false,
+    first: Boolean = false,
+    last: Boolean = false,
+) = drawBehind {
+    val inset = 28.dp.toPx()
+    val x = if (layoutDirection == LayoutDirection.Ltr) inset else size.width - inset
+    fun segment(from: Float, to: Float) {
+        drawLine(color, Offset(x, from), Offset(x, to), strokeWidth = 1.5.dp.toPx())
+    }
+    if (!knot) segment(0f, size.height) else {
+        if (!first) segment(0f, center.y - 8.dp.toPx())
+        if (!last) segment(center.y + 8.dp.toPx(), size.height)
+    }
+}
+
+@Composable
+private fun ThreadHeading(label: String, first: Boolean = false, last: Boolean = false) {
+    val accent = LocalPaper.current.accent
+    Row(
+        Modifier.fillMaxWidth().threadLine(accent, knot = true, first = first, last = last)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Mark(TelosIdentity, 16.dp, accent)
+        Text(label, style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(start = 12.dp).semantics { heading() })
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GoalDetailScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, selection: SelectionHandle) {
     val goal = state.index.goals[id] ?: return EmptyNote("This goal no longer exists.")
-    val s = goals(state).summary(goal)
+    val summaries = goals(state)
+    val s = summaries.summary(goal)
+    val tasks = summaries.threadTasks(goal, state.today, state.settings.weekStart)
     val paper = LocalPaper.current
     val scope = rememberCoroutineScope()
     var dialog by remember { mutableStateOf<String?>(null) }
@@ -240,18 +282,17 @@ fun GoalDetailScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, se
         item("title") {
             BackTitle("", nav) { TextButton(onClick = { nav.go("goaledit/${goal.id}") }) { Text("Edit") } }
             Column(Modifier.padding(horizontal = 20.dp)) {
-                Text(vm.goalTitle(goal, state), style = MaterialTheme.typography.headlineMedium)
-                Why(goal.why)
+                Text(vm.goalTitle(goal, state), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
                 goal.targetDate?.let { Text("By " + Format.longDay(LocalDate.ofEpochDay(it), state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(top = 4.dp)) }
                 if (s.ongoing) {
                     Text(ongoingLine(s, state.today, state.zone), color = paper.muted, modifier = Modifier.padding(top = 16.dp))
-                } else {
+                } else if (s.total > 0) {
                     Column(Modifier.padding(top = 16.dp)) {
-                        Text(if (s.total == 0) "No tasks yet" else "${s.done} of ${s.total} tasks done", color = paper.muted, modifier = Modifier.padding(bottom = 8.dp))
-                        GoalTicks(s.done, s.total)
+                        Text("${s.done} of ${s.total} tasks done", color = paper.muted, modifier = Modifier.padding(bottom = 8.dp))
+                        cc.toolcrate.telos.ui.components.TickBar(s.progress)
                     }
                 }
-                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Ongoing goals are kept up, not finished, so they have no "Achieved".
                     GoalStatus.entries.filter { !(s.ongoing && it == GoalStatus.ACHIEVED) }.forEach { st ->
                         FilterChip(selected = goal.status == st, onClick = { scope.launch { vm.goals.setStatus(goal.id, st) } },
@@ -260,14 +301,36 @@ fun GoalDetailScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, se
                 }
             }
         }
+        val line = Modifier.threadLine(paper.accent)
+        val note = line.fillMaxWidth().padding(start = 48.dp, end = 20.dp, bottom = 8.dp)
+        val row = line.padding(start = 32.dp)
+        item("why") {
+            ThreadHeading("Why", first = true)
+            Text(goal.why.ifBlank { "No reason added yet." }, modifier = note, color = paper.muted)
+        }
         item("next") {
-            GroupHeader("Next step")
-            val step = s.nextStep
-            if (step == null) {
-                TextButton(onClick = { nav.quickAdd(QuickAddTarget(goalId = goal.id)) }, modifier = Modifier.padding(start = 8.dp)) { Text("Add a first step") }
+            ThreadHeading("Next step")
+            if (s.nextStep == null) {
+                Text(if (s.open.isEmpty()) "No open tasks." else "No step available yet.", note, color = paper.muted)
+                Box(line.fillMaxWidth().padding(start = 36.dp)) {
+                    TextButton(onClick = { nav.quickAdd(QuickAddTarget(goalId = goal.id)) }) {
+                        Text(if (s.open.isEmpty()) "Add a first step" else "Add a step")
+                    }
+                }
             }
         }
-        s.nextStep?.let { taskRows(listOf(it), state, vm, nav, selection, keyPrefix = "next-") }
+        s.nextStep?.let { taskRows(listOf(it), state, vm, nav, selection, keyPrefix = "next-", rowModifier = row) }
+        item("week") {
+            ThreadHeading("This week")
+            if (tasks.week.isEmpty()) Text("Nothing due later this week.", note, color = paper.muted)
+        }
+        taskRows(tasks.week, state, vm, nav, selection, keyPrefix = "week-", rowModifier = row)
+        item("today") {
+            ThreadHeading("Today", last = true)
+            if (tasks.today.isEmpty()) Text("Nothing planned for today.", color = paper.muted,
+                modifier = Modifier.padding(start = 48.dp, end = 20.dp))
+        }
+        taskRows(tasks.today, state, vm, nav, selection, keyPrefix = "today-", rowModifier = Modifier.padding(start = 32.dp))
         item("projects") {
             GroupHeader("Projects") { TextButton(onClick = { dialog = "link" }) { Text("Link") } }
             if (s.projects.isEmpty()) Text("No projects linked yet.", color = paper.muted, modifier = Modifier.padding(horizontal = 20.dp))
@@ -285,7 +348,7 @@ fun GoalDetailScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, se
             })
         })
         item("actions") {
-            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { nav.quickAdd(QuickAddTarget(goalId = goal.id)) }) { Text("Add task") }
                 TextButton(onClick = { scope.launch { vm.goals.archive(goal.id, goal.archivedAt == null) }; if (goal.archivedAt == null) nav.back() }) {
                     Text(if (goal.archivedAt == null) "Archive" else "Unarchive")

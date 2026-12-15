@@ -100,6 +100,14 @@ class RenderTest {
     @Config(qualifiers = "w393dp-h2400dp-xxhdpi")
     @Test fun settingsFull() { val vm = testAppViewModel(); draw("settings-full", false) { SettingsScreen(state, vm, nav, vm.lock) } }
     @Test fun settingsDark() { val vm = testAppViewModel(); draw("settings", true) { SettingsScreen(state, vm, nav, vm.lock) } }
+    @Config(qualifiers = "w360dp-h1600dp-xhdpi")
+    @Test fun goalLight() = draw("goal", false, Accent.Slate) {
+        cc.toolcrate.telos.ui.goals.GoalDetailScreen("g", state, testAppViewModel(), nav, sel)
+    }
+    @Config(qualifiers = "w360dp-h1600dp-xhdpi")
+    @Test fun goalDark() = draw("goal", true) {
+        cc.toolcrate.telos.ui.goals.GoalDetailScreen("g", state, testAppViewModel(), nav, sel)
+    }
     @Test fun goalsSlate() = draw("goals-slate", false, Accent.Slate) { GoalsScreen(state, testAppViewModel(), nav) }
     @Test fun todayTide() = draw("today-tide", true, Accent.Tide) { TodayScreen(state, testAppViewModel(), nav, sel) }
     @Test fun cover() = draw("cover", false) { cc.toolcrate.telos.ui.components.CoverPage(cc.toolcrate.telos.ui.components.TelosIdentity) }
