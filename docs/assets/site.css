@@ -244,3 +244,121 @@ code { font: 400 .88em/1 var(--mono); padding: 2px 5px; border-radius: 4px; back
 @media (prefers-reduced-motion: reduce) {
   .slides { scroll-behavior: auto; }
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Each app's own opening (family-look.md, "Each app's own"). An app's index.html uses one of these
+   in place of .hero; everything after it (sections, footer) stays shared. The motif is the only
+   ornament, and only .breath moves on its own (Kairos's breathing circle is the feature).
+   --------------------------------------------------------------------------------------------- */
+.opening { padding: 88px 0 8px; }
+.opening h1 { margin: 20px 0 0; font: 600 clamp(44px, 6.5vw, 80px)/.98 var(--sans); letter-spacing: -.05em; }
+.opening .lede { max-width: 31em; }
+.opening .facts { max-width: 44em; }
+
+/* Galene, horizon: a centred heading, the noise colours as buttons, and one sea line across the
+   page that the listen button sits on. The line is drawn from the chosen colour (site.js). */
+.horizon { display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 0; }
+.horizon h1 { max-width: 12em; }
+.horizon .lede { margin-inline: auto; max-width: 30em; }
+.tones { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin: 28px 0 0; }
+.tones button { padding: 6px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: 400 14px/1.3 var(--mono); cursor: pointer; }
+.tones button:hover { color: var(--ink); }
+.tones button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.sea { position: relative; width: 100vw; margin: 36px calc(50% - 50vw) 0; }
+.sea svg { display: block; width: 100%; height: 200px; }
+.sea .sea-body { fill: var(--card); }
+.sea .sea-line { fill: none; stroke: var(--ink); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.sea .btn { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); cursor: pointer; border: 0; }
+.sea-floor { width: 100vw; margin: 0 calc(50% - 50vw); padding: 8px max(20px, calc(50vw - var(--w) / 2)) 24px; background: var(--card); text-align: center; }
+.sea-floor .facts { margin: 0 auto; }
+
+/* Stagira, ledger: one huge count, the tagline beside it, and a year of tallies under both.
+   The tallies are drawn by site.js from data-days; "Strike a day" adds one. */
+.ledger { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: end; }
+.ledger > * { min-width: 0; }
+.ledger-count { grid-column: 1 / span 6; }
+.ledger-count .count { display: block; font: 500 clamp(140px, 19vw, 260px)/.82 var(--mono); letter-spacing: -.07em; }
+.ledger-count .kicker { margin-top: 18px; }
+.ledger-copy { grid-column: 8 / span 5; }
+.ledger-copy h1 { font-size: clamp(40px, 5vw, 64px); }
+.ledger-copy .lede { font-size: 17px; margin-top: 20px; }
+.ledger-copy .get { margin-top: 28px; }
+.year { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.year svg { width: 30px; height: 18px; }
+.year path { stroke: var(--off); stroke-width: 1.4; }
+.year path.on { stroke: var(--ink); }
+.year path.slash { stroke: transparent; }
+.year path.slash.on { stroke: var(--ink); }
+.year-meta { grid-column: 1 / -1; display: flex; justify-content: space-between; margin: 12px 0 0; font: 400 12px/1.4 var(--mono); color: var(--muted); }
+
+/* Lyceum, a page and its margin: a margin column in mono, then a reading column with today's
+   question and a field to try it. Keeping the page shows the passage, as the app does. */
+.journal-page { display: grid; grid-template-columns: 200px minmax(0, 680px); gap: 40px; }
+.margin { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-right: 1px solid var(--rule); font: 400 13px/1.4 var(--mono); color: var(--muted); }
+.margin p { margin: 0; }
+.margin .margin-today { margin-top: 150px; color: var(--accent); }
+.journal-page h1 { margin-top: 0; max-width: 10em; }
+.question { margin: 56px 0 0; font: 300 clamp(26px, 3vw, 36px)/1.2 var(--sans); letter-spacing: -.02em; }
+.try { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
+.try textarea { font: 400 17px/27px var(--sans); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 6px 0; resize: vertical; }
+.try textarea:focus { outline: none; border-bottom-color: var(--accent); }
+.try .btn { align-self: flex-start; margin-top: 12px; border: 0; cursor: pointer; }
+.kept { margin-top: 24px; }
+.try[hidden], .kept[hidden] { display: none; }
+.kept-words { margin: 0; color: var(--muted); font-size: 16px; white-space: pre-wrap; }
+.kept .passage { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--rule); }
+
+/* Kairos, breath: a breathing circle to follow there and then (4 s in, 6 s out, never a hold),
+   then the heading and the disclaimer. Still, at its widest, for anyone with reduced motion. */
+.breath { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 56px; }
+.breath h1 { max-width: 12em; }
+.breath .lede { margin-inline: auto; max-width: 30em; }
+.breath .get { justify-content: center; }
+.breath-circle { position: relative; display: grid; place-items: center; width: min(340px, 80vw); aspect-ratio: 1; margin-bottom: 20px; border: 1px solid var(--rule); border-radius: 50%; }
+.breath-circle::before { content: ""; position: absolute; inset: 7%; border: 1px solid var(--rule); border-radius: 50%; }
+.breath-circle::after { content: ""; position: absolute; inset: 14%; border: 2px solid var(--accent); border-radius: 50%; background: var(--tint); animation: breath 10s cubic-bezier(.45, 0, .55, 1) infinite; }
+.breath-circle span { grid-area: 1 / 1; position: relative; z-index: 1; font: 300 28px/1 var(--sans); }
+.breath-in { animation: breath-in 10s infinite; }
+.breath-out { animation: breath-out 10s infinite; }
+@keyframes breath { 0% { transform: scale(.72); } 40% { transform: scale(1); } 100% { transform: scale(.72); } }
+@keyframes breath-in { 0%, 39% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes breath-out { 0%, 39% { opacity: 0; } 40%, 100% { opacity: 1; } }
+.disclaimer { margin: 24px auto 0; max-width: 34em; font-size: 14px; color: var(--muted); }
+
+/* Telos, thread: the heading beside a working quick-add field (parsed in the browser by site.js),
+   then the thread from why to today, the ring mark as each knot. */
+.thread { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 56px; align-items: start; }
+.thread > * { min-width: 0; }
+.thread-copy { grid-column: 1 / span 7; }
+.quick-add { grid-column: 9 / span 4; display: flex; flex-direction: column; gap: 12px; padding-top: 40px; }
+.quick-add input { height: 60px; padding: 0; border: 0; border-bottom: 2px solid var(--accent); background: transparent; color: var(--ink); font: 400 24px/1 var(--sans); letter-spacing: -.01em; }
+.quick-add input:focus { outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; margin: 0; padding: 0; list-style: none; }
+.chips li { padding: 5px 9px; border-radius: 4px; background: var(--tint); font: 400 13px/1.3 var(--mono); }
+.qa-title { margin: 0; font-size: 15px; color: var(--ink-soft); min-height: 1.6em; }
+.knots { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 28px 0 0; border-top: 1px solid var(--rule); list-style: none; }
+.knots::before { content: ""; position: absolute; left: 9px; right: 0; top: 37px; height: 1.5px; background: var(--accent); }
+.knots li { position: relative; display: flex; flex-direction: column; gap: 6px; padding-right: 24px; }
+.knots li::before { content: ""; width: 20px; height: 20px; margin-bottom: 4px; box-sizing: border-box; border: 2.5px solid var(--accent); border-radius: 50%; background: radial-gradient(circle, var(--accent) 0 3px, var(--page) 3.5px); }
+.knots .kicker { font-size: 12px; }
+.knots b { font-weight: 500; line-height: 1.4; }
+
+@media (max-width: 960px) {
+  .opening { padding-top: 56px; }
+  .ledger, .thread { display: block; }
+  .ledger-copy, .quick-add { margin-top: 36px; }
+  .journal-page { grid-template-columns: 1fr; gap: 24px; }
+  .margin { flex-direction: row; flex-wrap: wrap; gap: 4px 16px; padding: 0 0 12px; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .margin .margin-today { margin-top: 0; }
+  .knots { grid-template-columns: 1fr 1fr; row-gap: 28px; margin-top: 48px; }
+  .knots::before { display: none; }
+}
+@media (max-width: 640px) {
+  .knots { grid-template-columns: 1fr; }
+  .sea svg { height: 160px; }
+  .sea .btn { top: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .breath-circle::after, .breath-in, .breath-out { animation: none; }
+  .breath-out { opacity: 0; }
+}

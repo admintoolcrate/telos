@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme-key="{{ site.theme_key }}">
+<html lang="en" data-theme-key="{{ site.theme_key }}"{% if site.accent %} data-accent="{{ site.accent }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {%- comment -%} The same layout in Stagira, Lyceum, Telos, Kairos and Galene; what differs lives in _config.yml. {%- endcomment -%}
+  {%- comment -%} The same layout in Stagira, Lyceum, Telos, Kairos and Galene; what differs lives in _config.yml (accent: the app's home accent, mono, slate, sage, dusk or tide) and in each index.html's opening. {%- endcomment -%}
   {%- assign full_title = site.title | append: " — " | append: site.tagline -%}
   {%- if page.title and page.title != site.title %}{% assign full_title = page.title | append: " · " | append: site.title %}{% endif %}
   {%- assign desc = page.description | default: site.description %}
