@@ -2,6 +2,7 @@ package cc.toolcrate.telos.data
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cc.toolcrate.telos.domain.model.Project
+import cc.toolcrate.telos.domain.model.ReminderSpec
 import cc.toolcrate.telos.domain.model.TaskDraft
 import cc.toolcrate.telos.domain.recurrence.Freq
 import cc.toolcrate.telos.domain.recurrence.Recurrence
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -240,5 +242,24 @@ class RepositoryTest {
         val snap = repo.snapshot.first()
         assertTrue(snap.projects.none { it.id == p.id })
         assertTrue(snap.goals.none { it.id == g.id })
+    }
+
+    @Test
+    fun `the scheduler's queries read only what they need`() = runTest {
+        val plain = repo.addTask(TaskDraft("No reminder"))
+        val reminded = repo.addTask(TaskDraft("Reminded", dueDate = day("2026-11-19"), dueMinute = 540))
+        val r = repo.addReminder(reminded.id, ReminderSpec.Before(10))
+        assertEquals(listOf(reminded.id), db.tasks().withReminders().map { it.id })
+
+        val today = day("2026-11-19")
+        assertFalse(db.tasks().focusChosen(today))
+        repo.setFocus(listOf(plain.id), today)
+        assertTrue(db.tasks().focusChosen(today))
+        assertEquals(listOf(plain.id), db.tasks().focusIds(today))
+        repo.trash(listOf(plain.id))
+        assertFalse(db.tasks().focusChosen(today))
+
+        repo.deleteReminder(r.id)
+        assertTrue(db.tasks().withReminders().isEmpty())
     }
 }

@@ -53,10 +53,10 @@ class ReminderScheduler @Inject constructor(
      */
     suspend fun reconcile(reRegister: Boolean = false) = lock.withLock {
         val now = Instant.ofEpochMilli(time.now())
-        val tasks = db.tasks().all()
+        val tasks = db.tasks().withReminders()
         val plan = ReminderPlanner.plan(tasks, db.reminders().all(), now, time.zone())
         val today = LocalDate.ofInstant(now, time.zone()).toEpochDay()
-        notifier.dismissStale(tasks, focusChosen = tasks.any { it.focusOn == today && it.deletedAt == null && it.trashedAt == null })
+        notifier.dismissStale(tasks, focusChosen = db.tasks().focusChosen(today))
         val (dueNow, later) = plan.partition { !it.fireAt.isAfter(now) }
 
         val previous = db.alarms().all().associateBy { it.reminderId }
@@ -90,7 +90,7 @@ class ReminderScheduler @Inject constructor(
         val now = Instant.ofEpochMilli(time.now())
         val zone = time.zone()
         val today = LocalDate.ofInstant(now, zone).toEpochDay()
-        val focusChosen = db.tasks().all().any { it.focusOn == today && it.deletedAt == null && it.trashedAt == null }
+        val focusChosen = db.tasks().focusChosen(today)
         val d = PlanNudge.decide(now, zone, s.morningPlanMinute, s.lastPlanNudge?.let(LocalDate::ofEpochDay), focusChosen)
         if (d.showNow && !settingsChanged) notifier.showPlan()
         // Shown, or switched on after today's time: today counts as done either way.
@@ -103,7 +103,7 @@ class ReminderScheduler @Inject constructor(
     /** Called when an alarm rings. Re-checks the plan, so a moved or completed task never rings stale. */
     suspend fun fire(reminderId: String) {
         val now = Instant.ofEpochMilli(time.now())
-        val plan = ReminderPlanner.plan(db.tasks().all(), db.reminders().all(), now.plusSeconds(60), time.zone())
+        val plan = ReminderPlanner.plan(db.tasks().withReminders(), db.reminders().all(), now.plusSeconds(60), time.zone())
         plan.firstOrNull { it.reminderId == reminderId && !it.fireAt.isAfter(now.plusSeconds(60)) }?.let { deliver(it) }
         db.alarms().delete(listOf(reminderId))
         reconcile()

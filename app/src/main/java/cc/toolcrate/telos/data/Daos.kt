@@ -77,6 +77,16 @@ interface TaskDao {
     @Query("SELECT * FROM tasks")
     suspend fun everything(): List<Task>
 
+    /** Tasks that have a reminder: all the scheduler needs, not every task. Purged ones too, so their notes are taken back. */
+    @Query("SELECT * FROM tasks WHERE id IN (SELECT taskId FROM reminders WHERE deletedAt IS NULL)")
+    suspend fun withReminders(): List<Task>
+
+    @Query("SELECT id FROM tasks WHERE focusOn = :day AND deletedAt IS NULL")
+    suspend fun focusIds(day: Long): List<String>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM tasks WHERE focusOn = :day AND deletedAt IS NULL AND trashedAt IS NULL)")
+    suspend fun focusChosen(day: Long): Boolean
+
     /** The last order key among a task's would-be siblings: one indexed query, not every task. */
     @Query("SELECT MAX(orderKey) FROM tasks WHERE projectId = :projectId AND parentId IS :parentId AND sectionId IS :sectionId AND deletedAt IS NULL")
     suspend fun lastOrderKey(projectId: String, parentId: String?, sectionId: String?): String?
