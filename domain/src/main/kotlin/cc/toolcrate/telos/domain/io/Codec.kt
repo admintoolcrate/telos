@@ -35,9 +35,10 @@ object Codec {
 
     fun encode(snapshot: Snapshot, exportedAt: Long): String = json.encodeToString(Export.serializer(), Export(exportedAt = exportedAt, snapshot = snapshot))
 
-    /** Null when [text] isn't a Telos export. */
+    /** Null when [text] isn't a Telos export. Values the app couldn't show are cleared ([Sanitize]). */
     fun decode(text: String): Export? = runCatching { json.decodeFromString(Export.serializer(), text) }
         .getOrNull()?.takeIf { it.format == Export.FORMAT }
+        ?.let { it.copy(snapshot = Sanitize.snapshot(it.snapshot)) }
 
     fun looksLikeExport(text: String): Boolean = text.trimStart().startsWith("{") && text.contains("\"format\"") && text.contains("\"telos\"")
 }

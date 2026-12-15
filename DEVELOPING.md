@@ -67,7 +67,7 @@ All the logic worth testing lives here, with JUnit 5 tests beside it.
 | `filter` | The saved-view query language (`FilterQuery`). |
 | `goals`, `review` | Goal summaries, next steps, stalled goals; the weekly and quarterly reviews. |
 | `ops` | Completing tasks (repeat history, the next occurrence). |
-| `io` | Codecs (JSON, CSV), importers (Todoist, plain text), last-writer-wins `Merge`. |
+| `io` | Codecs (JSON, CSV), importers (Todoist, plain text), last-writer-wins `Merge`, `Sanitize` (clears imported values no screen can show). |
 | `backup` | The encrypted backup envelope (Argon2id + AES-256-GCM). |
 | `security` | PIN hashing and backoff. |
 | `time` | `WallTime`: the one place a date and minute become an `Instant`. |
@@ -119,7 +119,10 @@ Only `backup/NetworkGate.kt` may open a connection, and only while backup is on.
   Seeded random tests check what must hold for any input: `QuickAddFuzzTest` (never throws,
   chips match the text), `RecurrencePropertyTest` (occurrences move forward, match the rule,
   completing on time never skips one) and `MergePropertyTest` (merge order doesn't matter,
-  merging twice changes nothing). A failure prints the input; add it as a plain test.
+  merging twice changes nothing), `FilterQueryFuzzTest` (a saved view either parses or says why;
+  never crashes, however deeply bracketed) and the `OrderKeys` property test (a key between any
+  two neighbours, valid or not). A failure prints the input; add it as a plain test.
+  `ScaleTest` builds every view over 20,000 tasks and fails if it takes seconds.
 - **`:app`** (Robolectric, JUnit 4), run on Android 8 and 15 (API 26 and 35), with a plain `Application` (see
   `app/src/test/resources/robolectric.properties`) so `TelosApp`'s background work doesn't run
   beside a test. Tests build what they need: `testRepository`, `testAppViewModel`, `FakeTime`.

@@ -52,7 +52,11 @@ class EvalContext(val index: Index, val today: LocalDate, val zone: ZoneId) {
     fun projectNamed(id: String) = projectNames[id].orEmpty()
 
     /** [id] and every project nested under it. */
-    fun withSubprojects(name: String): Set<String> {
+    fun withSubprojects(name: String): Set<String> = subprojects.getOrPut(name.lowercase()) { findSubprojects(name) }
+
+    private val subprojects = HashMap<String, Set<String>>()
+
+    private fun findSubprojects(name: String): Set<String> {
         val roots = index.projects.values.filter { it.name.equals(name, ignoreCase = true) }.map { it.id }.toMutableSet()
         var grew = true
         while (grew) {
@@ -83,8 +87,12 @@ object FilterQuery {
 
     class ParseException(val error: FilterError) : Exception(error.message)
 
+    /** Brackets and "!" deeper than this are refused: running them could overflow a phone's stack. */
+    const val MAX_DEPTH = 32
+
     private class Parser(val src: String, val today: LocalDate, val weekStart: DayOfWeek) {
         var pos = 0
+        var depth = 0
 
         fun parseAll(): Expr {
             skipWs()
@@ -110,14 +118,18 @@ object FilterQuery {
         fun unary(): Expr {
             skipWs()
             if (pos >= src.length) fail("Something is missing at the end")
+            if (src[pos] == '!' || src[pos] == '(') {
+                if (++depth > MAX_DEPTH) fail("Too many brackets inside each other")
+            }
             return when (src[pos]) {
-                '!' -> { pos++; Expr.Not(unary()) }
+                '!' -> { pos++; Expr.Not(unary()).also { depth-- } }
                 '(' -> {
                     pos++
                     val e = or()
                     skipWs()
                     if (pos >= src.length || src[pos] != ')') fail("Missing ')'")
                     pos++
+                    depth--
                     e
                 }
                 else -> atom()

@@ -175,4 +175,31 @@ class IoTest {
         assertEquals("Read the 1st chapter tomorrow", plan.tasks.single().title)
         assertNull(plan.tasks.single().dueDate)
     }
+
+    @Test
+    fun `values the app can't show are cleared on import, the rest kept`() {
+        val text = """{"format":"telos","version":1,"exportedAt":1,"snapshot":{
+          "tasks":[
+            {"id":"a","title":"Bad","orderKey":"a b","dueDate":999999999999,"dueMinute":600,"dueZone":"Mars/Base",
+             "recurrence":"nonsense","focusOn":-99999999,"estimateMinutes":-5,"createdAt":1,"updatedAt":7,"deviceId":"x"},
+            {"id":"b","title":"Good","orderKey":"V","dueDate":20000,"dueMinute":99999,"estimateMinutes":30,
+             "createdAt":1,"updatedAt":8,"deviceId":"y"}],
+          "reminders":[{"id":"r","taskId":"b","kind":"AT","atDate":20000,"atMinute":-1,"createdAt":1,"updatedAt":2,"deviceId":"y"}]
+        }}"""
+        val s = Codec.decode(text)!!.snapshot
+        val bad = s.tasks.first { it.id == "a" }
+        assertEquals(cc.toolcrate.telos.domain.model.OrderKeys.FIRST, bad.orderKey)
+        assertNull(bad.dueDate)
+        assertNull(bad.dueMinute)
+        assertNull(bad.dueZone)
+        assertNull(bad.recurrence)
+        assertNull(bad.focusOn)
+        assertNull(bad.estimateMinutes)
+        assertEquals(7, bad.updatedAt)
+        val good = s.tasks.first { it.id == "b" }
+        assertEquals(20000L, good.dueDate)
+        assertNull(good.dueMinute)
+        assertEquals(30, good.estimateMinutes)
+        assertNull(s.reminders.single().atMinute)
+    }
 }
