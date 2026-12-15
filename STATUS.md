@@ -67,6 +67,9 @@ file says where things stand. Update it when you finish a piece of work.
   order key) has those values cleared, the rest kept; order keys never throw, whatever their
   neighbours. `##project` in a saved view works out the subprojects once, not once per task.
   `ScaleTest`: every view over 20,000 tasks in about 0.3 s.
+- **Reminders read less**: each reconcile, each alarm and the morning Plan check read only the
+  tasks that have a reminder, and ask the database whether a Focus is chosen, instead of loading
+  every task.
 
 ## Earlier (9 and 10 December)
 
@@ -99,8 +102,6 @@ add and merging, and the user guide and `DEVELOPING.md`. See the git history for
 
 ## Ideas, not started
 
-- The scheduler reads every task on each reconcile (to take back stale notes and check Focus).
-  Fine at thousands; a query for only tasks with reminders would scale further.
 - `ReminderPlanner.LIMIT` is 64 alarms; the soonest are kept and the six-hourly worker tops up.
 
 ## Known limits (not bugs)

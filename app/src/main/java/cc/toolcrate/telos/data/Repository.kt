@@ -437,7 +437,7 @@ class Repository @Inject constructor(
 
     /** Sets today's Focus to exactly [ids]: chosen ones in, any others for today out. */
     suspend fun planFocus(ids: Set<String>, day: Long): Undo = db.withTransaction {
-        val current = tasks.all().filter { it.focusOn == day }.map { it.id }.toSet()
+        val current = tasks.focusIds(day).toSet()
         val undoOut = updateEach(current - ids) { it.copy(focusOn = null) }
         val undoIn = updateEach(ids - current) { it.copy(focusOn = day) }
         Undo(tasks = undoOut.tasks + undoIn.tasks)
