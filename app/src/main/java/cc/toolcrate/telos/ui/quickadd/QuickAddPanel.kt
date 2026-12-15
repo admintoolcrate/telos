@@ -1,5 +1,10 @@
 package cc.toolcrate.telos.ui.quickadd
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -53,6 +59,7 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import cc.toolcrate.telos.domain.model.Project
 import cc.toolcrate.telos.domain.model.Task
 import cc.toolcrate.telos.domain.quickadd.Span
@@ -92,6 +99,16 @@ fun QuickAddPanel(
 
     fun save() = scope.launch { vm.save()?.let(onSaved) }
 
+    // A reminder typed in ("!30m") is no use if notifications were never allowed: ask once, as the
+    // task screen does, then save whatever the answer.
+    val context = LocalContext.current
+    val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { save() }
+    fun saveOrAsk() {
+        val missing = Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (missing && preview.parsed.reminders.isNotEmpty()) askNotify.launch(Manifest.permission.POST_NOTIFICATIONS) else save()
+    }
+
     Column(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         OutlinedTextField(
             value = state.text,
@@ -100,7 +117,7 @@ fun QuickAddPanel(
             modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "New task" },
             visualTransformation = Highlight(preview.parsed.spans, paper.accentSoft),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { save() }),
+            keyboardActions = KeyboardActions(onDone = { saveOrAsk() }),
             maxLines = 4,
         )
 
@@ -165,7 +182,7 @@ fun QuickAddPanel(
             )
         }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
-            Button(onClick = { save() }, enabled = preview.parsed.title.isNotBlank()) { Text("Add task") }
+            Button(onClick = { saveOrAsk() }, enabled = preview.parsed.title.isNotBlank()) { Text("Add task") }
         }
     }
 

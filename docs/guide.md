@@ -156,7 +156,9 @@ Add reminders on a task's page: at a time, or a while before it's due (for a tas
 or snooze it for **15 min** or **1 hour**. Reminders keep their wall-clock time when the clocks
 change or you travel, and they come back after the phone restarts. One missed while the phone
 was off arrives quietly when it's back on (if it's less than a day late); a reminder you add for
-a moment that has already passed doesn't ring at all.
+a moment that has already passed doesn't ring at all. The same goes for one that came due while
+Telos's notifications were off: it arrives once you allow them, if that's within a day. Adding a
+reminder, on a task's page or in quick add, asks for permission to notify if Telos doesn't have it.
 
 **Settings → Reminders** also has a default reminder for new tasks with a time, the morning
 plan note, and **Hide on the lock screen**, which shows only "Telos · 1 reminder" until the phone

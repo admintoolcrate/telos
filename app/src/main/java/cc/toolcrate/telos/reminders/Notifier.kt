@@ -44,11 +44,15 @@ class Notifier @Inject constructor(
         )
     }
 
-    fun canPost(): Boolean = Build.VERSION.SDK_INT < 33 ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    /** Whether a note would be seen: the permission (Android 13+) and notifications not switched off for Telos. */
+    fun canPost(): Boolean = (
+        Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        ) && NotificationManagerCompat.from(context).areNotificationsEnabled()
 
-    suspend fun show(task: Task, reminderId: String, quiet: Boolean = false) {
-        if (!canPost()) return
+    /** Posts a reminder. False when it couldn't be shown, so it isn't counted as delivered. */
+    suspend fun show(task: Task, reminderId: String, quiet: Boolean = false): Boolean {
+        if (!canPost()) return false
         createChannels()
         val settings = prefs.current()
         // A private task shows its cover title everywhere outside the app.
@@ -99,6 +103,7 @@ class Notifier @Inject constructor(
             .build()
         @Suppress("MissingPermission")
         NotificationManagerCompat.from(context).notify(id, n)
+        return true
     }
 
     /** The morning note. Says nothing about any task, so it's the same on the lock screen. */
