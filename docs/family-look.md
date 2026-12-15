@@ -4,13 +4,14 @@ Stagira, Lyceum, Telos, Kairos and Galene are one family: quiet, private, exact 
 page is the same in all five repositories. Its one source is the `admintoolcrate/toolcrate-family`
 repository: change it there and sync (that repo's README), never in an app's copy. The look is
 "precise and quiet" (toolcrate-family's `design/precise-and-quiet.md` records why and the rollout):
-one modern sans, figures in mono, small corners, progress drawn as tally ticks.
+one modern sans, figures in mono, small corners, progress drawn as tally ticks. On top of that each
+app has a few things of its own ("Each app's own", below; `design/identities.md` records why).
 
 ## Colour: black and white, with a quiet accent you can change
 
-Every app is black on white or white on true black, and nothing else by default. Colour is a
-choice the person makes: each app offers the same few calm accent themes, and starts on Mono,
-where the accent is the ink itself. No red, orange, yellow or gold anywhere.
+Every app is black on white or white on true black, with one quiet accent. Each app offers the
+same few calm accent themes and starts on its own home accent ("Each app's own"); the person can
+change it. Mono, Stagira's, is the ink itself. No red, orange, yellow or gold anywhere.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -33,7 +34,7 @@ The greys are neutral, with no warm or cool cast. Text on the accent is the page
 
 | Theme | Accent by day | Accent at night | Tint by day | Tint at night |
 |---|---|---|---|---|
-| Mono (default) | `#111111` | `#EDEDED` | `#E7E7E7` | `#262626` |
+| Mono | `#111111` | `#EDEDED` | `#E7E7E7` | `#262626` |
 | Slate | `#3D5A73` | `#9FB3C6` | `#ECEEF1` | `#191D20` |
 | Sage | `#4C6A55` | `#A5BFAB` | `#EDF0EE` | `#1A1F1B` |
 | Dusk | `#5A5675` | `#B4B0CC` | `#EEEEF1` | `#1D1C21` |
@@ -197,7 +198,7 @@ Galene's Sound) goes after Appearance.
 1. **Appearance**
    - Theme: `Light · Dark`. Until you choose, the app follows the phone. Dark is true black.
    - Accent: `Mono · Slate · Sage · Dusk · Tide`, each shown as a small swatch beside its name;
-     Mono until you choose. See "Accent themes". Widgets follow it.
+     the app's home accent until you choose. See "Accent themes". Widgets follow it.
    - Cover on opening: a switch, on by default (off in Kairos). See "The header and the opening".
    - Widget transparency: a slider from 0 % to 100 %, in steps of 10 %, with a small preview
      (apps with widgets). The widget's background is the theme's page colour at that opacity;
@@ -241,17 +242,79 @@ a switch or the current value on the right, hairlines between groups, section na
 - Widget previews (`previewLayout`/`previewImage`) and descriptions say what the widget does in
   one plain line.
 
+## Each app's own
+
+One language, five identities. Each app keeps everything on this page and adds exactly four things
+of its own, and no more: a motif (its only ornament), one signature interaction, a home accent (the
+accent it starts on; Appearance still offers all five) and its own website opening. The reasoning
+and the full description of each are in toolcrate-family's `design/identities.md`.
+
+| App | Idea | Motif | Signature interaction | Home accent | Site opening |
+|---|---|---|---|---|---|
+| Galene | The sea line | One horizon line, drawn from the playing sound | Drag the line to tune between noise colours; the sleep timer lowers it and the sound fades with it | Tide | `horizon` |
+| Stagira | The ledger | Real tallies struck in fives; names and figures joined by dotted leaders | Hold to strike the day; the fifth stroke crosses the four, with one firm tap | Mono | `ledger` |
+| Lyceum | The page and its margin | A margin rule holding the date, word count and week in mono | Keep the page: your words step back, a hairline draws, the passage answers below | Sage, light first | `journal-page` |
+| Kairos | Two doors and a breath | Concentric rings around the breathing circle | Eyes-closed breathing: a thumb on the circle, a soft tap at each turn (the pace stays the engine's; never a hold) | Dusk | `breath` |
+| Telos | The thread from why to now | A fine accent thread, the ring mark as each knot | Quick add that shows what it understood as you type: day, time, tag, estimate, goal | Slate | `thread` |
+
+- The motif is the only ornament. It never becomes a background, a pattern or decoration that
+  moves.
+- Type stays Geist and Geist Mono. Each app may lean on one end of the scale for its signature:
+  Galene's sound name in Geist 200 at 88 sp, Stagira's single count in Geist Mono at up to 132 sp,
+  Lyceum's question in Geist 300 at 28 / 34 and writing at 17 / 27, Kairos's door labels at 36 sp.
+- Lyceum leads with light (store screenshots and the site's first impression); the others lead
+  with dark. All five still follow the phone until you choose.
+- Kairos's copy and safety rules (its CLAUDE.md) win over anything here.
+
+### The website openings
+
+An app's `index.html` puts one of these sections first in `<main>`, in place of `.hero`. Everything
+after it (the sections, the footer) stays shared. `site.css` styles them and `site.js` makes them
+work, in the browser only: nothing is sent or stored.
+
+- **`horizon` (Galene):** `<section class="opening horizon">` with `.kicker`, `h1` and `.lede`;
+  `<div class="tones" role="group" aria-label="Noise colour">` holding a `<button type="button"
+  data-tone="…" aria-pressed="…">` for each of `violet blue white pink brown` (one pressed); then
+  `<div class="sea">` with `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"
+  aria-hidden="true"><path class="sea-body"/><path class="sea-line"/></svg>` and `<button
+  class="btn btn-solid" id="listen" type="button">`; then `<div class="sea-floor">` with a
+  `.facts` line. The line is drawn from the chosen colour, and the button plays that noise,
+  generated with Web Audio.
+- **`ledger` (Stagira):** `<section class="opening ledger">` with `<div class="ledger-count"><span
+  class="count">214</span><p class="kicker">…</p></div>`, `<div class="ledger-copy">` (kicker,
+  `h1`, `.lede`, a `.get` with `<button class="btn btn-solid" id="strike" type="button">`), `<div
+  class="year" data-days="214"></div>` and `<p class="year-meta"><span>one year in fives</span><span
+  data-of-year></span></p>`. The year is drawn as 73 tallies; "Strike a day" adds one.
+- **`journal-page` (Lyceum):** `<section class="opening journal-page">` with `<aside
+  class="margin">` (short mono lines; the one with `class="margin-today"` lines up with the
+  question) and a column holding `h1`, `.lede`, `<p class="question">`, `<div class="try">` (a
+  `<label>`, `<textarea id="try-page">`, `<button class="btn btn-solid" id="keep"
+  type="button">`) and `<div class="kept" hidden>` (`<p class="kept-words">` and a
+  `<figure class="passage">`). Keeping shows the passage; nothing is saved.
+- **`breath` (Kairos):** `<section class="opening breath">` starting with `<div
+  class="breath-circle" aria-hidden="true"><span class="breath-in">breathe in</span><span
+  class="breath-out">breathe out</span></div>`, then kicker, `h1`, `.lede`, `.get` and `<p
+  class="disclaimer">` with the self-help line. 4 s in, 6 s out, never a hold; still for anyone
+  with reduced motion. It is the one thing on the sites that moves by itself.
+- **`thread` (Telos):** `<section class="opening thread">` with `<div class="thread-copy">`
+  (kicker, `h1`, `.lede`, `.get`), `<div class="quick-add">` (`<label for="qa">`, `<input
+  id="qa" autocomplete="off" value="…">`, `<ul class="chips" aria-live="polite">`, `<p
+  class="qa-title">`) and `<ol class="knots">` with four `<li><span class="kicker">why</span><b>…
+  </b></li>` (why, goal, next step, today).
+
 ## Websites
 
 The five sites share `docs/assets/site.css`, `site.js` and `_layouts/default.html` (and the fonts
 and family marks under `docs/assets/`); change them in toolcrate-family and sync, never in one app.
-The sites are black and white: their accent is Mono, and `cloth` and `foil` in `_config.yml` no
-longer colour them. `play_url`, when set, adds the "Get it on Google Play" button to the header.
+The sites are black and white, with the app's home accent (`accent:` in `_config.yml`: `mono`,
+`slate`, `sage`, `dusk` or `tide`; Mono when it isn't set). `cloth` and `foil` no longer colour
+them. `play_url`, when set, adds the "Get it on Google Play" button to the header.
 
 - **Page:** true black or white. The header is a 64 px bar with a hairline under it: the mark and
   name, a few links, the light/dark switch and, once the app is on Play, one outlined "Get it on
   Google Play" button. No cloth bar, band or footer.
-- **Opening:** on wide screens a 12-column grid with 80 px side margins and 24 px gutters. On the
+- **Opening:** each app uses its own (see "Each app's own"). The plain opening, for a site that
+  has none yet, is on wide screens a 12-column grid with 80 px side margins and 24 px gutters. On the
   left (7 columns): a mono meta line naming the app (`.kicker`, lower case), the tagline as the
   heading (Geist 600, `clamp(44px, 6.5vw, 80px)`, −0.05 em), two or three sentences, a primary
   button and perhaps an outlined second, and one line of facts. On the right (4 columns): the
