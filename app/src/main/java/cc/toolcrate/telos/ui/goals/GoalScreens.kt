@@ -76,7 +76,6 @@ import cc.toolcrate.telos.ui.screens.QuickAddTarget
 import cc.toolcrate.telos.ui.screens.SelectionHandle
 import cc.toolcrate.telos.ui.screens.header
 import cc.toolcrate.telos.ui.screens.taskRows
-import cc.toolcrate.telos.ui.theme.Garamond
 import cc.toolcrate.telos.ui.theme.LocalPaper
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -84,13 +83,15 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-/** A quotation, set quietly: italic Garamond with its source underneath. */
+/** A quotation, set quietly: a passage with its source underneath in mono. */
 @Composable
 fun QuoteBlock(q: cc.toolcrate.telos.domain.quotes.Quote, modifier: Modifier = Modifier) {
     val paper = LocalPaper.current
-    Column(modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics(mergeDescendants = true) {}) {
-        Text("“${q.text}”", fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium, color = paper.ink)
-        Text(q.citation, style = MaterialTheme.typography.labelSmall, color = paper.muted, modifier = Modifier.padding(top = 2.dp))
+    cc.toolcrate.telos.ui.components.PassageLine(modifier.padding(horizontal = 20.dp, vertical = 8.dp).semantics(mergeDescendants = true) {}) {
+        Column {
+            Text("“${q.text}”", style = cc.toolcrate.telos.ui.theme.PassageStyle, color = paper.ink)
+            Text(q.citation, style = cc.toolcrate.telos.ui.theme.Meta, color = paper.muted, modifier = Modifier.padding(top = 6.dp))
+        }
     }
 }
 
@@ -110,56 +111,50 @@ private fun goals(state: AppState): Goals {
     return Goals(state.index, state.today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1, zone)
 }
 
-/** A thin, quiet ring. No percentages shouted; the numbers are there for TalkBack and on the detail page. */
+/** A Finish goal's progress as tally ticks. The numbers are there for TalkBack and beside it. */
 @Composable
-fun ProgressRing(done: Int, total: Int, size: Dp = 36.dp) {
-    val paper = LocalPaper.current
+fun GoalTicks(done: Int, total: Int, modifier: Modifier = Modifier) {
     val fraction = if (total == 0) 0f else done.toFloat() / total
-    Canvas(Modifier.size(size).semantics { contentDescription = if (total == 0) "No tasks yet" else "$done of $total tasks done" }) {
-        val stroke = size.toPx() * 0.09f
-        val inset = stroke / 2
-        val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
-        drawArc(paper.rule, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
-        if (fraction > 0f) drawArc(paper.accent, -90f, 360f * fraction, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
-    }
+    cc.toolcrate.telos.ui.components.TickBar(
+        fraction,
+        modifier.semantics { contentDescription = if (total == 0) "No tasks yet" else "$done of $total tasks done" },
+    )
 }
 
 @Composable
 private fun Why(text: String, maxLines: Int = Int.MAX_VALUE) {
     if (text.isBlank()) return
-    // A goal's reason is a passage: Telos's accent line runs down its left side.
-    androidx.compose.foundation.layout.Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
-        androidx.compose.foundation.layout.Box(
-            Modifier.width(2.dp).fillMaxHeight().background(LocalPaper.current.accent),
-        )
-        androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp))
-        Text(
-            text, fontFamily = Garamond, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.titleMedium,
-            color = LocalPaper.current.muted, maxLines = maxLines,
-        )
+    // A goal's reason is a passage: the accent line runs down its left side.
+    cc.toolcrate.telos.ui.components.PassageLine(Modifier.padding(top = 6.dp)) {
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = LocalPaper.current.muted, maxLines = maxLines)
     }
+
 }
 
+/** A goal in the list: title, its reason, the next step, mono meta, and ticks across the foot. A hairline below. */
 @Composable
 private fun GoalCard(s: GoalSummary, state: AppState, vm: AppViewModel, nav: Nav) {
     val paper = LocalPaper.current
     val title = vm.goalTitle(s.goal, state)
-    Card(
-        colors = CardDefaults.cardColors(containerColor = paper.card),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+    Column(
+        Modifier.fillMaxWidth()
             .clickable { nav.openGoal(s.goal.id) }
             .semantics(mergeDescendants = true) { role = Role.Button },
     ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleLarge, color = paper.ink)
-                Why(s.goal.why, maxLines = 2)
-                s.nextStep?.let { Text("Next: " + vm.titleFor(it.task, state), style = MaterialTheme.typography.bodyMedium, color = paper.ink, modifier = Modifier.padding(top = 8.dp)) }
-                s.goal.targetDate?.takeIf { !s.ongoing }?.let { Text("By " + Format.day(LocalDate.ofEpochDay(it), state.today), style = MaterialTheme.typography.bodySmall, color = paper.muted) }
-                if (s.ongoing) Text(ongoingLine(s, state.today, state.zone), style = MaterialTheme.typography.bodySmall, color = paper.muted)
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = paper.ink, modifier = Modifier.weight(1f))
+                if (!s.ongoing && s.total > 0) {
+                    Text("${s.done}/${s.total}", style = cc.toolcrate.telos.ui.theme.Meta, color = paper.muted, modifier = Modifier.padding(start = 12.dp, top = 3.dp))
+                }
             }
-            if (!s.ongoing) ProgressRing(s.done, s.total)
+            Why(s.goal.why, maxLines = 2)
+            s.nextStep?.let { Text("Next: " + vm.titleFor(it.task, state), style = MaterialTheme.typography.bodyMedium, color = paper.ink, modifier = Modifier.padding(top = 8.dp)) }
+            s.goal.targetDate?.takeIf { !s.ongoing }?.let { Text("by " + Format.day(LocalDate.ofEpochDay(it), state.today).lowercase(), style = cc.toolcrate.telos.ui.theme.Meta, color = paper.muted, modifier = Modifier.padding(top = 6.dp)) }
+            if (s.ongoing) Text(ongoingLine(s, state.today, state.zone), style = MaterialTheme.typography.bodySmall, color = paper.muted, modifier = Modifier.padding(top = 6.dp))
+            if (!s.ongoing) GoalTicks(s.done, s.total, Modifier.padding(top = 12.dp))
         }
+        androidx.compose.material3.HorizontalDivider(color = paper.hairline)
     }
 }
 
@@ -251,10 +246,9 @@ fun GoalDetailScreen(id: String, state: AppState, vm: AppViewModel, nav: Nav, se
                 if (s.ongoing) {
                     Text(ongoingLine(s, state.today, state.zone), color = paper.muted, modifier = Modifier.padding(top = 16.dp))
                 } else {
-                    Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ProgressRing(s.done, s.total, 56.dp)
-                        Spacer(Modifier.size(16.dp))
-                        Text(if (s.total == 0) "No tasks yet" else "${s.done} of ${s.total} tasks done", color = paper.muted)
+                    Column(Modifier.padding(top = 16.dp)) {
+                        Text(if (s.total == 0) "No tasks yet" else "${s.done} of ${s.total} tasks done", color = paper.muted, modifier = Modifier.padding(bottom = 8.dp))
+                        GoalTicks(s.done, s.total)
                     }
                 }
                 Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -340,8 +334,8 @@ fun GoalEditScreen(id: String?, state: AppState, vm: AppViewModel, nav: Nav) {
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(title, { title = it }, label = { Text("Goal") }, placeholder = { Text(if (kind == GoalKind.FINISH) "Run a marathon" else "Stay fit") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(selected = kind == GoalKind.FINISH, onClick = { kind = GoalKind.FINISH }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text("Finish") }
-                SegmentedButton(selected = kind == GoalKind.ONGOING, onClick = { kind = GoalKind.ONGOING }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text("Ongoing") }
+                SegmentedButton(selected = kind == GoalKind.FINISH, onClick = { kind = GoalKind.FINISH }, shape = SegmentedButtonDefaults.itemShape(0, 2, MaterialTheme.shapes.medium)) { Text("Finish") }
+                SegmentedButton(selected = kind == GoalKind.ONGOING, onClick = { kind = GoalKind.ONGOING }, shape = SegmentedButtonDefaults.itemShape(1, 2, MaterialTheme.shapes.medium)) { Text("Ongoing") }
             }
             Text(
                 if (kind == GoalKind.FINISH) "Has an end: progress, and a day it's done." else "Kept up over time: no finish line, just what you've done lately.",
@@ -449,7 +443,7 @@ fun ReviewScreen(state: AppState, vm: AppViewModel, nav: Nav) {
                 item(n.id) {
                     Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
                         Text(Quarter.parse(n.quarter)?.label ?: n.quarter, style = MaterialTheme.typography.labelMedium, color = paper.muted)
-                        Text(n.note, fontFamily = Garamond, style = MaterialTheme.typography.titleMedium)
+                        Text(n.note, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }

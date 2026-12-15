@@ -50,6 +50,7 @@ import cc.toolcrate.telos.domain.capture.WidgetRows
 import cc.toolcrate.telos.domain.model.Snapshot
 import cc.toolcrate.telos.domain.views.Index
 import cc.toolcrate.telos.ui.Format
+import cc.toolcrate.telos.ui.theme.Accent
 import cc.toolcrate.telos.ui.theme.DarkPaper
 import cc.toolcrate.telos.ui.theme.LightPaper
 import cc.toolcrate.telos.ui.theme.ThemeMode
@@ -83,9 +84,9 @@ fun widgetsHidden(s: Settings): Boolean = s.appLock && s.hideWidgets
 
 /**
  * The widgets' colours (docs/family-look.md): the app theme's page colour, as see-through as the
- * widget transparency slider in Settings says, ink text and Telos's moss for the add button.
+ * widget transparency slider in Settings says, ink text and the chosen accent for the add button.
  */
-private class WidgetLook(theme: ThemeMode, transparencyPercent: Int, val hidden: Boolean = false) {
+private class WidgetLook(theme: ThemeMode, accentTheme: Accent, transparencyPercent: Int, val hidden: Boolean = false) {
     private val follow: (Color, Color) -> GlanceColour = { day, night ->
         when (theme) {
             ThemeMode.System -> ColorProvider(day = day, night = night)
@@ -97,13 +98,13 @@ private class WidgetLook(theme: ThemeMode, transparencyPercent: Int, val hidden:
     val page = follow(LightPaper.page.copy(alpha = opacity), DarkPaper.page.copy(alpha = opacity))
     val ink = follow(LightPaper.ink, DarkPaper.ink)
     val muted = follow(LightPaper.muted, DarkPaper.muted)
-    val accent = follow(LightPaper.accent, DarkPaper.accent)
+    val accent = follow(accentTheme.accent(false), accentTheme.accent(true))
     val onAccent = follow(LightPaper.onAccent, DarkPaper.onAccent)
 
     companion object {
         suspend fun load(context: Context): WidgetLook {
             val s = runCatching { entry(context).prefs().current() }.getOrNull() ?: Settings()
-            return WidgetLook(s.theme, s.widgetTransparency, hidden = widgetsHidden(s))
+            return WidgetLook(s.theme, s.accent, s.widgetTransparency, hidden = widgetsHidden(s))
         }
     }
 }
@@ -131,7 +132,7 @@ class TodayWidget : GlanceAppWidget() {
 @androidx.compose.runtime.Composable
 private fun TodayContent(context: Context, look: WidgetLook, rows: List<WidgetRow>, dateText: String) {
     val page = look.page; val ink = look.ink; val muted = look.muted
-    Column(GlanceModifier.fillMaxSize().background(page).cornerRadius(20.dp).padding(12.dp)) {
+    Column(GlanceModifier.fillMaxSize().background(page).cornerRadius(14.dp).padding(12.dp)) {
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(GlanceModifier.defaultWeight().clickable(actionStartActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_ROUTE, "today")))) {
                 Text("Today", style = TextStyle(color = ink, fontSize = 20.sp, fontWeight = FontWeight.Medium))
@@ -176,7 +177,7 @@ private fun TodayContent(context: Context, look: WidgetLook, rows: List<WidgetRo
 @androidx.compose.runtime.Composable
 private fun LockedContent(context: Context, look: WidgetLook) {
     Column(
-        GlanceModifier.fillMaxSize().background(look.page).cornerRadius(20.dp).padding(12.dp)
+        GlanceModifier.fillMaxSize().background(look.page).cornerRadius(14.dp).padding(12.dp)
             .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
     ) {
         Text("Telos", style = TextStyle(color = look.ink, fontSize = 20.sp, fontWeight = FontWeight.Medium))
@@ -184,11 +185,11 @@ private fun LockedContent(context: Context, look: WidgetLook) {
     }
 }
 
-/** A round button in Telos's accent with a plus in the page colour. */
+/** A square button in the accent, 10 dp corners, with a plus in the page colour. */
 @androidx.compose.runtime.Composable
 private fun AddButton(look: WidgetLook, modifier: GlanceModifier) {
     Box(
-        modifier.size(36.dp).background(look.accent).cornerRadius(18.dp).semantics { contentDescription = "Add task" },
+        modifier.size(36.dp).background(look.accent).cornerRadius(10.dp).semantics { contentDescription = "Add task" },
         contentAlignment = Alignment.Center,
     ) {
         Text("+", style = TextStyle(color = look.onAccent, fontSize = 22.sp, fontWeight = FontWeight.Medium))
@@ -211,13 +212,13 @@ class AddWidget : GlanceAppWidget() {
         val look = WidgetLook.load(context)
         provideContent {
             Box(
-                GlanceModifier.fillMaxSize().background(look.page).cornerRadius(20.dp)
+                GlanceModifier.fillMaxSize().background(look.page).cornerRadius(14.dp)
                     .clickable(actionStartActivity(Intent(context, QuickAddActivity::class.java))),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     AddButton(look, GlanceModifier)
-                    Text("Add", style = TextStyle(color = look.accent, fontSize = 12.sp))
+                    Text("Add", style = TextStyle(color = look.ink, fontSize = 12.sp))
                 }
             }
         }

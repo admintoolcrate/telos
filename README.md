@@ -17,4 +17,4 @@ Website: https://telos.toolcrate.cc (source in `docs/`). How to use it: the
   five-minute weekly review and a quiet quarterly one
 - Optional backup to your own Google Drive, encrypted on the phone with your passphrase
 
-Fonts: EB Garamond and Inter, both under the SIL Open Font License (see `third_party/`).
+Fonts: Geist and Geist Mono, under the SIL Open Font License (see `third_party/`).

@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import cc.toolcrate.telos.ui.theme.Accent
 import cc.toolcrate.telos.ui.theme.ThemeMode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +23,8 @@ private val Context.store: DataStore<Preferences> by preferencesDataStore("setti
 /** Device settings. Not synced, and not part of backups. */
 data class Settings(
     val theme: ThemeMode = ThemeMode.System,
+    /** The accent theme (docs/family-look.md): Mono until chosen. */
+    val accent: Accent = Accent.Mono,
     val weekStart: DayOfWeek = DayOfWeek.MONDAY,
     val startTab: String = "today",
     /** Minutes before the due time for new timed tasks; null = none. */
@@ -62,6 +65,7 @@ data class Settings(
 class Prefs @Inject constructor(@ApplicationContext private val context: Context) {
     private object K {
         val theme = stringPreferencesKey("theme")
+        val accent = stringPreferencesKey("accent")
         val weekStart = intPreferencesKey("weekStart")
         val startTab = stringPreferencesKey("startTab")
         val defaultReminder = intPreferencesKey("defaultReminder")
@@ -94,6 +98,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         context.store.edit { p ->
             val s = change(p.toSettings())
             p[K.theme] = s.theme.name
+            p[K.accent] = s.accent.name
             p[K.widgetTransparency] = s.widgetTransparency.coerceIn(0, 100)
             p[K.coverAtStart] = s.coverAtStart
             p[K.morningPlan] = s.morningPlan
@@ -121,6 +126,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
 
     private fun Preferences.toSettings() = Settings(
         theme = this[K.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.System,
+        accent = Accent.of(this[K.accent]),
         weekStart = this[K.weekStart]?.let { DayOfWeek.of(it) } ?: DayOfWeek.MONDAY,
         startTab = this[K.startTab] ?: "today",
         defaultReminder = this[K.defaultReminder]?.takeIf { it >= 0 },

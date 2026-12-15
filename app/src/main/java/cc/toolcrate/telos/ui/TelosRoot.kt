@@ -2,6 +2,10 @@ package cc.toolcrate.telos.ui
 
 import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,11 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -64,10 +68,10 @@ import cc.toolcrate.telos.ui.theme.LocalPaper
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val tabs = listOf(
-    Tab("today", "Today", Icons.Default.CheckCircle),
-    Tab("upcoming", "Ahead", Icons.Default.DateRange),
-    Tab("goals", "Goals", Icons.Default.Star),
-    Tab("browse", "Notebook", Icons.Default.Menu),
+    Tab("today", "Today", Icons.Outlined.CheckCircle),
+    Tab("upcoming", "Ahead", Icons.Outlined.DateRange),
+    Tab("goals", "Goals", Icons.Outlined.Star),
+    Tab("browse", "Notebook", Icons.Outlined.Menu),
 )
 
 /**
@@ -140,7 +144,9 @@ fun TelosRoot(
             if (selected.isNotEmpty()) {
                 state?.let { BulkBar(it, vm, selected, onDone = { selected = emptySet() }) }
             } else if (tabs.any { it.route == route }) {
-                NavigationBar(containerColor = paper.card) {
+                androidx.compose.foundation.layout.Column {
+                androidx.compose.material3.HorizontalDivider(color = paper.hairline)
+                NavigationBar(containerColor = paper.page, tonalElevation = 0.dp) {
                     tabs.forEach { tab ->
                         NavigationBarItem(
                             selected = route == tab.route,
@@ -152,10 +158,15 @@ fun TelosRoot(
                                 }
                             },
                             icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(tab.label) },
-                            colors = NavigationBarItemDefaults.colors(indicatorColor = paper.accentSoft),
+                            label = { NavLabel(tab.label, route == tab.route) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = paper.ink, selectedTextColor = paper.ink,
+                                indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                                unselectedIconColor = paper.muted, unselectedTextColor = paper.muted,
+                            ),
                         )
                     }
+                }
                 }
             }
         },
@@ -171,7 +182,8 @@ fun TelosRoot(
                             else -> QuickAddTarget()
                         }
                     },
-                    containerColor = paper.accent, contentColor = paper.page,
+                    containerColor = paper.accent, contentColor = paper.onAccent,
+                    elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
                 ) { Icon(Icons.Default.Add, contentDescription = "Add task") }
             }
         },
@@ -240,3 +252,16 @@ private fun TaskDetailExtras(task: cc.toolcrate.telos.domain.model.Task, state: 
 
 /** A screen asked for from outside the app. [seq] tells two requests for the same screen apart. */
 data class DeepLink(val task: String? = null, val route: String? = null, val seq: Int = 0)
+
+/** A navigation label: Geist 500 13 sp, with a 2 dp accent bar under it when chosen (docs/family-look.md). */
+@Composable
+private fun NavLabel(text: String, selected: Boolean) {
+    androidx.compose.foundation.layout.Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+        Text(text, style = androidx.compose.material3.MaterialTheme.typography.labelLarge)
+        androidx.compose.foundation.layout.Spacer(Modifier.height(4.dp))
+        Box(
+            Modifier.width(24.dp).height(2.dp)
+                .background(if (selected) LocalPaper.current.accent else androidx.compose.ui.graphics.Color.Transparent),
+        )
+    }
+}

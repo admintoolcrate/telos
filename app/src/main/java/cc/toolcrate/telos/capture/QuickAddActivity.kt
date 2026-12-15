@@ -68,7 +68,7 @@ class QuickAddActivity : FragmentActivity() {
             val settings by prefs.settings.collectAsState(initial = null)
             val snapshot by repo.snapshot.collectAsState(initial = Snapshot())
             val index = remember(snapshot) { Index(snapshot) }
-            TelosTheme(mode = settings?.theme ?: cc.toolcrate.telos.ui.theme.ThemeMode.System) {
+            TelosTheme(mode = settings?.theme ?: cc.toolcrate.telos.ui.theme.ThemeMode.System, accent = settings?.accent ?: cc.toolcrate.telos.ui.theme.Accent.Mono) {
                 val paper = LocalPaper.current
                 // Tapping outside the card closes it.
                 Box(
@@ -80,7 +80,7 @@ class QuickAddActivity : FragmentActivity() {
                             .fillMaxWidth()
                             .windowInsetsPadding(WindowInsets.safeDrawing)
                             .imePadding()
-                            .background(paper.card, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                            .background(paper.card, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                             .padding(top = 12.dp),
                         verticalArrangement = Arrangement.Bottom,

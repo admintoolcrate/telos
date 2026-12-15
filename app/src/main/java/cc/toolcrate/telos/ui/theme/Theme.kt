@@ -2,11 +2,11 @@ package cc.toolcrate.telos.ui.theme
 
 import android.provider.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.ColorScheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -16,120 +16,102 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.ExperimentalTextApi
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontVariation
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import cc.toolcrate.telos.R
 
 /**
- * The palette: the ToolCrate family look (docs/family-look.md). Black on white, true black at
- * night. Telos's own colours are its cover's: moss cloth `#1D2414` and lime foil `#C9D88A`. By day
- * the accent is the cloth with foil on it; at night, the foil with cloth on it. `accentSoft` is a
- * foil wash by day and the cloth at night. Text stays ink. Priority colours are the one exception to "no colour", and
- * always come with a text or shape cue. (The class keeps its old name to keep the diff small.)
+ * The palette: the ToolCrate family look (docs/family-look.md, "Colour"). Black on white, or white
+ * on true black, with neutral greys; colour comes only from the accent theme the person chooses
+ * (Mono, where the accent is the ink itself, until they do). Text stays ink.
  */
 @Immutable
 data class Paper(
     val page: Color,
     val card: Color,
+    /** Pressed and selected containers. */
+    val raised: Color,
     val ink: Color,
     val muted: Color,
-    val rule: Color,
+    /** Outlines: chips, fields, secondary buttons. */
+    val line: Color,
+    /** Dividers between rows. */
+    val hairline: Color,
+    /** An empty progress bar or ring. */
+    val off: Color,
     val accent: Color,
+    /** The tint: a soft fill for a chosen thing. */
     val accentSoft: Color,
-    /** Text and icons on the accent: the foil on the cloth, or the cloth on the foil. */
+    /** Text and icons on the accent: the page colour. */
     val onAccent: Color,
     val isDark: Boolean,
 )
 
-val LightPaper = Paper(
-    page = Color(0xFFFFFFFF), card = Color(0xFFF7F7F6), ink = Color(0xFF111111),
-    muted = Color(0xFF6E6E6E), rule = Color(0xFFEAEAE8), accent = Color(0xFF1D2414),
-    accentSoft = Color(0xFFECF1D6), onAccent = Color(0xFFC9D88A),
-    isDark = false,
-)
+/** The five accent themes, the same in every ToolCrate app (docs/family-look.md, "Accent themes"). */
+enum class Accent(val label: String, val day: Long, val night: Long, val tintDay: Long, val tintNight: Long) {
+    Mono("Mono", 0xFF111111, 0xFFEDEDED, 0xFFE7E7E7, 0xFF262626),
+    Slate("Slate", 0xFF3D5A73, 0xFF9FB3C6, 0xFFECEEF1, 0xFF191D20),
+    Sage("Sage", 0xFF4C6A55, 0xFFA5BFAB, 0xFFEDF0EE, 0xFF1A1F1B),
+    Dusk("Dusk", 0xFF5A5675, 0xFFB4B0CC, 0xFFEEEEF1, 0xFF1D1C21),
+    Tide("Tide", 0xFF2E6A6C, 0xFF8EC3C2, 0xFFEAF0F0, 0xFF171F1F);
 
-val DarkPaper = Paper(
-    // Softer at night: a warm off-white, and the foil mixed a fifth toward the cloth.
-    page = Color(0xFF000000), card = Color(0xFF0E0E0D), ink = Color(0xFFEBE8E3),
-    muted = Color(0xFF8F8C87), rule = Color(0xFF1D1C1A), accent = Color(0xFFA7B472),
-    accentSoft = Color(0xFF1D2414), onAccent = Color(0xFF1D2414),
-    isDark = true,
-)
+    fun accent(dark: Boolean) = Color(if (dark) night else day)
+    fun tint(dark: Boolean) = Color(if (dark) tintNight else tintDay)
 
-val Garamond = FontFamily(
-    Font(R.font.eb_garamond_regular, FontWeight.Normal),
-    Font(R.font.eb_garamond_medium, FontWeight.Medium),
-    Font(R.font.eb_garamond_italic, FontWeight.Normal, FontStyle.Italic),
-)
-
-@OptIn(ExperimentalTextApi::class)
-private fun inter(weight: FontWeight) = Font(
-    R.font.inter,
-    weight = weight,
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
-)
-
-/** Inter at the family's weights, from its variable axis (as in Stagira). */
-val Inter = FontFamily(inter(FontWeight.Light), inter(FontWeight.Normal), inter(FontWeight.Medium), inter(FontWeight.SemiBold))
-
-/** A screen's title, in Garamond, as Stagira sets its top bars (docs/family-look.md). */
-val ScreenTitle = TextStyle(fontFamily = Garamond, fontSize = 30.sp, lineHeight = 34.sp)
-
-/** The family type scale (docs/family-look.md): Garamond for display moments, Inter for the rest. */
-private fun typography(): Typography {
-    val base = Typography()
-    return base.copy(
-        displayLarge = base.displayLarge.copy(fontFamily = Garamond, fontWeight = FontWeight.Normal, letterSpacing = (-1).sp, fontFeatureSettings = "tnum"),
-        displayMedium = base.displayMedium.copy(fontFamily = Garamond, fontWeight = FontWeight.Normal, letterSpacing = (-0.5).sp, fontFeatureSettings = "tnum"),
-        displaySmall = base.displaySmall.copy(fontFamily = Garamond, fontWeight = FontWeight.Normal, letterSpacing = 0.sp, fontFeatureSettings = "tnum"),
-        headlineLarge = base.headlineLarge.copy(fontFamily = Inter, fontWeight = FontWeight.Light, letterSpacing = (-0.6).sp),
-        headlineMedium = base.headlineMedium.copy(fontFamily = Inter, fontWeight = FontWeight.Light, letterSpacing = (-0.4).sp),
-        headlineSmall = base.headlineSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Normal, letterSpacing = (-0.3).sp),
-        titleLarge = base.titleLarge.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp),
-        titleMedium = base.titleMedium.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.1).sp),
-        titleSmall = base.titleSmall.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold),
-        bodyLarge = base.bodyLarge.copy(fontFamily = Inter, letterSpacing = 0.sp),
-        bodyMedium = base.bodyMedium.copy(fontFamily = Inter, letterSpacing = 0.sp),
-        bodySmall = base.bodySmall.copy(fontFamily = Inter, letterSpacing = 0.1.sp),
-        labelLarge = base.labelLarge.copy(fontFamily = Inter, fontWeight = FontWeight.Medium),
-        labelMedium = base.labelMedium.copy(fontFamily = Inter, fontWeight = FontWeight.Medium, letterSpacing = 0.2.sp),
-        labelSmall = base.labelSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Medium, letterSpacing = 0.3.sp),
-    )
+    companion object {
+        /** The stored name, or Mono when there is none (or it is one we no longer have). */
+        fun of(name: String?): Accent = entries.firstOrNull { it.name == name } ?: Mono
+    }
 }
 
-/** Family shapes (docs/family-look.md): Material's small parts, 24 dp cards, 28 dp sheets. */
+fun paper(dark: Boolean, accent: Accent = Accent.Mono): Paper =
+    if (dark) {
+        Paper(
+            page = Color(0xFF000000), card = Color(0xFF0E0E0E), raised = Color(0xFF171717),
+            ink = Color(0xFFEDEDED), muted = Color(0xFF8E8E8E), line = Color(0xFF363636),
+            hairline = Color(0xFF1C1C1C), off = Color(0xFF1E1E1E),
+            accent = accent.accent(true), accentSoft = accent.tint(true), onAccent = Color(0xFF000000),
+            isDark = true,
+        )
+    } else {
+        Paper(
+            page = Color(0xFFFFFFFF), card = Color(0xFFF7F7F7), raised = Color(0xFFF0F0F0),
+            ink = Color(0xFF111111), muted = Color(0xFF6E6E6E), line = Color(0xFFD0D0D0),
+            hairline = Color(0xFFEAEAEA), off = Color(0xFFEBEBEB),
+            accent = accent.accent(false), accentSoft = accent.tint(false), onAccent = Color(0xFFFFFFFF),
+            isDark = false,
+        )
+    }
+
+val LightPaper = paper(dark = false)
+val DarkPaper = paper(dark = true)
+
+/** Family shapes (docs/family-look.md, "Shape and space"): chips 4, buttons and fields 10, cards 14, sheets 20. */
 val FamilyShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(24.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(14.dp),
+    extraLarge = RoundedCornerShape(20.dp),
 )
 
-private fun Paper.scheme(): ColorScheme = if (isDark) darkColorScheme(
-    primary = accent, onPrimary = onAccent, primaryContainer = accentSoft, onPrimaryContainer = ink,
-    secondary = muted, onSecondary = page, secondaryContainer = accentSoft, onSecondaryContainer = ink,
-    background = page, onBackground = ink, surface = page, onSurface = ink,
-    surfaceVariant = card, onSurfaceVariant = muted, surfaceContainer = card,
-    surfaceContainerLow = card, surfaceContainerHigh = card, surfaceContainerHighest = card,
-    surfaceContainerLowest = page,
-    outline = muted, outlineVariant = rule, error = ink, onError = page,
-) else lightColorScheme(
-    primary = accent, onPrimary = onAccent, primaryContainer = accentSoft, onPrimaryContainer = ink,
-    secondary = muted, onSecondary = page, secondaryContainer = accentSoft, onSecondaryContainer = ink,
-    background = page, onBackground = ink, surface = page, onSurface = ink,
-    surfaceVariant = card, onSurfaceVariant = muted, surfaceContainer = card,
-    surfaceContainerLow = card, surfaceContainerHigh = card, surfaceContainerHighest = card,
-    surfaceContainerLowest = page,
-    outline = muted, outlineVariant = rule, error = ink, onError = page,
-)
+private fun Paper.scheme(): ColorScheme {
+    val base = if (isDark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = accent, onPrimary = onAccent,
+        primaryContainer = accentSoft, onPrimaryContainer = ink,
+        secondary = ink, onSecondary = page,
+        secondaryContainer = accentSoft, onSecondaryContainer = ink,
+        tertiary = accent, onTertiary = onAccent,
+        background = page, onBackground = ink,
+        surface = page, onSurface = ink,
+        surfaceVariant = card, onSurfaceVariant = muted,
+        surfaceContainerLowest = page, surfaceContainerLow = card,
+        surfaceContainer = card, surfaceContainerHigh = raised, surfaceContainerHighest = raised,
+        surfaceTint = page,
+        outline = line, outlineVariant = hairline,
+        inverseSurface = ink, inverseOnSurface = page,
+        error = ink, onError = page,
+    )
+}
 
 val LocalPaper = staticCompositionLocalOf { LightPaper }
 
@@ -142,6 +124,7 @@ enum class ThemeMode { System, Light, Dark }
 @Composable
 fun TelosTheme(
     mode: ThemeMode = ThemeMode.System,
+    accent: Accent = Accent.Mono,
     reduceMotionOverride: Boolean = false,
     content: @Composable () -> Unit,
 ) {
@@ -150,7 +133,7 @@ fun TelosTheme(
         ThemeMode.Light -> false
         ThemeMode.Dark -> true
     }
-    val paper = if (dark) DarkPaper else LightPaper
+    val paper = paper(dark, accent)
     val context = LocalContext.current
     val systemReduce = remember(context) {
         runCatching {
@@ -161,6 +144,8 @@ fun TelosTheme(
         LocalPaper provides paper,
         LocalReduceMotion provides (systemReduce || reduceMotionOverride),
     ) {
-        MaterialTheme(colorScheme = paper.scheme(), typography = typography(), shapes = FamilyShapes, content = content)
+        MaterialTheme(colorScheme = paper.scheme(), typography = TelosTypography, shapes = FamilyShapes) {
+            CompositionLocalProvider(LocalContentColor provides paper.ink, content = content)
+        }
     }
 }

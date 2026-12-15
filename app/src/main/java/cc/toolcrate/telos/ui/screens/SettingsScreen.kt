@@ -5,12 +5,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import kotlin.math.roundToInt
 import android.net.Uri
@@ -58,6 +61,7 @@ import cc.toolcrate.telos.security.AppLock
 import cc.toolcrate.telos.ui.AppState
 import cc.toolcrate.telos.ui.AppViewModel
 import cc.toolcrate.telos.ui.components.GroupHeader
+import cc.toolcrate.telos.ui.theme.Accent
 import cc.toolcrate.telos.ui.theme.LocalPaper
 import cc.toolcrate.telos.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
@@ -78,8 +82,8 @@ private fun ToggleRow(title: String, sub: String? = null, checked: Boolean, enab
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            sub?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = LocalPaper.current.muted) }
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            sub?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = LocalPaper.current.muted) }
         }
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
@@ -96,7 +100,7 @@ private fun <T> ChoiceRow(title: String, current: T, options: List<Pair<T, Strin
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text(label, color = LocalPaper.current.muted)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -123,6 +127,7 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
         // Until you choose, Telos follows the phone: show whichever it is drawing.
         val shownTheme = if (s.theme == ThemeMode.System) { if (LocalPaper.current.isDark) ThemeMode.Dark else ThemeMode.Light } else s.theme
         ChoiceRow("Theme", shownTheme, listOf(ThemeMode.Light to "Light", ThemeMode.Dark to "Dark")) { t -> vm.setWidgetLook(context) { copy(theme = t) } }
+        AccentRow(s.accent) { a -> vm.setWidgetLook(context) { copy(accent = a) } }
         ToggleRow("Cover on opening", "Open on Telos's cover for a moment. Tap it to go straight in.", s.coverAtStart) { set { copy(coverAtStart = it) } }
         WidgetTransparencyRow(s.widgetTransparency) { v -> vm.setWidgetLook(context) { copy(widgetTransparency = v) } }
 
@@ -146,7 +151,7 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
                     .padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("At", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text("At", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text(cc.toolcrate.telos.ui.Format.time(s.morningPlanMinute), color = LocalPaper.current.muted)
             }
             if (planTime) cc.toolcrate.telos.ui.quickadd.TimeDialog(
@@ -189,7 +194,7 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
         LinkRow("Import, export and backup") { nav.go("data") }
 
         GroupHeader("About")
-        LinkRow("Licences", sub = "EB Garamond and Inter, SIL Open Font License") { nav.go("licences") }
+        LinkRow("Licences", sub = "Geist and Geist Mono, SIL Open Font License") { nav.go("licences") }
         Text("Telos is free. No accounts, no ads, no tracking.", color = LocalPaper.current.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(20.dp))
     }
 
@@ -223,7 +228,7 @@ fun SettingsScreen(state: AppState, vm: AppViewModel, nav: Nav, lock: AppLock) {
 fun LicencesScreen(nav: Nav) {
     val context = LocalContext.current
     val texts = remember {
-        listOf("eb-garamond-OFL.txt" to "EB Garamond", "inter-OFL.txt" to "Inter").map { (f, n) ->
+        listOf("geist-OFL.txt" to "Geist and Geist Mono").map { (f, n) ->
             n to runCatching { context.assets.open("licenses/$f").bufferedReader().readText() }.getOrDefault("")
         }
     }
@@ -232,6 +237,45 @@ fun LicencesScreen(nav: Nav) {
         texts.forEach { (name, text) ->
             GroupHeader(name)
             Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 20.dp))
+        }
+    }
+}
+
+/**
+ * Accent: the five themes, each a small swatch beside its name (docs/family-look.md, "Accent themes").
+ * Mono until you choose; the widgets follow it.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun AccentRow(accent: Accent, onSelect: (Accent) -> Unit) {
+    val paper = LocalPaper.current
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+        Text("Accent", style = MaterialTheme.typography.titleMedium)
+        Text("For what you press or have chosen. Text stays black and white.", style = MaterialTheme.typography.bodyMedium, color = paper.muted)
+        Spacer(Modifier.height(8.dp))
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Accent.entries.forEach { a ->
+                val on = a == accent
+                val shape = MaterialTheme.shapes.extraSmall
+                Row(
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(shape)
+                        .background(if (on) paper.accentSoft else paper.page)
+                        .border(1.dp, paper.line, shape)
+                        .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(a) })
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(12.dp).background(a.accent(paper.isDark), shape))
+                    Spacer(Modifier.width(8.dp))
+                    Text(a.label, style = MaterialTheme.typography.labelLarge, color = paper.ink)
+                }
+            }
         }
     }
 }
@@ -246,7 +290,7 @@ private fun WidgetTransparencyRow(percent: Int, onChange: (Int) -> Unit) {
     var value by remember(percent) { mutableFloatStateOf(percent.toFloat()) }
     Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Widget transparency", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text("Widget transparency", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text("${value.roundToInt()} %", color = paper.muted)
         }
         Slider(
@@ -257,13 +301,13 @@ private fun WidgetTransparencyRow(percent: Int, onChange: (Int) -> Unit) {
             steps = 9,
             modifier = Modifier.semantics { contentDescription = "Widget transparency" },
         )
-        val wallpaper = if (paper.isDark) listOf(Color(0xFF3A3F46), Color(0xFF1B1D21)) else listOf(Color(0xFFC9CDD3), Color(0xFF9EA4AD))
+        val wallpaper = if (paper.isDark) Color(0xFF2A2A2A) else Color(0xFFB8B8B8)
         Box(
-            Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(24.dp))
-                .background(Brush.linearGradient(wallpaper)).padding(14.dp),
+            Modifier.fillMaxWidth().height(96.dp).clip(MaterialTheme.shapes.large)
+                .background(wallpaper).padding(14.dp),
         ) {
             Row(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp))
+                Modifier.fillMaxSize().clip(MaterialTheme.shapes.large)
                     .background(paper.page.copy(alpha = 1f - value / 100f)).padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -271,7 +315,7 @@ private fun WidgetTransparencyRow(percent: Int, onChange: (Int) -> Unit) {
                     Text("Today", style = MaterialTheme.typography.titleMedium, color = paper.ink)
                     Text("Call the plumber", style = MaterialTheme.typography.bodySmall, color = paper.muted)
                 }
-                Box(Modifier.size(32.dp).clip(CircleShape).background(paper.accent), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(32.dp).clip(MaterialTheme.shapes.medium).background(paper.accent), contentAlignment = Alignment.Center) {
                     Text("+", color = paper.onAccent, style = MaterialTheme.typography.titleMedium)
                 }
             }

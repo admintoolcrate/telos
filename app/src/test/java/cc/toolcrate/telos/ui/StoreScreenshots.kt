@@ -41,7 +41,8 @@ import java.time.ZoneOffset
 /**
  * Draws the Play Store screenshots (1080 × 1920) to app/build/store-screenshots/, from a fixed
  * day and a small, plausible set of tasks. Copy them to docs/play-store/screenshots/ when the
- * design changes, and check the alt text and captions in docs/index.html still fit.
+ * design changes, and check the alt text and captions in docs/index.html still fit. Dark first, as
+ * the family's store pages are (docs/family-look.md).
  * It asserts nothing.
  */
 @RunWith(AndroidJUnit4::class)
@@ -115,8 +116,8 @@ class StoreScreenshots {
         File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test fun today() = draw("1-today", false) { TodayScreen(state, testAppViewModel(time), nav, sel) }
+    @Test fun today() = draw("1-today", true) { TodayScreen(state, testAppViewModel(time), nav, sel) }
     @Test fun inbox() = draw("2-inbox", false) { InboxScreen(state, testAppViewModel(time), nav, sel) }
     @Test fun goals() = draw("3-goals", false) { GoalsScreen(state, testAppViewModel(time), nav) }
-    @Test fun todayDark() = draw("4-today-dark", true) { TodayScreen(state, testAppViewModel(time), nav, sel) }
+    @Test fun todayLight() = draw("4-today-light", false) { TodayScreen(state, testAppViewModel(time), nav, sel) }
 }
