@@ -76,6 +76,30 @@ class RepositoryTest {
     }
 
     @Test
+    fun `undoing a repeat's completion puts its reminders back too`() = runTest {
+        val rule = RecurrenceCodec.encode(Recurrence(Freq.WEEKLY, anchor = LocalDate.parse("2026-11-19")))
+        val t = repo.addTask(
+            TaskDraft(
+                "Bins", dueDate = day("2026-11-19"), dueMinute = 7 * 60, recurrence = rule,
+                reminders = listOf(ReminderSpec.At(day("2026-11-18"), 20 * 60), ReminderSpec.Before(15)),
+            )
+        )
+        val before = db.reminders().forTask(t.id).associateBy { it.id }
+        // The evening-before reminder has rung for this week.
+        val at = before.values.first { it.atDate != null }
+        db.reminders().upsert(at.copy(lastFiredFor = 1L))
+        val undo = repo.complete(t.id)!!
+        assertEquals(day("2026-11-25"), db.reminders().get(at.id)!!.atDate)
+        time.advanceMinutes(1)
+        repo.undo(undo)
+        assertEquals(day("2026-11-19"), repo.task(t.id)!!.dueDate)
+        val back = db.reminders().get(at.id)!!
+        assertEquals(day("2026-11-18"), back.atDate)
+        assertEquals(1L, back.lastFiredFor)
+        assertTrue(back.updatedAt > at.updatedAt)
+    }
+
+    @Test
     fun `completing a recurring task moves it and reopens its subtasks`() = runTest {
         val rule = RecurrenceCodec.encode(Recurrence(Freq.WEEKLY, anchor = LocalDate.parse("2026-11-19")))
         val task = repo.addTask(TaskDraft("Review week", dueDate = day("2026-11-19"), dueMinute = 17 * 60, recurrence = rule))

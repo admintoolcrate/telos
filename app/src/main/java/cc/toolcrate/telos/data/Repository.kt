@@ -24,6 +24,8 @@ import javax.inject.Singleton
 data class Undo(
     val tasks: List<Task> = emptyList(),
     val completionsToRemove: List<Completion> = emptyList(),
+    /** Reminders as they were: completing a repeating task moves its fixed-time ones on. */
+    val reminders: List<Reminder> = emptyList(),
 )
 
 /**
@@ -124,10 +126,12 @@ class Repository @Inject constructor(
         }
         tasks.upsertAll(listOf(result.after) + changed)
         db.completions().upsert(result.completion)
+        val remindersBefore = if (result.recurred) db.reminders().forTask(id) else emptyList()
         if (result.recurred) resetReminderFiring(id, shiftDays = (result.after.dueDate ?: 0) - (task.dueDate ?: result.after.dueDate ?: 0))
         Undo(
             tasks = listOf(task) + descendants.filter { d -> changed.any { it.id == d.id } },
             completionsToRemove = listOf(result.completion),
+            reminders = remindersBefore,
         )
     }
 
@@ -153,6 +157,9 @@ class Repository @Inject constructor(
         db.completions().upsertAll(
             undo.completionsToRemove.map { it.copy(deletedAt = now, updatedAt = now, deviceId = device.deviceId) }
         )
+        // Back to their dates and to "already rang", unless removed since.
+        val live = undo.reminders.filter { db.reminders().get(it.id)?.deletedAt == null }
+        db.reminders().upsertAll(live.map { it.copy(updatedAt = now, deviceId = device.deviceId) })
     }
 
     /** Moves tasks (and their subtasks) to the trash. Restorable for 30 days. */
