@@ -129,6 +129,9 @@ code { font: 400 .88em/1 var(--mono); padding: 2px 5px; border-radius: 4px; back
 .slide { flex: 0 0 100%; margin: 0; padding: 16px 0 14px; scroll-snap-align: start; scroll-snap-stop: always; background: var(--slide-bg, #fff); }
 .slide img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; pointer-events: none; -webkit-user-drag: none; }
 .slide.dark { --slide-bg: #000; }
+/* The phone in a section rather than the opening (Galene shows its screens there): no wider than
+   it is beside the opening's text, and on the left of the section's text column. */
+.part-body > .demo { max-width: 340px; }
 .status, .home-ind { display: none; }
 .controls { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
 .arrow { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink); cursor: pointer; }
@@ -229,6 +232,7 @@ code { font: 400 .88em/1 var(--mono); padding: 2px 5px; border-radius: 4px; back
 @media (max-width: 960px) {
   .hero { display: block; padding-top: 56px; }
   .demo { max-width: 300px; margin: 56px auto 0; }
+  .part-body > .demo { margin: 0 auto; }
   .part, .foot-inner { grid-template-columns: 1fr; gap: 20px; }
   .foot-small { grid-column: 1; }
   .support { grid-template-columns: 1fr; }
@@ -255,20 +259,15 @@ code { font: 400 .88em/1 var(--mono); padding: 2px 5px; border-radius: 4px; back
 .opening .lede { max-width: 31em; }
 .opening .facts { max-width: 44em; }
 
-/* Galene, horizon: a centred heading, the noise colours as buttons, and one sea line across the
-   page that the listen button sits on. The line is drawn from the chosen colour (site.js). */
+/* Galene, horizon: a centred heading and one smooth sea line across the page (drawn by site.js),
+   with a line of facts on the sea below it. No sound plays on the site. */
 .horizon { display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 0; }
 .horizon h1 { max-width: 12em; }
 .horizon .lede { margin-inline: auto; max-width: 30em; }
-.tones { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin: 28px 0 0; }
-.tones button { padding: 6px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: 400 14px/1.3 var(--mono); cursor: pointer; }
-.tones button:hover { color: var(--ink); }
-.tones button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .sea { position: relative; width: 100vw; margin: 36px calc(50% - 50vw) 0; }
-.sea svg { display: block; width: 100%; height: 200px; }
+.sea svg { display: block; width: 100%; height: 140px; }
 .sea .sea-body { fill: var(--card); }
 .sea .sea-line { fill: none; stroke: var(--ink); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.sea .btn { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); cursor: pointer; border: 0; }
 .sea-floor { width: 100vw; margin: 0 calc(50% - 50vw); padding: 8px max(20px, calc(50vw - var(--w) / 2)) 24px; background: var(--card); text-align: center; }
 .sea-floor .facts { margin: 0 auto; }
 
@@ -355,8 +354,7 @@ code { font: 400 .88em/1 var(--mono); padding: 2px 5px; border-radius: 4px; back
 }
 @media (max-width: 640px) {
   .knots { grid-template-columns: 1fr; }
-  .sea svg { height: 160px; }
-  .sea .btn { top: 52px; }
+  .sea svg { height: 100px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .breath-circle::after, .breath-in, .breath-out { animation: none; }
