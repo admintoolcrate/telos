@@ -51,8 +51,8 @@ data class Settings(
     val lastWeeklyReview: Long? = null,
     /** How see-through the widgets' background is, 0 to 100 percent, in steps of 10. */
     val widgetTransparency: Int = 0,
-    /** Open on Telos's cover for a moment when started from the launcher. */
-    val coverAtStart: Boolean = true,
+    /** Open on Telos's cover for a moment when started from the launcher. Off until chosen. */
+    val coverAtStart: Boolean = false,
     /** A quiet note each morning to choose today's Focus. Off until chosen, like every reminder. */
     val morningPlan: Boolean = false,
     /** When the morning note comes, as minute of the day (wall clock, following the phone's zone). */
@@ -161,7 +161,7 @@ class Prefs @Inject constructor(@ApplicationContext private val context: Context
         quotes = this[K.quotes] ?: true,
         lastWeeklyReview = this[K.lastWeeklyReview]?.toLongOrNull(),
         widgetTransparency = (this[K.widgetTransparency] ?: 0).coerceIn(0, 100),
-        coverAtStart = this[K.coverAtStart] ?: true,
+        coverAtStart = this[K.coverAtStart] ?: false,
         morningPlan = this[K.morningPlan] ?: false,
         morningPlanMinute = (this[K.morningPlanMinute] ?: 8 * 60).coerceIn(0, 24 * 60 - 1),
         lastPlanNudge = this[K.lastPlanNudge]?.toLongOrNull(),

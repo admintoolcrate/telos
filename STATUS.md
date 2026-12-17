@@ -69,6 +69,14 @@ file says where things stand. Update it when you finish a piece of work.
 - On a phone, check TalkBack from Why through Today at 200% text with an empty goal
   and a goal with long task titles. Check that the marks are silent and task actions work.
 
+## Done on 17 December
+
+- **Cover off by default, outlines at 3:1**: the cover on opening is off until chosen, so Telos
+  opens straight to Today. A new `outline` grey (`#8E8E8E` by day, `#636363` at night) is the
+  Material outline role, so fields, chips, outlined buttons and the accent choices pass 3:1
+  contrast; cards keep the soft `line`. `AccentTest` checks text at 4.5:1 and outlines at 3:1.
+  Matches the family guide (toolcrate-family#17) and Lyceum.
+
 ## Done on 15 December
 
 - **The new family look** (#23): Geist and Geist Mono instead of EB Garamond

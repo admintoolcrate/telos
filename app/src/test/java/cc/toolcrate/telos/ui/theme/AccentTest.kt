@@ -20,8 +20,30 @@ class AccentTest {
     @Test fun noRedAnywhere() {
         for (a in Accent.entries) for (dark in listOf(false, true)) {
             val p = paper(dark, a)
-            listOf(p.page, p.card, p.raised, p.ink, p.muted, p.line, p.hairline, p.off, p.accent, p.accentSoft, p.onAccent)
+            listOf(p.page, p.card, p.raised, p.ink, p.muted, p.line, p.outline, p.hairline, p.off, p.accent, p.accentSoft, p.onAccent)
                 .forEach { assertTrue("$a ${if (dark) "night" else "day"}: $it", !isReddish(it)) }
+        }
+    }
+
+    private fun luminance(c: Color): Double {
+        fun ch(v: Float): Double = if (v <= 0.03928f) v / 12.92 else Math.pow((v + 0.055) / 1.055, 2.4)
+        return 0.2126 * ch(c.red) + 0.7152 * ch(c.green) + 0.0722 * ch(c.blue)
+    }
+
+    private fun contrast(a: Color, b: Color): Double {
+        val (hi, lo) = listOf(luminance(a), luminance(b)).sortedDescending()
+        return (hi + 0.05) / (lo + 0.05)
+    }
+
+    /** Text reads at 4.5:1; the edge of a field, chip or choice shows at 3:1 (WCAG 1.4.3, 1.4.11). */
+    @Test fun textAndOutlinesHaveEnoughContrast() {
+        for (dark in listOf(false, true)) {
+            val p = paper(dark)
+            for (bg in listOf(p.page, p.card)) {
+                assertTrue("ink ${if (dark) "night" else "day"}", contrast(p.ink, bg) >= 4.5)
+                assertTrue("muted ${if (dark) "night" else "day"}", contrast(p.muted, bg) >= 4.5)
+                assertTrue("outline ${if (dark) "night" else "day"}", contrast(p.outline, bg) >= 3.0)
+            }
         }
     }
 
