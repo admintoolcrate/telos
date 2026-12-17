@@ -31,8 +31,10 @@ data class Paper(
     val raised: Color,
     val ink: Color,
     val muted: Color,
-    /** Outlines: chips, fields, secondary buttons. */
+    /** A card's outline: soft, because it only groups. */
     val line: Color,
+    /** The edge of a field, a chip, a choice or a secondary button: 3:1 against the page. */
+    val outline: Color,
     /** Dividers between rows. */
     val hairline: Color,
     /** An empty progress bar or ring. */
@@ -66,7 +68,7 @@ fun paper(dark: Boolean, accent: Accent = Accent.Mono): Paper =
     if (dark) {
         Paper(
             page = Color(0xFF000000), card = Color(0xFF0E0E0E), raised = Color(0xFF171717),
-            ink = Color(0xFFEDEDED), muted = Color(0xFF8E8E8E), line = Color(0xFF363636),
+            ink = Color(0xFFEDEDED), muted = Color(0xFF8E8E8E), line = Color(0xFF363636), outline = Color(0xFF636363),
             hairline = Color(0xFF1C1C1C), off = Color(0xFF1E1E1E),
             accent = accent.accent(true), accentSoft = accent.tint(true), onAccent = Color(0xFF000000),
             isDark = true,
@@ -74,7 +76,7 @@ fun paper(dark: Boolean, accent: Accent = Accent.Mono): Paper =
     } else {
         Paper(
             page = Color(0xFFFFFFFF), card = Color(0xFFF7F7F7), raised = Color(0xFFF0F0F0),
-            ink = Color(0xFF111111), muted = Color(0xFF6E6E6E), line = Color(0xFFD0D0D0),
+            ink = Color(0xFF111111), muted = Color(0xFF6E6E6E), line = Color(0xFFD0D0D0), outline = Color(0xFF8E8E8E),
             hairline = Color(0xFFEAEAEA), off = Color(0xFFEBEBEB),
             accent = accent.accent(false), accentSoft = accent.tint(false), onAccent = Color(0xFFFFFFFF),
             isDark = false,
@@ -107,7 +109,7 @@ private fun Paper.scheme(): ColorScheme {
         surfaceContainerLowest = page, surfaceContainerLow = card,
         surfaceContainer = card, surfaceContainerHigh = raised, surfaceContainerHighest = raised,
         surfaceTint = page,
-        outline = line, outlineVariant = hairline,
+        outline = outline, outlineVariant = hairline,
         inverseSurface = ink, inverseOnSurface = page,
         error = ink, onError = page,
     )
