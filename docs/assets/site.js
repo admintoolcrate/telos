@@ -62,78 +62,19 @@ function phone() {
   sync();
 }
 
-/* Galene: the noise colours, the sea line drawn from the chosen one, and noise made here with Web
-   Audio (a few seconds of generated noise, looped; faded in and out so it never clicks). */
+/* Galene: one smooth sea line across the page, a few long, slow swells (the same every visit).
+   The site plays no sound: the app is where to listen. */
 function horizon() {
-  var tones = [].slice.call(document.querySelectorAll('.tones [data-tone]'));
   var line = document.querySelector('.sea .sea-line'), body = document.querySelector('.sea .sea-body');
-  var listen = document.getElementById('listen');
-  if (!tones.length || !line) return;
-  var rough = { violet: 1, blue: .8, white: .6, pink: .4, brown: .22 };
-  var tone = (tones.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0] || tones[tones.length - 1]).getAttribute('data-tone');
-  var ctx = null, src = null, gain = null, playing = false;
-  function draw() {
-    var r = rough[tone] || .4, d = '', seed = 7;
-    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - .5; }
-    for (var i = 0, y = 0; i <= 240; i++) {
-      y = y * (1 - r) + rnd() * 14 * r;
-      d += (i ? ' L' : 'M') + (i * 5) + ' ' + (100 + y * (1 + r * 2)).toFixed(1);
-    }
-    line.setAttribute('d', d);
-    if (body) body.setAttribute('d', d + ' L1200 200 L0 200 Z');
+  if (!line) return;
+  var waves = [[1.1, 14, .6], [2.3, 7, 2.1], [3.7, 3, 4.0]], d = '';
+  for (var i = 0; i <= 240; i++) {
+    var x = i / 240, y = 100;
+    waves.forEach(function (w) { y += w[1] * Math.sin(2 * Math.PI * w[0] * x + w[2]); });
+    d += (i ? ' L' : 'M') + (i * 5) + ' ' + y.toFixed(1);
   }
-  function buffer() {
-    var n = ctx.sampleRate * 4, b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0);
-    var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0, prev = 0;
-    for (var i = 0; i < n; i++) {
-      var w = Math.random() * 2 - 1, v;
-      if (tone === 'pink') {
-        b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852;
-        b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898;
-        v = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .11; b6 = w * .115926;
-      } else if (tone === 'brown') { last = (last + .02 * w) / 1.02; v = last * 3.5; }
-      else if (tone === 'blue') { v = (w - prev) * .5; prev = w; }
-      else if (tone === 'violet') { var d1 = w - prev; v = (d1 - last) * .25; last = d1; prev = w; }
-      else v = w * .5;
-      x[i] = v;
-    }
-    var f = Math.floor(ctx.sampleRate * .05);
-    for (var k = 0; k < f; k++) { var t = k / f; x[k] = x[k] * t + x[n - f + k] * (1 - t); }
-    return b;
-  }
-  function start() {
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination);
-    src = ctx.createBufferSource(); src.buffer = buffer(); src.loop = true; src.loopEnd = src.buffer.duration - .05;
-    src.connect(gain); src.start();
-    gain.gain.linearRampToValueAtTime(.35, ctx.currentTime + .4);
-  }
-  function stop() {
-    if (!src) return;
-    var s = src, g = gain; src = null;
-    g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime);
-    g.gain.linearRampToValueAtTime(0, ctx.currentTime + .3);
-    setTimeout(function () { s.stop(); g.disconnect(); }, 350);
-  }
-  function label() {
-    if (!listen) return;
-    listen.textContent = (playing ? 'Pause ' : 'Listen to ') + tone + ' noise';
-    listen.setAttribute('aria-pressed', playing ? 'true' : 'false');
-  }
-  tones.forEach(function (b) {
-    b.addEventListener('click', function () {
-      tone = b.getAttribute('data-tone');
-      tones.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      draw(); label();
-      if (playing) { stop(); start(); }
-    });
-  });
-  if (listen) listen.addEventListener('click', function () {
-    playing = !playing;
-    if (playing) start(); else stop();
-    label();
-  });
-  draw(); label();
+  line.setAttribute('d', d);
+  if (body) body.setAttribute('d', d + ' L1200 200 L0 200 Z');
 }
 
 /* Stagira: a year of tallies from data-days, crossed in fives; "Strike a day" adds one. */
