@@ -133,6 +133,40 @@ retired.
 - **Chips:** 4 dp corners, 1 dp `outline` border; when chosen, the tint fill with ink text.
 - **Icons:** line icons at 1.5 dp stroke, never filled, always beside a word.
 
+## Interaction hierarchy and progressive disclosure
+
+Keep the precise-and-quiet visual language, but make frequent tasks faster rather than adding
+decoration. These rules apply to all five apps and to their websites where the same interaction
+exists; each app retains its own signature and primary task.
+
+- Put the primary task and its most frequent adjustments first. Secondary choices, long
+  explanations, preferences and infrequent editing follow. Do not make a person scroll through
+  an entire catalogue to reach a frequent control.
+- Keep a necessary ongoing action within reach when browsing long content (for example pause,
+  stop or finish an active session). Use one clearly labelled primary action; do not duplicate
+  it in several places or introduce a fixed bar on a screen without an ongoing task. If fixed
+  controls are justified, reserve their space, respect safe areas and keep the content scrollable.
+- Disclose infrequent or advanced controls using a labelled row or button with a visible summary
+  of the current value and an accessible expanded/collapsed state. Keep essential controls and
+  consequential states visible; never hide an active mute, timer, error or destructive action
+  behind an unlabelled gesture. Preserve the person's values when a section is closed.
+- For longer catalogues, use compact, wrapping filters or clearly labelled sections where they
+  reduce scrolling; retain an All option and visible selection. Do not add a filter to a short
+  list just for consistency. Long press and drag may be useful shortcuts, never the sole way
+  to perform a common action.
+- Compact cards describe what they do in a few words. Prefer text labels to unexplained icons.
+  Controls must remain distinct and have a minimum 48 dp touch target (44 CSS px on web);
+  avoid nesting clickable actions inside one another. Selection, disabled state and status must
+  be understandable without relying on colour alone. Keep descriptions readable at 2x font size.
+- Review actual screens after visual changes: light, dark, compact phone (around 320 dp wide),
+  large system font (2x), and the main expanded or error states. For web, also check keyboard
+  access, focus, reduced motion and a narrow viewport. Refresh store/website screenshots and
+  accessible captions when the depicted screen changes. A passing build is not visual review.
+
+These are interaction principles, not a mandate to add a persistent bar, a filter, or a new
+navigation pattern to every screen. Use the smallest change that materially improves the
+app's real task.
+
 ## Motion
 
 Feedback only, quick and flat: 150 ms standard easing for state changes and 200 ms for screens, no
@@ -285,9 +319,10 @@ work, in the browser only: nothing is sent or stored.
   swells. The site plays no sound (the owner asked for no samples): the app is where to listen.
 - **`ledger` (Stagira):** `<section class="opening ledger">` with `<div class="ledger-count"><span
   class="count">214</span><p class="kicker">…</p></div>`, `<div class="ledger-copy">` (kicker,
-  `h1`, `.lede`, a `.get` with `<button class="btn btn-solid" id="strike" type="button">`), `<div
-  class="year" data-days="214"></div>` and `<p class="year-meta"><span>one year in fives</span><span
-  data-of-year></span></p>`. The year is drawn as 73 tallies; "Strike a day" adds one.
+  `h1`, `.lede`, `.get` and the facts line), `<div class="year" data-days="214"></div>` and `<p
+  class="year-meta"><span>one year in fives</span><span data-of-year></span></p>`. The year is drawn
+  as 73 tallies and stays still: no button to strike a day, as the owner preferred the openings
+  plain. (`site.js` still adds one on a `#strike` button if a page has one.)
 - **`journal-page` (Lyceum):** `<section class="opening journal-page">` with `<aside
   class="margin">` (short mono lines: the app's name, and today's date in `class="margin-today"`)
   and a column holding `h1`, `.lede`, `.get` and the facts line. No field to try: the owner
