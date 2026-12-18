@@ -11,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -42,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
@@ -99,10 +99,11 @@ fun AppHeader(
     val measurer = rememberTextMeasurer()
     val nameWidth = with(density) { measurer.measure(identity.name, HeaderName).size.width.toDp() }
     val metaWidth = with(density) { meta?.let { measurer.measure(it, Meta).size.width.toDp() } ?: 0.dp }
-    BoxWithConstraints(modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp)) {
+    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp)) {
         // At large text sizes, give metadata its own line instead of splitting the brand.
         // Reserve room for two standard header actions, the mark, and spacing.
-        val stacked = meta != null && nameWidth + metaWidth + 18.dp + 10.dp + 112.dp > maxWidth
+        val available = LocalConfiguration.current.screenWidthDp.dp - 28.dp
+        val stacked = meta != null && (density.fontScale > 1.3f || nameWidth + metaWidth + 18.dp + 10.dp + 112.dp > available)
         Column {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(
