@@ -40,6 +40,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -91,22 +95,35 @@ fun AppHeader(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
-    Row(
-        modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 20.dp, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = identity.name },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Mark(identity, 18.dp, ink)
-            Spacer(Modifier.width(10.dp))
-            Text(identity.name, style = HeaderName, color = ink)
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val nameWidth = with(density) { measurer.measure(identity.name, HeaderName).size.width.toDp() }
+    val metaWidth = with(density) { meta?.let { measurer.measure(it, Meta).size.width.toDp() } ?: 0.dp }
+    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp)) {
+        // At large text sizes, give metadata its own line instead of splitting the brand.
+        // Reserve room for two standard header actions, the mark, and spacing.
+        val available = LocalConfiguration.current.screenWidthDp.dp - 28.dp
+        val stacked = meta != null && (density.fontScale > 1.3f || nameWidth + metaWidth + 18.dp + 10.dp + 112.dp > available)
+        Column {
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = identity.name },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Mark(identity, 18.dp, ink)
+                    Spacer(Modifier.width(10.dp))
+                    Text(identity.name, style = HeaderName, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (!stacked && meta != null) {
+                    Text(meta, style = Meta, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 4.dp))
+                }
+                CompositionLocalProvider(LocalContentColor provides ink) { actions() }
+            }
+            if (stacked && meta != null) {
+                Text(meta, style = Meta, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
+            }
         }
-        if (meta != null) {
-            Text(meta, style = Meta, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 4.dp))
-        }
-        CompositionLocalProvider(LocalContentColor provides ink) { actions() }
     }
 }
 
